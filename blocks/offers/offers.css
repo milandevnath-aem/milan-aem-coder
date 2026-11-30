@@ -178,6 +178,14 @@
     color: var(--color-button-secondary-default-text-base);
 }
 
+.offers .offers-short:not(.no-bg-color) .offers-content .offers-buttons{
+    flex-wrap: nowrap;
+}
+
+.offers .offers-short:not(.no-bg-color) .offers-content .offers-buttons a.button {
+    min-width: 100%;
+}
+
 .offers .offers-content > p:not(.offers-eyebrow, .button-wrapper) {
     margin-top: 12px;
     font-size: var(--type-b2-size);
