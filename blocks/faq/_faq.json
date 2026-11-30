@@ -73,7 +73,7 @@
           "name": "questionLevel",
           "label": "Question Heading Level",
           "valueType": "string",
-          "value": "h3",
+          "value": "",
           "options": [
             { "name": "H1", "value": "h1" },
             { "name": "H2", "value": "h2" },
