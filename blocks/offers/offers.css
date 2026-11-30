@@ -285,6 +285,16 @@
     padding-right:0;
 }
 
+:where(.desktop-view) .offers .offers-item.careers-cta-250width .offers-content .offers-buttons a.button {
+    width: 250px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+:where(.desktop-view) .offers .offers-item.careers-cta-250width .offers-content {
+    max-width: 100%;
+}
+
 /*
  * desktop (1680px and up, also the 1920 / 2560 designs): the type follows the global tokens
  * (DF-1 title, BT-3 CTA, H2 disclaimer); CTAs stay 56px tall with the larger text and the
