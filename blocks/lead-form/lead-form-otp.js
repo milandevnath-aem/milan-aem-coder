@@ -126,7 +126,8 @@ export function createOtpStep({
   const resend = view.querySelector('.lead-form-resend-button');
   const inputs = [...Array(OTP_LENGTH)].map((_, i) => {
     const input = document.createElement('input');
-    input.type = 'text';
+    // masked while typed (AppSec: the OTP must not show in clear text)
+    input.type = 'password';
     input.className = 'lead-form-otp-digit';
     input.inputMode = 'numeric';
     input.autocomplete = i === 0 ? 'one-time-code' : 'off';
