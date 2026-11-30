@@ -207,10 +207,6 @@
   background-color: var(--color-background-2-default-hover);
 }
 
-.link-list.doc-list a.link-list-row:hover .link-list-title {
-  text-decoration: underline;
-}
-
 .link-list .link-list-collapsed .link-list-item:nth-child(n + 6) {
   display: none;
 }
@@ -240,7 +236,9 @@
 
 :where(.desktop-view) .link-list .link-list-note {
   display:block;
-  max-width: 660px;
+  box-sizing: border-box;
+  width: 660px;
+  max-width: 100%;
   margin-top: 40px;
   padding: var(--spacing-xl) 18px;
   border-radius: 12px;
