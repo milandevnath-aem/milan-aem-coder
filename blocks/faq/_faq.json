@@ -70,7 +70,7 @@
         },
         {
           "component": "select",
-          "name": "questionType",
+          "name": "questionLevel",
           "label": "Question Heading Level",
           "valueType": "string",
           "value": "h3",

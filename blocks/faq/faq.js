@@ -97,16 +97,20 @@ export default function decorate(block) {
   const list = document.createElement('div');
   list.className = 'faq-list';
   rows.filter((row) => row !== headingRow).forEach((row, i) => {
-    const [questionCell, answerCell] = row.children;
+    const [questionCell, ...restCells] = row.children;
+    // the heading level cell sits between question and answer when authored
+    const levelCell = restCells.length > 1 ? restCells[0] : null;
+    const answerCell = restCells[restCells.length - 1];
+    const level = levelCell?.textContent.trim().toLowerCase();
+    const headingTag = /^h[1-6]$/.test(level) ? level : 'h3';
     const details = document.createElement('details');
     details.className = 'faq-item';
     moveInstrumentation(row, details);
     if (i === 0 && block.classList.contains('open-state')) details.open = true;
 
     const summary = document.createElement('summary');
-    const headingEl = questionCell?.querySelector('h1, h2, h3, h4, h5, h6');
     const questionText = questionCell?.textContent.trim() || '';
-    const heading = document.createElement(headingEl ? headingEl.tagName.toLowerCase() : 'h3');
+    const heading = document.createElement(headingTag);
     heading.className = 'faq-question';
     heading.textContent = questionText;
     summary.append(heading);
