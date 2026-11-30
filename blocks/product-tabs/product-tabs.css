@@ -70,6 +70,16 @@
   overflow: hidden;
 }
 
+/* videos replace the image; it only comes back as a fallback if a video fails */
+
+/* .product-tabs .product-tabs-media.has-video {
+  background-color: #c4bab0;
+} */
+
+.product-tabs .product-tabs-media.has-video .product-tabs-image {
+  display: none;
+}
+
 .product-tabs .product-tabs-image img {
   display: block;
   width: 100%;

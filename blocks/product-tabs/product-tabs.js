@@ -49,6 +49,16 @@ function createStage() {
     video.src = url;
   };
 
+  // bring the (already started) back layer to the front
+  const swap = (video) => {
+    const previous = videos[front];
+    front = 1 - front;
+    video.classList.add('is-active');
+    previous.classList.remove('is-active');
+    previous.pause();
+    element.classList.add('is-playing');
+  };
+
   /** resolves true once the transition has played to its last frame */
   async function play(url) {
     const video = videos[1 - front];
@@ -59,12 +69,7 @@ function createStage() {
     } catch {
       return false;
     }
-    const previous = videos[front];
-    front = 1 - front;
-    video.classList.add('is-active');
-    previous.classList.remove('is-active');
-    previous.pause();
-    element.classList.add('is-playing');
+    swap(video);
 
     return new Promise((resolve) => {
       const listeners = new AbortController();
@@ -83,9 +88,32 @@ function createStage() {
     });
   }
 
+  /**
+   * Shows a still frame of a video (first frame, or last frame with atEnd) without
+   * animating. Starting playback briefly is the only way mobile Safari renders a frame.
+   */
+  async function show(url, atEnd = false) {
+    const video = videos[1 - front];
+    load(video, url);
+    try {
+      await video.play();
+    } catch {
+      return false;
+    }
+    video.pause();
+    const target = atEnd ? Math.max(0, video.duration - 0.05) : 0;
+    await new Promise((resolve) => {
+      video.addEventListener('seeked', resolve, { once: true });
+      video.currentTime = target;
+    });
+    swap(video);
+    return true;
+  }
+
   return {
     element,
     play,
+    show,
     prime: (url) => load(videos[1 - front], url),
     hide: () => {
       element.classList.remove('is-playing');
@@ -163,7 +191,10 @@ export default function decorate(block) {
   // per tab: transition videos to the other tabs, in tab order, skipping the tab itself
   const transitions = rows.map((row) => [...row.children].slice(4, 7).map(getVideoUrl));
   const transitionUrl = (from, to) => transitions[from]?.[to < from ? to : to - 1] || '';
-  const useVideo = !REDUCED_MOTION.matches && transitions.some((urls) => urls.some(Boolean));
+  const useVideo = transitions.some((urls) => urls.some(Boolean));
+  // a tab with videos shows a video frame instead of its image (the image is the fallback)
+  const hasVideo = (i) => transitions[i].some(Boolean)
+    || rows.some((_, from) => from !== i && transitionUrl(from, i));
   const mediaSlots = [];
 
   rows.forEach((row, i) => {
@@ -190,6 +221,7 @@ export default function decorate(block) {
     if (img || useVideo) {
       const media = document.createElement('div');
       media.className = 'product-tabs-media';
+      if (useVideo && hasVideo(i)) media.classList.add('has-video');
       mediaSlots[i] = media;
       panel.append(media);
     }
@@ -253,7 +285,13 @@ export default function decorate(block) {
   mediaSlots[active].append(stage.element);
   // tab whose vehicle is on screen; the next transition starts from it
   let shown = active;
-  let busy = false;
+  // busy until the first frame is on screen, so clicks before that queue up
+  let busy = true;
+  // the video could not be shown: fall back to the tab image
+  const showImage = (index) => {
+    stage.hide();
+    mediaSlots[index].classList.remove('has-video');
+  };
 
   // one transition at a time; clicks during a transition queue the latest tab
   const next = async () => {
@@ -261,13 +299,29 @@ export default function decorate(block) {
     const to = active;
     const url = transitionUrl(shown, to);
     busy = true;
-    const ok = url ? await stage.play(url) : false;
+    let ok = false;
+    // reduced motion: jump straight to the transition's last frame
+    if (url) ok = REDUCED_MOTION.matches ? await stage.show(url, true) : await stage.play(url);
     busy = false;
     shown = to;
-    // no transition video: show the tab image instead
-    if (!ok) stage.hide();
+    if (!ok) showImage(to);
     next();
   };
+
+  // first frame of one of the tab's own transitions is its vehicle, standing still
+  const showFirstFrame = async () => {
+    const url = transitions[shown].find(Boolean);
+    if (!url || !(await stage.show(url))) showImage(shown);
+    busy = false;
+    next();
+  };
+
+  const nearObserver = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    nearObserver.disconnect();
+    showFirstFrame();
+  }, { rootMargin: '300px 0px' });
+  nearObserver.observe(block);
 
   onChange = (previous, index) => {
     mediaSlots[index].append(stage.element);
