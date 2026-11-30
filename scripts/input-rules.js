@@ -108,10 +108,14 @@ export function fieldMessages(label, kind) {
 }
 
 /**
- * The message of a wrong value. The client wants one text per field, so it is the field's own
- * invalid message (a full name still needs a first and a last name: a one-word name is invalid).
+ * The message of a wrong value: the field's own invalid message. Special characters cannot be
+ * typed in a name, so a full name that is still invalid is a one-word name: it asks for the
+ * full name (first and last name).
  */
 export function valueErrorMessage(label, kind, value, fallback) {
+  if (['text', 'text-half'].includes(kind) && isFullName(label)) {
+    return 'Please enter full name to proceed!';
+  }
   return fallback;
 }
 

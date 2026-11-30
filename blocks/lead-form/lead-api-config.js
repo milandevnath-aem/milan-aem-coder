@@ -135,9 +135,21 @@ export const CITY_LISTS = {
   TWL: '/tw-cities.json',
   // no city sheet of their own yet: the New Car Finance cities for now
   CarLease: '/ncf-cities.json',
-  DealerFinance: '/ncf-cities.json',
+  // same city master as LAP (no pincode check)
+  DealerFinance: '/lap-cities.json',
 };
+// city column of a sheet without CITY_SHEET_COLUMNS
 export const CITY_COLUMN = 'SUB_CITY_NAME';
+/**
+ * Sheets that also hold the pincodes of each city: sheet -> its city and pincode columns. The
+ * Pincode field must then belong to the selected city (MESSAGES.pincodeMismatch). Column names
+ * are matched ignoring case and any "_" / "." (Pincode__c = Pincode_c), so the sheet can be
+ * re-exported without a code change. A sheet that is not listed has no pincode check.
+ */
+export const CITY_SHEET_COLUMNS = {
+  '/tw-cities.json': { city: 'Geological_Location__c', pincode: 'Pincode__c' },
+  '/ncf-cities.json': { city: 'Business_Location__r.VLOS_Code__c', pincode: 'Zip_Code__c' },
+};
 
 /**
  * The `lead` fields each API takes (api.md, "Lead requests and responses"):
@@ -216,6 +228,7 @@ export const EXCLUDED_FIELDS = ['captcha'];
 export const MESSAGES = {
   INVALID_CAPTCHA: 'Invalid captcha please try again!',
   CAPTCHA_REQUIRED: 'Captcha cannot be blank',
+  pincodeMismatch: 'PIN code doesn’t match the selected city. Please correct the PIN code or city.',
   INVALID_OTP: 'The OTP you have entered is incorrect.',
   OTP_EXPIRED: 'OTP expired. Please regenerate.',
   RESEND_TOO_SOON: 'Please wait a little before asking for a new OTP.',
