@@ -17,6 +17,9 @@ const A11Y_SETTINGS = [
 ];
 const SEARCH_LIMIT = 9;
 const SEARCH_INDEX = '/query-index.json';
+// component (#id - Label) suggestions are parsed from the SEO description; disabled
+// until that data moves to an authorable location (flip to true to re-enable)
+const SEARCH_COMPONENTS_ENABLED = false;
 const SEARCH_SKIP = /^\/$|^\/(nav|footer|fragments|modals|drafts)(\/|$)/;
 const SEARCH_STOP_WORDS = new Set(['a', 'an', 'and', 'for', 'in', 'of', 'on', 'the', 'to', 'with']);
 
@@ -563,7 +566,6 @@ async function loadSearchIndex() {
 
   const { data = [] } = await resp.json();
 
-  // use the below data hardcoded array to simulate the search index
   const entries = [];
   const paths = new Set();
 
@@ -581,13 +583,14 @@ async function loadSearchIndex() {
     const components = [];
     const componentPattern = /#([a-z0-9_-]+)\s*-\s*([^_]+?)(?=\s*__|$)/gi;
 
-    [...description.matchAll(componentPattern)].forEach((component) => {
-      components.push({
-        id: component[1],
-        title: component[2].trim(),
-        href: `${path}#${component[2].trim().toLowerCase().replace(/\s+/g, '')}`,
+    [...(SEARCH_COMPONENTS_ENABLED ? description.matchAll(componentPattern) : [])]
+      .forEach((component) => {
+        components.push({
+          id: component[1],
+          title: component[2].trim(),
+          href: `${path}#${component[2].trim().toLowerCase().replace(/\s+/g, '')}`,
+        });
       });
-    });
 
     const cleanDescription = description.split(/#|__/)[0].trim();
 
