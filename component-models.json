@@ -2237,25 +2237,25 @@
       {
         "component": "reference",
         "valueType": "string",
-        "name": "videoEnter",
-        "label": "Enter video",
-        "description": "Optional. Plays when this tab is selected, e.g. the vehicle drives in.",
+        "name": "transition1",
+        "label": "Transition video to 1st other tab",
+        "description": "Plays when switching from this tab to the first of the other tabs (tab order, skipping this tab). E.g. on Two wheeler loans: 1st = Car loans, 2nd = Dealer finance, 3rd = Loan against property.",
         "multi": false
       },
       {
         "component": "reference",
         "valueType": "string",
-        "name": "videoIdle",
-        "label": "Idle video (loop)",
-        "description": "Optional. Loops after the enter video while this tab stays selected.",
+        "name": "transition2",
+        "label": "Transition video to 2nd other tab",
+        "description": "Plays when switching from this tab to the second of the other tabs.",
         "multi": false
       },
       {
         "component": "reference",
         "valueType": "string",
-        "name": "videoExit",
-        "label": "Exit video",
-        "description": "Optional. Plays when another tab is selected, e.g. the vehicle reverses out.",
+        "name": "transition3",
+        "label": "Transition video to 3rd other tab",
+        "description": "Plays when switching from this tab to the third of the other tabs.",
         "multi": false
       }
     ]

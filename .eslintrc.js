@@ -42,7 +42,7 @@ module.exports = {
       requirement: 5,
       // link list: classes, side, intro, note, read all label, read less label
       'link-list': 6,
-      // product tab: label, image, products, mobile image, enter / idle / exit videos
+      // product tab: label, image, products, mobile image, transition videos to the 3 other tabs
       'product-tab': 7,
     }],
   },

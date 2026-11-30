@@ -19,8 +19,9 @@ function getVideoUrl(cell) {
 }
 
 /**
- * Two stacked video layers: the next clip loads and starts on the hidden layer and is only
- * shown once it is playing, so switching clips never flashes an empty frame.
+ * Two stacked video layers: the next transition loads and starts on the hidden layer and is
+ * only shown once it is playing, so the previous vehicle never flashes away early. The last
+ * frame of a finished transition stays on screen.
  */
 function createStage() {
   const element = document.createElement('div');
@@ -39,7 +40,8 @@ function createStage() {
     return video;
   });
   let front = 0;
-  let controller;
+  // paused because the block left the viewport (not by the user or the a11y widget)
+  let suspended = false;
 
   const load = (video, url) => {
     if (video.dataset.src === url) return;
@@ -47,33 +49,22 @@ function createStage() {
     video.src = url;
   };
 
-  const hide = () => {
-    element.classList.remove('is-playing');
-    videos.forEach((video) => video.pause());
-  };
-
-  // resolves true when the clip played to its end (or started, for loops)
-  async function playClip(clip, preloadUrl, signal) {
+  /** resolves true once the transition has played to its last frame */
+  async function play(url) {
     const video = videos[1 - front];
-    load(video, clip.url);
-    video.loop = !!clip.loop;
+    load(video, url);
     video.currentTime = 0;
     try {
       await video.play();
     } catch {
       return false;
     }
-    if (signal.aborted) return false;
-
     const previous = videos[front];
     front = 1 - front;
     video.classList.add('is-active');
     previous.classList.remove('is-active');
     previous.pause();
     element.classList.add('is-playing');
-    clip.onStart?.();
-    if (preloadUrl) load(previous, preloadUrl);
-    if (clip.loop) return true;
 
     return new Promise((resolve) => {
       const listeners = new AbortController();
@@ -84,41 +75,32 @@ function createStage() {
       const opts = { signal: listeners.signal };
       video.addEventListener('ended', () => done(true), opts);
       video.addEventListener('error', () => done(false), opts);
-      signal.addEventListener('abort', () => done(false), opts);
-    });
-  }
-
-  /**
-   * Plays the clips one after another; a new call cancels the running sequence.
-   * @param {{url: string, loop?: boolean, exit?: boolean, onStart?: Function}[]} clips
-   */
-  function run(clips) {
-    controller?.abort();
-    controller = new AbortController();
-    const { signal } = controller;
-    let shown = false;
-    const step = async (i) => {
-      if (i >= clips.length || signal.aborted) return;
-      const ok = await playClip(clips[i], clips[i + 1]?.url || clips[i].preload, signal);
-      if (ok && !clips[i].exit) shown = true;
-      await step(i + 1);
-    };
-    // nothing of the new tab could play: reveal its image again
-    return step(0).then(() => {
-      if (!signal.aborted && !shown) hide();
+      // paused from outside (e.g. "pause media"): give up so the tabs keep working
+      video.addEventListener('pause', () => {
+        if (video.ended) done(true);
+        else if (!suspended) done(false);
+      }, opts);
     });
   }
 
   return {
     element,
-    run,
-    isPlaying: () => element.classList.contains('is-playing'),
-    currentUrl: () => videos[front].dataset.src,
-    cancel: () => controller?.abort(),
-    pause: () => videos[front].pause(),
+    play,
+    prime: (url) => load(videos[1 - front], url),
+    hide: () => {
+      element.classList.remove('is-playing');
+      videos.forEach((video) => video.pause());
+    },
+    pause: () => {
+      suspended = true;
+      videos[front].pause();
+    },
     resume: () => {
+      suspended = false;
       const video = videos[front];
-      if (element.classList.contains('is-playing') && !video.ended) video.play().catch(() => {});
+      if (element.classList.contains('is-playing') && video.paused && !video.ended) {
+        video.play().catch(() => {});
+      }
     },
   };
 }
@@ -165,7 +147,8 @@ function selectTab(tablist, tab, focus = false) {
 
 /**
  * Product tabs: one row per tab with label, image, a list of product links, an optional
- * mobile image and optional enter / idle (loop) / exit videos.
+ * mobile image and up to three transition videos from this tab to the other tabs (in tab
+ * order, skipping this tab).
  * @param {Element} block The block element
  */
 export default function decorate(block) {
@@ -177,12 +160,10 @@ export default function decorate(block) {
   panels.className = 'product-tabs-panels';
 
   const rows = [...block.children];
-  const tabVideos = rows.map((row) => {
-    const [enter, idle, exit] = [...row.children].slice(4, 7).map(getVideoUrl);
-    return { enter, idle, exit };
-  });
-  const useVideo = !REDUCED_MOTION.matches
-    && tabVideos.some(({ enter, idle }) => enter || idle);
+  // per tab: transition videos to the other tabs, in tab order, skipping the tab itself
+  const transitions = rows.map((row) => [...row.children].slice(4, 7).map(getVideoUrl));
+  const transitionUrl = (from, to) => transitions[from]?.[to < from ? to : to - 1] || '';
+  const useVideo = !REDUCED_MOTION.matches && transitions.some((urls) => urls.some(Boolean));
   const mediaSlots = [];
 
   rows.forEach((row, i) => {
@@ -270,51 +251,42 @@ export default function decorate(block) {
 
   const stage = createStage();
   mediaSlots[active].append(stage.element);
-  let inView = false;
-  let started = false;
-  // tab whose vehicle is currently on screen (its exit video is the next to play)
-  let shownTab = null;
+  // tab whose vehicle is on screen; the next transition starts from it
+  let shown = active;
+  let busy = false;
 
-  const enterClips = (index) => {
-    const { enter, idle, exit } = tabVideos[index];
-    const onStart = () => { shownTab = index; };
-    return [
-      enter && { url: enter, onStart, preload: idle || exit },
-      idle && {
-        url: idle, loop: true, onStart, preload: exit,
-      },
-    ].filter(Boolean);
-  };
-
-  const play = (index) => {
-    started = true;
-    stage.run(enterClips(index));
+  // one transition at a time; clicks during a transition queue the latest tab
+  const next = async () => {
+    if (busy || shown === active) return;
+    const to = active;
+    const url = transitionUrl(shown, to);
+    busy = true;
+    const ok = url ? await stage.play(url) : false;
+    busy = false;
+    shown = to;
+    // no transition video: show the tab image instead
+    if (!ok) stage.hide();
+    next();
   };
 
   onChange = (previous, index) => {
     mediaSlots[index].append(stage.element);
-    if (!inView && !started) return;
-    started = true;
-    if (shownTab === index) {
-      // switched back before the exit started: drop the queued clips, keep this vehicle
-      const { idle, exit } = tabVideos[index];
-      if (idle && stage.currentUrl() !== idle) {
-        stage.run([{ url: idle, loop: true, preload: exit }]);
-      } else {
-        stage.cancel();
-      }
-      return;
-    }
-    const exit = shownTab !== null && stage.isPlaying() && tabVideos[shownTab].exit;
-    const clips = enterClips(index);
-    if (exit) clips.unshift({ url: exit, exit: true, onStart: () => { shownTab = null; } });
-    stage.run(clips);
+    next();
   };
 
+  // start loading the likely transition as soon as the user points at or focuses a tab
+  tabs.forEach((tab, i) => {
+    const prime = () => {
+      const url = !busy && i !== shown && transitionUrl(shown, i);
+      if (url) stage.prime(url);
+    };
+    tab.addEventListener('pointerenter', prime);
+    tab.addEventListener('focus', prime);
+  });
+
+  // pause a running transition while the block is off screen
   new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
-    if (!inView) stage.pause();
-    else if (!started) play(active);
-    else stage.resume();
+    if (entry.isIntersecting) stage.resume();
+    else stage.pause();
   }, { threshold: 0.25 }).observe(block);
 }
