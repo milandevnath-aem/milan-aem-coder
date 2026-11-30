@@ -113,6 +113,8 @@ function createStage() {
     element,
     run,
     isPlaying: () => element.classList.contains('is-playing'),
+    currentUrl: () => videos[front].dataset.src,
+    cancel: () => controller?.abort(),
     pause: () => videos[front].pause(),
     resume: () => {
       const video = videos[front];
@@ -293,7 +295,16 @@ export default function decorate(block) {
     mediaSlots[index].append(stage.element);
     if (!inView && !started) return;
     started = true;
-    if (shownTab === index) return;
+    if (shownTab === index) {
+      // switched back before the exit started: drop the queued clips, keep this vehicle
+      const { idle, exit } = tabVideos[index];
+      if (idle && stage.currentUrl() !== idle) {
+        stage.run([{ url: idle, loop: true, preload: exit }]);
+      } else {
+        stage.cancel();
+      }
+      return;
+    }
     const exit = shownTab !== null && stage.isPlaying() && tabVideos[shownTab].exit;
     const clips = enterClips(index);
     if (exit) clips.unshift({ url: exit, exit: true, onStart: () => { shownTab = null; } });
