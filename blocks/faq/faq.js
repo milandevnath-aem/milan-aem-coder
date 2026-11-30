@@ -104,7 +104,16 @@ export default function decorate(block) {
     if (i === 0 && block.classList.contains('open-state')) details.open = true;
 
     const summary = document.createElement('summary');
-    summary.textContent = questionCell?.textContent.trim() || '';
+    const headingEl = questionCell?.querySelector('h1, h2, h3, h4, h5, h6');
+    const questionText = questionCell?.textContent.trim() || '';
+    if (headingEl) {
+      const heading = document.createElement(headingEl.tagName.toLowerCase());
+      heading.className = 'faq-question';
+      heading.textContent = questionText;
+      summary.append(heading);
+    } else {
+      summary.textContent = questionText;
+    }
     moveInstrumentation(questionCell, summary);
     const answer = document.createElement('div');
     answer.className = 'faq-answer';
