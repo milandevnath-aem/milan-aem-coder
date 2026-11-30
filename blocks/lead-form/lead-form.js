@@ -4,7 +4,9 @@ import { createDropdown } from '../../scripts/dropdown.js';
 import {
   CAPTCHA_LENGTH, createLeadSession, errorMessage as apiErrorMessage, generateCaptcha,
 } from './lead-api.js';
-import { CITY_COLUMN, CITY_LISTS, MESSAGES } from './lead-api-config.js';
+import {
+  CITY_COLUMN, CITY_LISTS, CITY_SHEET_COLUMNS, MESSAGES,
+} from './lead-api-config.js';
 import { buildLead, contactOf, productFor } from './lead-payload.js';
 import {
   createOtpStep, createSuccessStep, setLoading, spinner,
@@ -48,24 +50,53 @@ export function parseOptions(text) {
 // city sheet URL -> promise of its city names, so a form opened again does not refetch
 const citySheets = {};
 
+/** "Pincode__c" / "pincode_c" -> "pincodec": column names are matched on letters and digits */
+const columnKey = (name) => String(name).toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/** the value of a row's column, found by columnKey (null when the row has no such column) */
+function cellOf(row, name) {
+  const key = columnKey(name);
+  const column = Object.keys(row).find((k) => columnKey(k) === key);
+  return column === undefined ? null : String(row[column] ?? '').trim();
+}
+
 /**
- * The cities the API of a loan category takes (CITY_LISTS in lead-api-config.js), in sheet
- * order and as written there. Resolves to [] when the category has no sheet or it cannot be read.
+ * What the city sheet of a loan category holds: its city names (sheet order, as written) and,
+ * for a sheet with pincodes (CITY_SHEET_COLUMNS), a Map of pincode -> Set of lower case cities
+ * (`pincodes` is null for the others: no pincode check). Resolves to empty data when the
+ * category has no sheet or it cannot be read.
  * @param {string} category loan category
- * @returns {Promise<string[]>}
+ * @returns {Promise<{names: string[], pincodes: Map<string, Set<string>>|null}>}
  */
-function loadCities(category) {
+function loadCityData(category) {
+  const empty = { names: [], pincodes: null };
   const url = CITY_LISTS[productFor(category)];
-  if (!url) return Promise.resolve([]);
+  if (!url) return Promise.resolve(empty);
   citySheets[url] ||= fetch(url)
     .then((resp) => (resp.ok ? resp.json() : {}))
-    .then(({ data = [] }) => [...new Set(data
-      .map((row) => String(row[CITY_COLUMN] ?? '').trim())
-      .filter(Boolean))])
-    .catch(() => []);
-  return citySheets[url].then((names) => {
-    if (!names.length) delete citySheets[url]; // tried again next time
-    return names;
+    .then(({ data = [] }) => {
+      const columns = CITY_SHEET_COLUMNS[url];
+      const cityOf = (row) => (columns && cellOf(row, columns.city)) || cellOf(row, CITY_COLUMN);
+      const names = [...new Set(data.map((row) => cityOf(row) || '').filter(Boolean))];
+      let pincodes = null;
+      if (columns) {
+        pincodes = new Map();
+        data.forEach((row) => {
+          const pincode = cellOf(row, columns.pincode);
+          const city = cityOf(row);
+          if (!pincode || !city) return;
+          if (!pincodes.has(pincode)) pincodes.set(pincode, new Set());
+          pincodes.get(pincode).add(city.toLowerCase());
+        });
+        // a sheet without the pincode column cannot check anything
+        if (!pincodes.size) pincodes = null;
+      }
+      return { names, pincodes };
+    })
+    .catch(() => empty);
+  return citySheets[url].then((sheet) => {
+    if (!sheet.names.length) delete citySheets[url]; // tried again next time
+    return sheet;
   });
 }
 
@@ -447,6 +478,8 @@ export default function decorate(block) {
   const checks = [];
   let captcha;
   let cityField;
+  // pincode -> cities of the loaded city sheet; null when it has no pincodes (no check)
+  let cityPincodes = null;
 
   fieldRows.forEach((row) => {
     const [labelCell, kindCell, optionsCell, requiredCell, halfCell] = row.children;
@@ -514,8 +547,20 @@ export default function decorate(block) {
       if (field === captcha) valid = () => captcha.isValid();
       if (isDropdown) valid = () => !field.dataset.required || Boolean(field.value);
       const isEmpty = isDropdown ? () => !field.value : () => !control.value.trim();
+      // a well formed pincode must belong to the selected city (sheets with pincodes only)
+      let mismatch;
+      if (kind === 'zip') {
+        mismatch = () => {
+          const pincode = control.value.trim();
+          const city = cityField?.value?.trim().toLowerCase();
+          if (!cityPincodes || !city || !/^[1-9][0-9]{5}$/.test(pincode)) return '';
+          return cityPincodes.get(pincode)?.has(city) ? '' : MESSAGES.pincodeMismatch;
+        };
+        const formatValid = valid;
+        valid = () => formatValid() && !mismatch();
+      }
       checks.push({
-        field, control, error, valid, messages, isEmpty, label, kind,
+        field, control, error, valid, messages, isEmpty, label, kind, mismatch,
       });
       item.append(error.el);
     }
@@ -558,13 +603,15 @@ export default function decorate(block) {
   form.append(legal);
 
   const isValid = () => form.checkValidity()
+    && checks.every((check) => !check.mismatch?.())
     && dropdowns.every((d) => !d.dataset.required || d.value)
     && (!captcha || captcha.isValid());
   // message: an API error to show instead of the field's own message (blank or invalid)
   const setState = (check, invalid, message) => {
     const { empty, invalid: wrong } = check.messages;
     const valueMessage = valueErrorMessage(check.label, check.kind, check.control.value || '', wrong);
-    check.error.show(invalid, message || (check.isEmpty() ? empty : valueMessage));
+    const wrongValue = (!check.isEmpty() && check.mismatch?.()) || valueMessage;
+    check.error.show(invalid, message || (check.isEmpty() ? empty : wrongValue));
     const box = check.field.closest('.lead-form-input')
       || check.field.querySelector('.lead-form-input') || check.field;
     box.classList.toggle('is-invalid', invalid);
@@ -878,12 +925,24 @@ export default function decorate(block) {
 
   // city: the cities of the selected category's API (the last pick wins when sheets load slowly)
   let cityRequest = 0;
+  // the pincode of the picked city is checked when the category's sheet has pincodes
+  const pincodeCheck = checks.find((c) => c.kind === 'zip');
+  /** re-checks a pincode the visitor already typed (the city or the sheet has changed) */
+  function refreshPincode() {
+    refresh();
+    if (pincodeCheck?.control.value) setState(pincodeCheck, !pincodeCheck.valid());
+  }
+  if (pincodeCheck && cityField) {
+    cityField.addEventListener('change', refreshPincode);
+  }
   const updateCities = (category) => {
     if (!cityField) return;
     cityRequest += 1;
     const request = cityRequest;
-    loadCities(category).then((names) => {
+    loadCityData(category).then(({ names, pincodes }) => {
       if (request !== cityRequest) return;
+      cityPincodes = pincodes;
+      refreshPincode();
       const options = names.length
         ? names.map((n) => cityOption({ value: n, label: n }))
         : cityField.authoredOptions;
