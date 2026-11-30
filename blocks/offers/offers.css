@@ -186,12 +186,17 @@
     min-width: 100%;
 }
 
-.offers .offers-content > p:not(.offers-eyebrow, .button-wrapper) {
+.offers .offers-content > p:not(.offers-eyebrow, .button-wrapper),
+.offers .offers-content > :is(h1, h2, h3, h4, h5, h6) + :is(h2, h3, h4, h5, h6) {
     margin-top: 12px;
     font-size: var(--type-b2-size);
     font-weight: 500;
     line-height: var(--type-b2-line);
     letter-spacing: 0;
+}
+
+.offers .offers-content > :is(h1, h2, h3, h4, h5, h6) + :is(h2, h3, h4, h5, h6) {
+    color: inherit;
 }
 
 .offers .offers-buttons {
