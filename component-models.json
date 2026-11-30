@@ -2140,6 +2140,19 @@
         ]
       },
       {
+        "component": "select",
+        "name": "style_cta",
+        "label": "Select CTA Width",
+        "valueType": "string",
+        "value": "",
+        "options": [
+          {
+            "name": "Careers CTA width",
+            "value": "careers-cta-250width"
+          }
+        ]
+      },
+      {
         "component": "reference",
         "valueType": "string",
         "name": "mobileImage",
