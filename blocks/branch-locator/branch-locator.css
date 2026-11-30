@@ -23,11 +23,13 @@ main > .section.branch-locator-container {
   letter-spacing: -0.8px;
 }
 
-.branch-locator .branch-locator-intro p {
+.branch-locator .branch-locator-intro :is(h2, h3, h4, h5, h6, p) {
   margin: 8px 0 0;
   font-size: var(--body-font-size-s);
   font-weight: 500;
   line-height: 20px;
+  color: inherit;
+  letter-spacing: normal;
 }
 
 .branch-locator .branch-locator-main {
@@ -182,7 +184,7 @@ main > .section.branch-locator-container {
 .branch-locator .icon-mail { background-image: url('../../icons/mail.svg'); }
 .branch-locator .icon-info { background-image: url('../../icons/info.svg'); }
 
-.branch-locator .branch-locator-row dt {
+.branch-locator .branch-locator-row h4 {
   color: #808080;
   font-size: var(--body-font-size-xs);
   font-weight: 600;
@@ -224,7 +226,7 @@ main > .section.branch-locator-container {
   font-size: var(--heading-font-size-xl);
 } */
 
-:where(.desktop-view) .branch-locator .branch-locator-intro p {
+:where(.desktop-view) .branch-locator .branch-locator-intro :is(h2, h3, h4, h5, h6, p) {
   margin-top: 20px;
 }
 
@@ -366,7 +368,7 @@ dialog.modal .branch-locator-permission h2 {
   letter-spacing: var(--type-headline-h7-letter-spacing);
 }
 
-:where([data-viewport='desktop']) .branch-locator .branch-locator-intro p,
+:where([data-viewport='desktop']) .branch-locator .branch-locator-intro :is(h2, h3, h4, h5, h6, p),
 :where([data-viewport='desktop']) .branch-locator .branch-locator-select .dropdown-label,
 :where([data-viewport='desktop']) .branch-locator .branch-locator-row dd {
   font-size: var(--type-body-b1-font-size);
@@ -378,7 +380,7 @@ dialog.modal .branch-locator-permission h2 {
   line-height: var(--type-body-b2-line-height);
 }
 
-:where([data-viewport='desktop']) .branch-locator .branch-locator-row dt {
+:where([data-viewport='desktop']) .branch-locator .branch-locator-row h4 {
   font-size: var(--type-body-b1-font-size);
   font-weight: var(--type-body-b1-font-weight);
   line-height: var(--type-body-b1-line-height);
