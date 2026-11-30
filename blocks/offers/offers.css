@@ -178,6 +178,14 @@
     color: var(--color-button-secondary-default-text-base);
 }
 
+.offers .offers-short:not(.no-bg-color) .offers-content .offers-buttons{
+    flex-wrap: nowrap;
+}
+
+.offers .offers-short:not(.no-bg-color) .offers-content .offers-buttons a.button {
+    min-width: 100%;
+}
+
 .offers .offers-content > p:not(.offers-eyebrow, .button-wrapper),
 .offers .offers-content > :is(h1, h2, h3, h4, h5, h6) + :is(h2, h3, h4, h5, h6) {
     margin-top: 12px;
@@ -288,6 +296,16 @@
 .remove-padding{
     padding-left:0;
     padding-right:0;
+}
+
+:where(.desktop-view) .offers .offers-item.careers-cta-250width .offers-content .offers-buttons a.button {
+    width: 250px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+:where(.desktop-view) .offers .offers-item.careers-cta-250width .offers-content {
+    max-width: 100%;
 }
 
 /*

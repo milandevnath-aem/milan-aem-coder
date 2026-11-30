@@ -138,6 +138,15 @@
     cursor: pointer;
 }
 
+.faq .faq-item summary .faq-question {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+}
+
 .faq .faq-item:not([open]) summary {
     padding-bottom: 20px;
 }
