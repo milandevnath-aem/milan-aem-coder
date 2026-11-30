@@ -81,6 +81,30 @@
           "name": "mobileImageMimeType",
           "component": "hidden",
           "valueType": "image/png"
+        },
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "videoEnter",
+          "label": "Enter video",
+          "description": "Optional. Plays when this tab is selected, e.g. the vehicle drives in.",
+          "multi": false
+        },
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "videoIdle",
+          "label": "Idle video (loop)",
+          "description": "Optional. Loops after the enter video while this tab stays selected.",
+          "multi": false
+        },
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "videoExit",
+          "label": "Exit video",
+          "description": "Optional. Plays when another tab is selected, e.g. the vehicle reverses out.",
+          "multi": false
         }
       ]
     }
