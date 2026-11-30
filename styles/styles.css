@@ -586,7 +586,7 @@ main > .section > .feature-banner-wrapper{
 }
 
 /* product pages: eligibility and documents sections */
-main > .section.requirements-container .default-content-wrapper > h2 + p {
+main > .section.requirements-container .default-content-wrapper:last-child :is(h2, h3, h4, h5, h6) {
   margin-bottom: 32px;
 }
 
@@ -711,12 +711,19 @@ main .section .default-content-wrapper > h2:has(+ p) {
   margin: 0 0 8px;
 }
 
-main .default-content-wrapper > h2 + p {
+/* requirements intro: the subheading can be authored as any heading level or a paragraph */
+main .section.requirements-container .default-content-wrapper:has(+ .requirements-wrapper) > h2:has(+ :is(h3, h4, h5, h6)) {
+  margin: 0 0 8px;
+}
+
+main .section.requirements-container .default-content-wrapper:has(+ .requirements-wrapper) > h2 + :is(h3, h4, h5, h6, p),
+main .default-content-wrapper > h2 + :is(h3, h4, h5, h6, p) {
   margin: 0 0 24px;
   color: var(--muted-color);
   font-size: var(--body-font-size-m);
   font-weight: 500;
   line-height: 24px;
+  letter-spacing: 0;
 }
 
 :where(.desktop-view) main .section .default-content-wrapper > h2:has(+ p) {
@@ -725,7 +732,7 @@ main .default-content-wrapper > h2 + p {
   letter-spacing: -1px;
 }
 
-:where(.desktop-view) main .default-content-wrapper > h2 + p {
+:where(.desktop-view) main .section.requirements-container .default-content-wrapper:has(+ .requirements-wrapper) > h2 + :is(h3, h4, h5, h6, p) {
   margin-bottom: 32px;
   font-size: var(--heading-font-size-m);
   line-height: 28px;
