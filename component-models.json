@@ -1204,6 +1204,10 @@
           {
             "name": "Light text (dark images)",
             "value": "light-text"
+          },
+          {
+            "name": "Black text",
+            "value": "black-text"
           }
         ]
       },
