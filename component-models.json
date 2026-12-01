@@ -2253,6 +2253,7 @@
       },
       {
         "component": "reference",
+        "valueType": "string",
         "name": "transition1",
         "label": "Transition video to 1st other tab",
         "description": "Plays when switching from this tab to the first of the other tabs (tab order, skipping this tab). E.g. on Two wheeler loans: 1st = Car loans, 2nd = Dealer finance, 3rd = Loan against property.",
@@ -2260,6 +2261,7 @@
       },
       {
         "component": "reference",
+        "valueType": "string",
         "name": "transition2",
         "label": "Transition video to 2nd other tab",
         "description": "Plays when switching from this tab to the second of the other tabs.",
@@ -2267,6 +2269,7 @@
       },
       {
         "component": "reference",
+        "valueType": "string",
         "name": "transition3",
         "label": "Transition video to 3rd other tab",
         "description": "Plays when switching from this tab to the third of the other tabs.",
