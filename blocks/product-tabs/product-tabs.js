@@ -13,7 +13,7 @@ const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)');
  */
 function getVideoUrl(cell) {
   if (!cell) return '';
-  const el = cell.querySelector('a[href], source[src], video[src]');
+  const el = cell.querySelector('a[href], source[src], video[src], img[src]');
   const url = (el?.getAttribute('href') || el?.getAttribute('src') || cell.textContent).trim();
   return /^(https?:\/\/|\/)/.test(url) ? url : '';
 }
