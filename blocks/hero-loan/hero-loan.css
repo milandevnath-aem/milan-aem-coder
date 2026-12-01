@@ -354,8 +354,9 @@
 /* browser autofill: no tinted box inside the field (the field keeps its own background) */
 .hero-loan .hero-loan-input input:autofill {
   background-clip: text;
-  -webkit-text-fill-color: var(--dark-color);
+  -webkit-text-fill-color: var(--text-color);
   transition: background-color 0s 600000s, color 0s 600000s;
+  font-weight: 600;
 }
 
 .hero-loan .hero-loan-prefix {
