@@ -111,6 +111,7 @@ export default function decorate(block) {
     if (tokens.includes('light-text')) item.classList.add('light-text');
     if (tokens.includes('dark-text')) item.classList.add('dark-text');
     if (tokens.includes('side')) item.classList.add('side-image');
+    if (tokens.includes('black-text')) item.classList.add('black-text');
 
     const img = imageCell?.querySelector('img');
     if (img) {

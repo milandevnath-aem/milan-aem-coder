@@ -107,6 +107,11 @@
     line-height: 24px;
 }
 
+.feature-banner .feature-banner-item.black-text .feature-banner-content p,
+.feature-banner .feature-banner-reveal.black-text .feature-banner-content p .feature-banner-word {
+    color: var(--color-text-primary-default-base);
+}
+
 .feature-banner .feature-banner-content p strong {
     color: var(--feature-banner-text);
 }
