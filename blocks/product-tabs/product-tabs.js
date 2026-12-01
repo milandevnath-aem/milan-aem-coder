@@ -4,6 +4,135 @@ import { MEDIA } from '../../scripts/viewport.js';
 
 let idCounter = 0;
 
+const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+/**
+ * Reads a video URL from an authored cell (asset link, or plain URL text).
+ * @param {Element} cell
+ * @returns {string}
+ */
+function getVideoUrl(cell) {
+  if (!cell) return '';
+  const el = cell.querySelector('a[href], source[src], video[src]');
+  const url = (el?.getAttribute('href') || el?.getAttribute('src') || cell.textContent).trim();
+  return /^(https?:\/\/|\/)/.test(url) ? url : '';
+}
+
+/**
+ * Two stacked video layers: the next transition loads and starts on the hidden layer and is
+ * only shown once it is playing, so the previous vehicle never flashes away early. The last
+ * frame of a finished transition stays on screen.
+ */
+function createStage() {
+  const element = document.createElement('div');
+  element.className = 'product-tabs-stage';
+  element.setAttribute('aria-hidden', 'true');
+  const videos = [0, 1].map(() => {
+    const video = document.createElement('video');
+    video.className = 'product-tabs-video';
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    video.disablePictureInPicture = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    element.append(video);
+    return video;
+  });
+  let front = 0;
+  // paused because the block left the viewport (not by the user or the a11y widget)
+  let suspended = false;
+
+  const load = (video, url) => {
+    if (video.dataset.src === url) return;
+    video.dataset.src = url;
+    video.src = url;
+  };
+
+  // bring the (already started) back layer to the front
+  const swap = (video) => {
+    const previous = videos[front];
+    front = 1 - front;
+    video.classList.add('is-active');
+    previous.classList.remove('is-active');
+    previous.pause();
+    element.classList.add('is-playing');
+  };
+
+  /** resolves true once the transition has played to its last frame */
+  async function play(url) {
+    const video = videos[1 - front];
+    load(video, url);
+    video.currentTime = 0;
+    try {
+      await video.play();
+    } catch {
+      return false;
+    }
+    swap(video);
+
+    return new Promise((resolve) => {
+      const listeners = new AbortController();
+      const done = (ok) => {
+        listeners.abort();
+        resolve(ok);
+      };
+      const opts = { signal: listeners.signal };
+      video.addEventListener('ended', () => done(true), opts);
+      video.addEventListener('error', () => done(false), opts);
+      // paused from outside (e.g. "pause media"): give up so the tabs keep working
+      video.addEventListener('pause', () => {
+        if (video.ended) done(true);
+        else if (!suspended) done(false);
+      }, opts);
+    });
+  }
+
+  /**
+   * Shows a still frame of a video (first frame, or last frame with atEnd) without
+   * animating. Starting playback briefly is the only way mobile Safari renders a frame.
+   */
+  async function show(url, atEnd = false) {
+    const video = videos[1 - front];
+    load(video, url);
+    try {
+      await video.play();
+    } catch {
+      return false;
+    }
+    video.pause();
+    const target = atEnd ? Math.max(0, video.duration - 0.05) : 0;
+    await new Promise((resolve) => {
+      video.addEventListener('seeked', resolve, { once: true });
+      video.currentTime = target;
+    });
+    swap(video);
+    return true;
+  }
+
+  return {
+    element,
+    play,
+    show,
+    prime: (url) => load(videos[1 - front], url),
+    hide: () => {
+      element.classList.remove('is-playing');
+      videos.forEach((video) => video.pause());
+    },
+    pause: () => {
+      suspended = true;
+      videos[front].pause();
+    },
+    resume: () => {
+      suspended = false;
+      const video = videos[front];
+      if (element.classList.contains('is-playing') && video.paused && !video.ended) {
+        video.play().catch(() => {});
+      }
+    },
+  };
+}
+
 /**
  * Turns an authored list item ("<a>Title</a> description") into a product card.
  * @param {HTMLLIElement} li
@@ -45,8 +174,9 @@ function selectTab(tablist, tab, focus = false) {
 }
 
 /**
- * Product tabs: one row per tab with label, image, a list of product links and an
- * optional mobile image.
+ * Product tabs: one row per tab with label, image, a list of product links, an optional
+ * mobile image and up to three transition videos from this tab to the other tabs (in tab
+ * order, skipping this tab).
  * @param {Element} block The block element
  */
 export default function decorate(block) {
@@ -57,7 +187,14 @@ export default function decorate(block) {
   const panels = document.createElement('div');
   panels.className = 'product-tabs-panels';
 
-  [...block.children].forEach((row, i) => {
+  const rows = [...block.children];
+  // per tab: transition videos to the other tabs, in tab order, skipping the tab itself
+  const transitions = rows.map((row) => [...row.children].slice(4, 7).map(getVideoUrl));
+  const transitionUrl = (from, to) => transitions[from]?.[to < from ? to : to - 1] || '';
+  const useVideo = transitions.some((urls) => urls.some(Boolean));
+  const mediaSlots = [];
+
+  rows.forEach((row, i) => {
     const [labelCell, imageCell, productsCell, mobileCell] = row.children;
     const id = `product-tabs-${idCounter}-${i}`;
 
@@ -78,6 +215,12 @@ export default function decorate(block) {
     moveInstrumentation(row, panel);
 
     const img = imageCell?.querySelector('img');
+    if (img || useVideo) {
+      const media = document.createElement('div');
+      media.className = 'product-tabs-media';
+      mediaSlots[i] = media;
+      panel.append(media);
+    }
     if (img) {
       const picture = createPicture(img.src, img.alt, false, [
         { media: MEDIA.desktop, width: '2000' },
@@ -88,7 +231,7 @@ export default function decorate(block) {
       if (mobileSource) moveInstrumentation(mobileImg, mobileSource);
       moveInstrumentation(img, picture.querySelector('img'));
       picture.classList.add('product-tabs-image');
-      panel.append(picture);
+      mediaSlots[i].append(picture);
     }
 
     const cards = document.createElement('ul');
@@ -100,15 +243,26 @@ export default function decorate(block) {
   });
 
   const tabs = [...tablist.children];
+  let active = 0;
+  let onChange = () => {};
+  const activate = (tab, focus = false) => {
+    const index = tabs.indexOf(tab);
+    selectTab(tablist, tab, focus);
+    if (index === active) return;
+    const previous = active;
+    active = index;
+    onChange(previous, index);
+  };
+
   tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => selectTab(tablist, tab));
+    tab.addEventListener('click', () => activate(tab));
     tab.addEventListener('keydown', (e) => {
       const keys = {
         ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1,
       };
       if (!(e.key in keys)) return;
       e.preventDefault();
-      selectTab(tablist, tabs[(keys[e.key] + tabs.length) % tabs.length], true);
+      activate(tabs[(keys[e.key] + tabs.length) % tabs.length], true);
     });
   });
 
@@ -120,4 +274,55 @@ export default function decorate(block) {
       panels.children[i].hidden = i !== 0;
     });
   }
+
+  if (!useVideo || !tabs.length) return;
+
+  const stage = createStage();
+  mediaSlots[active].append(stage.element);
+  // tab whose vehicle is on screen; the next transition starts from it
+  let shown = active;
+  let busy = false;
+  // the video could not be shown: fall back to the tab image
+  const showImage = (index) => {
+    stage.hide();
+    mediaSlots[index].classList.remove('has-video');
+  };
+
+  // one transition at a time; clicks during a transition queue the latest tab
+  const next = async () => {
+    if (busy || shown === active) return;
+    const to = active;
+    const url = transitionUrl(shown, to);
+    busy = true;
+    let ok = false;
+    // hide the tab image so only the video (not the destination still) is seen
+    if (url) mediaSlots[to].classList.add('has-video');
+    // reduced motion: jump straight to the transition's last frame
+    if (url) ok = REDUCED_MOTION.matches ? await stage.show(url, true) : await stage.play(url);
+    busy = false;
+    shown = to;
+    if (!ok) showImage(to);
+    next();
+  };
+
+  onChange = (previous, index) => {
+    mediaSlots[index].append(stage.element);
+    next();
+  };
+
+  // start loading the likely transition as soon as the user points at or focuses a tab
+  tabs.forEach((tab, i) => {
+    const prime = () => {
+      const url = !busy && i !== shown && transitionUrl(shown, i);
+      if (url) stage.prime(url);
+    };
+    tab.addEventListener('pointerenter', prime);
+    tab.addEventListener('focus', prime);
+  });
+
+  // pause a running transition while the block is off screen
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) stage.resume();
+    else stage.pause();
+  }, { threshold: 0.25 }).observe(block);
 }
