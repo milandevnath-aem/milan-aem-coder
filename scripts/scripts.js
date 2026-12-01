@@ -119,6 +119,28 @@ function autolinkModals(doc) {
 }
 
 /**
+ * Opens links authored with a "?target=blank" query (e.g. DAM PDFs) in a new tab.
+ * The marker is stripped from the opened URL. Links already handled by another
+ * click handler (defaultPrevented), modified clicks and explicit targets are left alone.
+ * @param {Document} doc The document
+ */
+function autolinkNewTab(doc) {
+  doc.addEventListener('click', (e) => {
+    const link = e.target.closest?.('a[href]');
+    if (!link || e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (link.target && link.target !== '_self') return;
+    try {
+      const url = new URL(link.href, window.location.href);
+      if (url.searchParams.get('target') !== 'blank') return;
+      url.searchParams.delete('target');
+      e.preventDefault();
+      window.open(url.href, '_blank', 'noopener,noreferrer');
+    } catch { /* invalid URL: let the browser handle it */ }
+  });
+}
+
+/**
  * Decorates formatted links to style them as buttons.
  * @param {HTMLElement} main The main container element
  */
@@ -346,6 +368,7 @@ function improveAccessibility(doc) {
  */
 async function loadLazy(doc) {
   autolinkModals(doc);
+  autolinkNewTab(doc);
   const headerLoaded = loadHeader(doc.querySelector('header'));
 
   const main = doc.querySelector('main');
