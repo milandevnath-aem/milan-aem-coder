@@ -21,8 +21,9 @@ n&&j.setAttribute('nonce',n.nonce||n.getAttribute('nonce'));f.parentNode.insertB
 <link rel="icon" type="image/png" href="/icons/favicon.png"/>
 <link rel="icon" href="/icons/favicon.png" sizes="any"/>
 <link rel="apple-touch-icon" href="/icons/favicon.png"/>
-<!-- Google Tag Manager (noscript). EDS generates <body>, so it sits last in <head>: without
-     JavaScript the parser moves the iframe to the start of <body>. Keep it the LAST line. -->
+<!-- Google Tag Manager (noscript), for right after <body>. EDS generates <body>, so it is
+     written here, as the LAST line of <head>: without JavaScript the browser moves the iframe
+     to the start of <body>; with JavaScript scripts.js (placeGtmNoscript) moves it there. -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P3Q4R2XM"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
