@@ -24,6 +24,7 @@ export default function decorate(block) {
     if (/\bfixed-height\b/i.test(style)) item.classList.add('offers-fixed-height');
     if (/\bdark\b/i.test(style)) item.classList.add('offers-dark-text');
     if (/\bno-bg-color\b/i.test(style)) item.classList.add('no-bg-color');
+    if (/\bcareers-cta-250width\b/i.test(style)) item.classList.add('careers-cta-250width');
 
     const img = imageCell?.querySelector('img');
     if (img) {
