@@ -192,9 +192,6 @@ export default function decorate(block) {
   const transitions = rows.map((row) => [...row.children].slice(4, 7).map(getVideoUrl));
   const transitionUrl = (from, to) => transitions[from]?.[to < from ? to : to - 1] || '';
   const useVideo = transitions.some((urls) => urls.some(Boolean));
-  // a tab with videos shows a video frame instead of its image (the image is the fallback)
-  const hasVideo = (i) => transitions[i].some(Boolean)
-    || rows.some((_, from) => from !== i && transitionUrl(from, i));
   const mediaSlots = [];
 
   rows.forEach((row, i) => {
@@ -221,7 +218,6 @@ export default function decorate(block) {
     if (img || useVideo) {
       const media = document.createElement('div');
       media.className = 'product-tabs-media';
-      if (useVideo && hasVideo(i)) media.classList.add('has-video');
       mediaSlots[i] = media;
       panel.append(media);
     }
@@ -285,8 +281,7 @@ export default function decorate(block) {
   mediaSlots[active].append(stage.element);
   // tab whose vehicle is on screen; the next transition starts from it
   let shown = active;
-  // busy until the first frame is on screen, so clicks before that queue up
-  let busy = true;
+  let busy = false;
   // the video could not be shown: fall back to the tab image
   const showImage = (index) => {
     stage.hide();
@@ -300,6 +295,8 @@ export default function decorate(block) {
     const url = transitionUrl(shown, to);
     busy = true;
     let ok = false;
+    // hide the tab image so only the video (not the destination still) is seen
+    if (url) mediaSlots[to].classList.add('has-video');
     // reduced motion: jump straight to the transition's last frame
     if (url) ok = REDUCED_MOTION.matches ? await stage.show(url, true) : await stage.play(url);
     busy = false;
@@ -307,21 +304,6 @@ export default function decorate(block) {
     if (!ok) showImage(to);
     next();
   };
-
-  // first frame of one of the tab's own transitions is its vehicle, standing still
-  const showFirstFrame = async () => {
-    const url = transitions[shown].find(Boolean);
-    if (!url || !(await stage.show(url))) showImage(shown);
-    busy = false;
-    next();
-  };
-
-  const nearObserver = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return;
-    nearObserver.disconnect();
-    showFirstFrame();
-  }, { rootMargin: '300px 0px' });
-  nearObserver.observe(block);
 
   onChange = (previous, index) => {
     mediaSlots[index].append(stage.element);
