@@ -1067,6 +1067,39 @@
         "value": ""
       },
       {
+        "component": "select",
+        "name": "questionLevel",
+        "label": "Question Heading Level",
+        "valueType": "string",
+        "value": "",
+        "options": [
+          {
+            "name": "H1",
+            "value": "h1"
+          },
+          {
+            "name": "H2",
+            "value": "h2"
+          },
+          {
+            "name": "H3",
+            "value": "h3"
+          },
+          {
+            "name": "H4",
+            "value": "h4"
+          },
+          {
+            "name": "H5",
+            "value": "h5"
+          },
+          {
+            "name": "H6",
+            "value": "h6"
+          }
+        ]
+      },
+      {
         "component": "richtext",
         "name": "answer",
         "value": "",
@@ -1330,6 +1363,19 @@
         "label": "Number",
         "value": "",
         "description": "Optional. Shown on numbered and split-with-numbered-cards variants, e.g. 01."
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "mobileImage",
+        "label": "Mobile image",
+        "description": "Optional, large image cards only: image used below 1024px. Leave empty to use the card image.",
+        "multi": false
+      },
+      {
+        "name": "mobileImageMimeType",
+        "component": "hidden",
+        "valueType": "image/png"
       }
     ]
   },
@@ -1700,6 +1746,19 @@
         "value": "",
         "label": "Text",
         "valueType": "string"
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "mobileImage",
+        "label": "Mobile image",
+        "description": "Optional image used below 1024px. Leave empty to use the desktop image.",
+        "multi": false
+      },
+      {
+        "name": "mobileImageMimeType",
+        "component": "hidden",
+        "valueType": "image/png"
       }
     ]
   },
@@ -2079,6 +2138,32 @@
             "value": "no-bg-color"
           }
         ]
+      },
+      {
+        "component": "select",
+        "name": "style_cta",
+        "label": "Select CTA Width",
+        "valueType": "string",
+        "value": "",
+        "options": [
+          {
+            "name": "Careers CTA width",
+            "value": "careers-cta-250width"
+          }
+        ]
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "mobileImage",
+        "label": "Mobile image",
+        "description": "Optional image used below 1024px. Leave empty to use the background image.",
+        "multi": false
+      },
+      {
+        "name": "mobileImageMimeType",
+        "component": "hidden",
+        "valueType": "image/png"
       }
     ]
   },
@@ -2181,6 +2266,19 @@
         "label": "Products",
         "description": "Bulleted list. Each item: product name as a link, followed by a short description.",
         "valueType": "string"
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "mobileImage",
+        "label": "Mobile image",
+        "description": "Optional image used below 1024px. Leave empty to use the tab image.",
+        "multi": false
+      },
+      {
+        "name": "mobileImageMimeType",
+        "component": "hidden",
+        "valueType": "image/png"
       }
     ]
   },
@@ -2278,6 +2376,14 @@
         "label": "Value / checklist",
         "description": "Eligibility: the value (e.g. 21 years). Documents: a bulleted checklist.",
         "valueType": "string"
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "hoverImage",
+        "label": "Icon (hover GIF)",
+        "description": "Eligibility cards only. Replaces the icon while the card is hovered.",
+        "multi": false
       }
     ]
   },

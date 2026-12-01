@@ -164,6 +164,32 @@
               "value": "no-bg-color"
             }
           ]
+        },
+        {
+          "component": "select",
+          "name": "style_cta",
+          "label": "Select CTA Width",
+          "valueType": "string",
+          "value": "",
+          "options": [
+            {
+              "name": "Careers CTA width",
+              "value": "careers-cta-250width"
+            }
+          ]
+        },
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "mobileImage",
+          "label": "Mobile image",
+          "description": "Optional image used below 1024px. Leave empty to use the background image.",
+          "multi": false
+        },
+        {
+          "name": "mobileImageMimeType",
+          "component": "hidden",
+          "valueType": "image/png"
         }
       ]
     }

@@ -42,9 +42,11 @@
 }
 
 .partner-list .partner-list-item {
+  max-width: 660px;
   display: flex;
   align-items: center;
   gap: var(--spacing-xl);
+  padding: var(--spacing-md) 0;
 }
 
 .partner-list .partner-list-icon {

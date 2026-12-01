@@ -85,11 +85,13 @@
   letter-spacing: -0.8px;
 }
 
-.hero-loan .hero-loan-content p {
+.hero-loan .hero-loan-content > :is(h1, h2) + :is(h2, h3, h4, h5, h6, p):not(.button-wrapper) {
   margin: 8px 0 0;
+  color: var(--hero-loan-text);
   font-size: var(--body-font-size-s);
   font-weight: 500;
   line-height: 20px;
+  letter-spacing: 0;
 }
 
 .hero-loan .hero-loan-content .button-wrapper {
@@ -199,7 +201,7 @@
   letter-spacing: -1px;
 }
 
-:where(.desktop-view) .hero-loan .hero-loan-content p {
+:where(.desktop-view) .hero-loan .hero-loan-content > :is(h1, h2) + :is(h2, h3, h4, h5, h6, p):not(.button-wrapper) {
   margin-top: 20px;
   font-size: var(--body-font-size-m);
   line-height: 24px;
@@ -479,9 +481,8 @@
   list-style: none;
 }
 
-/* more than 4 items: show 4 and scroll the rest */
-.hero-loan .hero-loan-more-menu:has(li:nth-child(5)) {
-  max-height: 144px;
+.hero-loan .hero-loan-more-menu:has(li:nth-child(4)) {
+  max-height: 110px;
 }
 
 .hero-loan .hero-loan-more-menu[hidden] {
@@ -748,7 +749,7 @@
   letter-spacing: var(--type-display-ls);
 }
 
-:where([data-viewport='desktop']) .hero-loan .hero-loan-content p,
+:where([data-viewport='desktop']) .hero-loan .hero-loan-content > :is(h1, h2) + :is(h2, h3, h4, h5, h6, p):not(.button-wrapper),
 :where([data-viewport='desktop']) .hero-loan.product .hero-loan-content p:not(.button-wrapper) {
   font-size: var(--type-body-b2-font-size);
   line-height: var(--type-body-b2-line-height);

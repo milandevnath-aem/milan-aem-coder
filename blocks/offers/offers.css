@@ -94,7 +94,8 @@
 
 /* pill CTA: 192px wide, 12px (mobile) / 14px (desktop) vertical padding */
 .offers .offers-content a.button {
-    width: 192px;
+    width: 100%;
+    min-width: 192px;
     padding: 12px 15px;
     border-color: var(--color-button-primary-default-text-base);
     background-color: var(--color-button-primary-default-text-base);
@@ -177,12 +178,25 @@
     color: var(--color-button-secondary-default-text-base);
 }
 
-.offers .offers-content > p:not(.offers-eyebrow, .button-wrapper) {
+.offers .offers-short:not(.no-bg-color) .offers-content .offers-buttons{
+    flex-wrap: nowrap;
+}
+
+.offers .offers-short:not(.no-bg-color) .offers-content .offers-buttons a.button {
+    min-width: 100%;
+}
+
+.offers .offers-content > p:not(.offers-eyebrow, .button-wrapper),
+.offers .offers-content > :is(h1, h2, h3, h4, h5, h6) + :is(h2, h3, h4, h5, h6) {
     margin-top: 12px;
     font-size: var(--type-b2-size);
     font-weight: 500;
     line-height: var(--type-b2-line);
     letter-spacing: 0;
+}
+
+.offers .offers-content > :is(h1, h2, h3, h4, h5, h6) + :is(h2, h3, h4, h5, h6) {
+    color: inherit;
 }
 
 .offers .offers-buttons {
@@ -282,6 +296,16 @@
 .remove-padding{
     padding-left:0;
     padding-right:0;
+}
+
+:where(.desktop-view) .offers .offers-item.careers-cta-250width .offers-content .offers-buttons a.button {
+    width: 250px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+:where(.desktop-view) .offers .offers-item.careers-cta-250width .offers-content {
+    max-width: 100%;
 }
 
 /*
