@@ -98,11 +98,7 @@ export default function decorate(block) {
   list.className = 'faq-list';
   rows.filter((row) => row !== headingRow).forEach((row, i) => {
     const [questionCell, ...restCells] = row.children;
-    // the heading level cell sits between question and answer when authored
-    const levelCell = restCells.length > 1 ? restCells[0] : null;
-    const answerCell = restCells[restCells.length - 1];
-    const level = levelCell?.textContent.trim().toLowerCase();
-    const headingTag = /^h[1-6]$/.test(level) ? level : 'h3';
+    const [answerCell] = restCells;
     const details = document.createElement('details');
     details.className = 'faq-item';
     moveInstrumentation(row, details);
@@ -110,7 +106,7 @@ export default function decorate(block) {
 
     const summary = document.createElement('summary');
     const questionText = questionCell?.textContent.trim() || '';
-    const heading = document.createElement(headingTag);
+    const heading = document.createElement('h3');
     heading.className = 'faq-question';
     heading.textContent = questionText;
     summary.append(heading);

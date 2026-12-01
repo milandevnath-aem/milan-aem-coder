@@ -1067,39 +1067,6 @@
         "value": ""
       },
       {
-        "component": "select",
-        "name": "questionLevel",
-        "label": "Question Heading Level",
-        "valueType": "string",
-        "value": "",
-        "options": [
-          {
-            "name": "H1",
-            "value": "h1"
-          },
-          {
-            "name": "H2",
-            "value": "h2"
-          },
-          {
-            "name": "H3",
-            "value": "h3"
-          },
-          {
-            "name": "H4",
-            "value": "h4"
-          },
-          {
-            "name": "H5",
-            "value": "h5"
-          },
-          {
-            "name": "H6",
-            "value": "h6"
-          }
-        ]
-      },
-      {
         "component": "richtext",
         "name": "answer",
         "value": "",
@@ -1204,6 +1171,10 @@
           {
             "name": "Light text (dark images)",
             "value": "light-text"
+          },
+          {
+            "name": "Black text",
+            "value": "black-text"
           }
         ]
       },

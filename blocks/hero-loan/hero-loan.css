@@ -144,7 +144,6 @@
   padding: 0;
   background: none;
   cursor: pointer;
-  transition: width 0.3s;
 }
 
 .hero-loan .hero-loan-dots .hero-loan-dot::before {
