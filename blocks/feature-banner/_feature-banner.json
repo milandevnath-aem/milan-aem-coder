@@ -112,9 +112,10 @@
           "valueType": "string",
           "value": "",
           "options": [
+            { "name": "Default (grey)", "value": "" },
             { "name": "Dark text (light images)", "value": "dark-text" },
             { "name": "Light text (dark images)", "value": "light-text" },
-            {"name": "Black text", "value": "black-text"}
+            { "name": "Black text", "value": "black-text" }
           ]
         },
         {
