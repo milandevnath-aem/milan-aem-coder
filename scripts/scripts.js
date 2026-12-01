@@ -254,6 +254,20 @@ function decorateSeo() {
 }
 
 /**
+ * Puts the GTM noscript tag (head.html) right after the opening <body> tag, as the client's
+ * GTM install guide asks. EDS generates <body>, so head.html can only add it to <head>:
+ * without JavaScript the browser already moves its iframe to the start of <body>, with
+ * JavaScript it is moved here. It never renders while JavaScript runs (no layout change).
+ * 404.html has it in <body> already: it is kept first there too (before the skip link).
+ * @param {Document} doc
+ */
+function placeGtmNoscript(doc) {
+  const noscript = [...doc.querySelectorAll('noscript')]
+    .find((el) => el.textContent.includes('googletagmanager.com/ns.html'));
+  if (noscript && doc.body.firstElementChild !== noscript) doc.body.prepend(noscript);
+}
+
+/**
  * Loads everything needed to get to LCP.
  * @param {Element} doc The container element
  */
@@ -272,6 +286,8 @@ async function loadEager(doc) {
     skip.textContent = 'Skip to main content';
     doc.body.prepend(skip);
   }
+  // after the skip link, so the noscript is the first thing in <body>
+  placeGtmNoscript(doc);
   if (main) {
     decorateMain(main);
     document.body.classList.add('appear');
