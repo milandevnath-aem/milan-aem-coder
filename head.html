@@ -3,6 +3,15 @@
   content="script-src 'nonce-aem' 'strict-dynamic' 'unsafe-inline' http: https:; base-uri 'self'; object-src 'none';"
   move-to-http-header="true"
 >
+<!-- Google Tag Manager (client snippet, GTM-P3Q4R2XM). nonce="aem" is replaced per request by the
+     CSP nonce. Not loaded on AEM author (Universal Editor), so authors are not tracked. -->
+<script nonce="aem">if(!/\.adobeaemcloud\.com$/.test(location.hostname))(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;var n=d.querySelector('[nonce]');
+n&&j.setAttribute('nonce',n.nonce||n.getAttribute('nonce'));f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-P3Q4R2XM');</script>
+<!-- End Google Tag Manager -->
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="format-detection" content="telephone=no"/>
 <script nonce="aem" src="/scripts/aem.js" type="module"></script>
@@ -12,3 +21,8 @@
 <link rel="icon" type="image/png" href="/icons/favicon.png"/>
 <link rel="icon" href="/icons/favicon.png" sizes="any"/>
 <link rel="apple-touch-icon" href="/icons/favicon.png"/>
+<!-- Google Tag Manager (noscript). EDS generates <body>, so it sits last in <head>: without
+     JavaScript the parser moves the iframe to the start of <body>. Keep it the LAST line. -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P3Q4R2XM"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->

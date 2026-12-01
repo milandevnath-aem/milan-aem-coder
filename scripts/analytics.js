@@ -1,7 +1,10 @@
 /*
-  Analytics: Google Tag Manager and the dataLayer events of the lead journey (RYVR tracking
-  guide). GA4, Google Ads, Meta and Bing are managed inside the GTM container: never add their
-  tags to the site directly.
+  Analytics: the dataLayer events of the lead journey (RYVR tracking guide). GA4, Google Ads,
+  Meta and Bing are managed inside the GTM container: never add their tags to the site directly.
+
+  The GTM container (GTM_ID) is loaded by the client's snippet in head.html and 404.html, high
+  in <head> on every page (not on AEM author / Universal Editor). Never load it a second time
+  from here: tags would fire twice. Events pushed here before GTM is ready wait in the dataLayer.
 
   Events (field names are fixed, the GTM setup relies on them):
   - form_start        { form_name, product_type }               first typing in a form
@@ -20,6 +23,7 @@
   blockers, network) is logged the same way; events keep queueing in the dataLayer.
 */
 
+/** The container of head.html and 404.html (for reference: change it there too). */
 export const GTM_ID = 'GTM-P3Q4R2XM';
 
 /** Events sent at most once per page view (see pushOnce). */
@@ -74,30 +78,6 @@ export function pushOnce(key, event, params) {
   if (sent.has(key)) return;
   sent.add(key);
   pushEvent(event, params);
-}
-
-/**
- * Loads the GTM container (scripts/delayed.js). The nonce of the page's own scripts is passed
- * on, so the CSP ('strict-dynamic') lets GTM load its tags.
- */
-export function loadGtm() {
-  safely(() => {
-    // Universal Editor (AEM author): no tracking of authors
-    if (window.location.hostname.endsWith('adobeaemcloud.com')) return;
-    if (document.querySelector(`script[src*="googletagmanager.com/gtm.js?id=${GTM_ID}"]`)) return;
-    pushEvent('gtm.js', { 'gtm.start': new Date().getTime() });
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
-    const nonce = document.querySelector('script[nonce]')?.nonce;
-    if (nonce) script.nonce = nonce;
-    // blocked (ad blocker, CSP) or offline: the site works on, only the tags do not run
-    script.addEventListener('error', () => {
-      // eslint-disable-next-line no-console
-      console.warn(`analytics: GTM (${GTM_ID}) could not be loaded`);
-    });
-    document.head.append(script);
-  });
 }
 
 /** "Two-Wheeler Loans" -> "twowheelerloans" */
