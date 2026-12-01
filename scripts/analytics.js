@@ -2,9 +2,11 @@
   Analytics: the dataLayer events of the lead journey (RYVR tracking guide). GA4, Google Ads,
   Meta and Bing are managed inside the GTM container: never add their tags to the site directly.
 
-  The GTM container (GTM_ID) is loaded by the client's snippet in head.html and 404.html, high
-  in <head> on every page (not on AEM author / Universal Editor). Never load it a second time
-  from here: tags would fire twice. Events pushed here before GTM is ready wait in the dataLayer.
+  The GTM container (GTM_ID) is loaded by the client's snippet in head.html and 404.html, on
+  every page except AEM author / Universal Editor. Its gtm.js event is queued at once; the
+  container script is fetched on the first interaction or 3s after load (off the LCP path).
+  Never load it a second time from here: tags would fire twice. Events pushed here before GTM
+  is ready wait in the dataLayer.
 
   Events (field names are fixed, the GTM setup relies on them):
   - form_start        { form_name, product_type }               first typing in a form

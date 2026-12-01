@@ -1,6 +1,6 @@
 // add delayed functionality here
 import { loadScript } from './aem.js';
-// Google Tag Manager is not loaded here: the client's snippet in head.html loads it early
+// Google Tag Manager is not loaded here: head.html loads it (first interaction or 3s after load)
 
 /**
  * Adds the DWAO accessibility widget: the button container first, then the widget script,
