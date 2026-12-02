@@ -298,6 +298,12 @@ async function loadEager(doc) {
   if (main) {
     decorateMain(main);
     document.body.classList.add('appear');
+    // server-rendered LCP candidate; blocks that rebuild their picture set this themselves
+    const lcpImage = main.querySelector('.section')?.querySelector('img');
+    if (lcpImage) {
+      lcpImage.setAttribute('loading', 'eager');
+      lcpImage.setAttribute('fetchpriority', 'high');
+    }
     await loadSection(main.querySelector('.section'), waitForFirstImage);
   }
 

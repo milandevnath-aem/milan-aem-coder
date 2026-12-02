@@ -448,10 +448,18 @@ function buildSlides(rows) {
       slide.setAttribute('aria-hidden', i !== current);
     });
     dots.querySelectorAll('.hero-loan-dot').forEach((dot, i) => dot.setAttribute('aria-current', i === current));
-    // load the next slide's image ahead of time so it never pops in during the fade
-    slides.children[(current + 1) % rows.length]?.querySelectorAll('img').forEach((img) => {
-      img.loading = 'eager';
-    });
+    // load the next slide's image ahead of time so it never pops in during the fade,
+    // but only after page load so it does not compete with the LCP image
+    const next = slides.children[(current + 1) % rows.length];
+    const preloadNext = () => {
+      // never touch images that were already prioritised (the LCP image of slide 1)
+      next?.querySelectorAll('img[loading="lazy"]:not([fetchpriority="high"])').forEach((img) => {
+        img.setAttribute('fetchpriority', 'low');
+        img.loading = 'eager';
+      });
+    };
+    if (document.readyState === 'complete') preloadNext();
+    else window.addEventListener('load', preloadNext, { once: true });
   };
   rows.forEach((_, i) => {
     const dot = document.createElement('button');

@@ -71,7 +71,11 @@ export function createPicture(
   eager = false,
   breakpoints = [{ media: '(min-width: 600px)', width: '2000' }, { width: '750' }],
 ) {
-  if (!dynamicMediaType(src)) return createOptimizedPicture(src, alt, eager, breakpoints);
+  if (!dynamicMediaType(src)) {
+    const optimized = createOptimizedPicture(src, alt, eager, breakpoints);
+    if (eager) optimized.querySelector('img')?.setAttribute('fetchpriority', 'high');
+    return optimized;
+  }
   const picture = document.createElement('picture');
   breakpoints.forEach((br) => {
     const source = document.createElement('source');
@@ -89,6 +93,7 @@ export function createPicture(
     } else {
       const img = document.createElement('img');
       img.setAttribute('loading', eager ? 'eager' : 'lazy');
+      if (eager) img.setAttribute('fetchpriority', 'high');
       img.setAttribute('alt', alt);
       img.setAttribute('src', dynamicMediaUrl(src, br.width));
       picture.append(img);
