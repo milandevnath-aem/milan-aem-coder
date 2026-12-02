@@ -73,7 +73,15 @@ export function createPicture(
 ) {
   if (!dynamicMediaType(src)) {
     const optimized = createOptimizedPicture(src, alt, eager, breakpoints);
-    if (eager) optimized.querySelector('img')?.setAttribute('fetchpriority', 'high');
+    // aem.js hardcodes optimize=medium; "high" compresses harder
+    optimized.querySelectorAll('source[srcset]').forEach((source) => {
+      source.srcset = source.srcset.replace('optimize=medium', 'optimize=high');
+    });
+    const img = optimized.querySelector('img');
+    if (img) {
+      img.src = img.src.replace('optimize=medium', 'optimize=high');
+      if (eager) img.setAttribute('fetchpriority', 'high');
+    }
     return optimized;
   }
   const picture = document.createElement('picture');
