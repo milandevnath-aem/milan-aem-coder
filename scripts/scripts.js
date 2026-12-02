@@ -298,6 +298,15 @@ async function loadEager(doc) {
   if (main) {
     decorateMain(main);
     document.body.classList.add('appear');
+    // the LCP candidate (the image waitForFirstImage waits for) is fetched now, with high
+    // the LCP candidate (the image waitForFirstImage waits for) is fetched now, with high
+    // priority, in parallel with its section’s block CSS / JS instead of after them
+    const lcpImage = main.querySelector('.section img');
+    if (lcpImage) {
+      // priority first: switching to eager starts the request
+      lcpImage.fetchPriority = 'high';
+      lcpImage.loading = 'eager';
+    }
     await loadSection(main.querySelector('.section'), waitForFirstImage);
   }
 
