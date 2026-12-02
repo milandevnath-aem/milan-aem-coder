@@ -294,7 +294,7 @@ async function loadEager(doc) {
     skip.textContent = 'Skip to main content';
     doc.body.prepend(skip);
   }
-  // the GTM noscript tag is added to <body> by delayed.js
+  // the GTM noscript tag (end of head.html) is moved to the start of <body> by delayed.js
   if (main) {
     decorateMain(main);
     document.body.classList.add('appear');

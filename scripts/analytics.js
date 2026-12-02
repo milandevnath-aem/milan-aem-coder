@@ -4,7 +4,7 @@
 
   The GTM container (GTM_ID) is loaded by the client's snippet in head.html and 404.html, on
   every page except AEM author / Universal Editor. Its gtm.js event is queued at once; the
-  container script is fetched on the first interaction or 3s after load (off the LCP path).
+  container script is fetched on the first interaction or 5s after load (off the LCP path).
   Never load it a second time from here: tags would fire twice. Events pushed here before GTM
   is ready wait in the dataLayer.
 
