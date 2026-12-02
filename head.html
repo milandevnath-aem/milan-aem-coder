@@ -15,6 +15,10 @@ n&&j.setAttribute('nonce',n.nonce||n.getAttribute('nonce'));f.parentNode.insertB
 <meta name="format-detection" content="telephone=no"/>
 <script nonce="aem" src="/scripts/aem.js" type="module"></script>
 <script nonce="aem" src="/scripts/scripts.js" type="module"></script>
+<link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin/>
+<!-- linked directly (not @import-ed) so the browser fetches them in parallel -->
+<link rel="stylesheet" href="/styles/variables/colors.css"/>
+<link rel="stylesheet" href="/styles/variables/typography.css"/>
 <link rel="stylesheet" href="/styles/variables/base.css"/>
 <link rel="stylesheet" href="/styles/styles.css"/>
 <link rel="icon" type="image/png" href="/icons/favicon.png"/>

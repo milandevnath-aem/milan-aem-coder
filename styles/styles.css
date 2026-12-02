@@ -9,7 +9,18 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-@import url("variables/base.css");
+
+/* variables/colors.css, typography.css and base.css are linked in head.html and 404.html */
+
+/* Arial sized to Manrope's metrics: text keeps its size and line breaks when the font swaps in */
+@font-face {
+  font-family: manrope-fallback;
+  size-adjust: 100.57%;
+  ascent-override: 105.99%;
+  descent-override: 29.83%;
+  line-gap-override: 0%;
+  src: local('Arial');
+}
 
 :root {
   /* colors */
