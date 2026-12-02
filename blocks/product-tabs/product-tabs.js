@@ -310,11 +310,44 @@ export default function decorate(block) {
     mediaSlots[index].classList.remove('has-video');
   };
 
+  // every transition is downloaded once and kept in memory (object URL), so a tab switch
+  // never waits for the network; a clip not downloaded yet plays from its URL as before
+  const clips = new Map();
+  const clip = (url) => clips.get(url) || url;
+  const preloadClips = async () => {
+    // the transitions from the vehicle on screen first: those are the next ones to play
+    const urls = [...new Set([...transitions[shown], ...transitions.flat()].filter(Boolean))];
+    // one at a time, so the clip needed soonest is not slowed down by the others
+    // eslint-disable-next-line no-restricted-syntax
+    for (const url of urls) {
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        const resp = await fetch(url);
+        // eslint-disable-next-line no-await-in-loop
+        if (resp.ok) clips.set(url, URL.createObjectURL(await resp.blob()));
+      } catch {
+        // not kept: that clip keeps playing from its URL
+      }
+    }
+  };
+  // start once the page has loaded and the block is close to the screen; skipped when the
+  // visitor asked to save data
+  if (!navigator.connection?.saveData) {
+    const nearObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      nearObserver.disconnect();
+      const start = () => setTimeout(preloadClips, 0);
+      if (document.readyState === 'complete') start();
+      else window.addEventListener('load', start, { once: true });
+    }, { rootMargin: '600px 0px' });
+    nearObserver.observe(block);
+  }
+
   // one transition at a time; clicks during a transition queue the latest tab
   const next = async () => {
     if (busy || shown === active) return;
     const to = active;
-    const url = transitionUrl(shown, to);
+    const url = clip(transitionUrl(shown, to));
     busy = true;
     let ok = false;
     // hide the tab image so only the video (not the destination still) is seen
@@ -350,7 +383,7 @@ export default function decorate(block) {
   tabs.forEach((tab, i) => {
     const prime = () => {
       const url = !busy && i !== shown && transitionUrl(shown, i);
-      if (url) stage.prime(url);
+      if (url) stage.prime(clip(url));
     };
     tab.addEventListener('pointerenter', prime);
     tab.addEventListener('focus', prime);
