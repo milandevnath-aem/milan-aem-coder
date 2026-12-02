@@ -6,8 +6,11 @@
 <!-- Google Tag Manager (client snippet, GTM-P3Q4R2XM). nonce="aem" is replaced per request by the
      CSP nonce. Not loaded on AEM author (Universal Editor), so authors are not tracked.
      The gtm.js event is queued at once (so it is always the first event GTM processes); the
-     container script itself is fetched on the first interaction (tap, key, mouse wheel) or 10s
+     container script itself is fetched on the first interaction (tap, key, mouse wheel) or 5s
      after the load event, whichever comes first, to keep it off the LCP / page score path.
+     Clicks and form submits that happen before gtm.js has loaded are pushed to the dataLayer
+     as gtm.click / gtm.formSubmit (what GTM's own listeners push), so click and form triggers
+     still fire once the container is ready.
      'wheel', not 'scroll': the page scrolls itself on #anchor URLs (header.js, scripts.js),
      which must not load GTM during page load. 5s, not less: Lighthouse / PageSpeed keep
      measuring a few seconds after load, and GTM's tags would be counted (tested: -25 points).
@@ -16,11 +19,17 @@
 new Date().getTime(),event:'gtm.js'});var done=0,ev=['pointerdown','keydown','touchstart','wheel'];
 function go(){if(done)return;done=1;ev.forEach(function(e){w.removeEventListener(e,go,true);});
 var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.onload=function(){
+['click','submit'].forEach(function(e){d.removeEventListener(e,q,true);});};j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;var n=d.querySelector('[nonce]');
 n&&j.setAttribute('nonce',n.nonce||n.getAttribute('nonce'));f.parentNode.insertBefore(j,f);}
+function q(e){var t=e.target;if(!t||t.nodeType!==1)return;
+w[l].push({event:e.type==='submit'?'gtm.formSubmit':'gtm.click','gtm.element':t,
+'gtm.elementClasses':typeof t.className==='string'?t.className:'','gtm.elementId':t.id||'',
+'gtm.elementTarget':t.target||'','gtm.elementUrl':t.href||t.action||'','gtm.originalEvent':e});}
+['click','submit'].forEach(function(e){d.addEventListener(e,q,true);});
 ev.forEach(function(e){w.addEventListener(e,go,{capture:true,passive:true});});
-w.addEventListener('load',function(){setTimeout(go,10000);});
+w.addEventListener('load',function(){setTimeout(go,5000);});
 })(window,document,'script','dataLayer','GTM-P3Q4R2XM');</script>
 <!-- End Google Tag Manager -->
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
