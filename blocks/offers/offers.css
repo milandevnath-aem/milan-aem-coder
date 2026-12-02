@@ -251,9 +251,9 @@
     line-height: var(--type-bt2-line);
 }
 
-:where(.desktop-view) .offers .offers-short .offers-content h2 {
+/* :where(.desktop-view) .offers .offers-short .offers-content h2 {
     letter-spacing: -1px;
-}
+} */
 
 /* "Need help?" pill buttons: 12px + 14px inner padding (Figma) */
 .offers .offers-short .offers-content .offers-buttons a.button {
