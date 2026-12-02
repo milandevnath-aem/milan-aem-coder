@@ -49,6 +49,25 @@ function createStage() {
     video.src = url;
   };
 
+  /**
+   * Resolves once the video has painted a frame. play() resolves before the first frame is
+   * on screen, and showing the layer then (while the previous one is hidden) flashes black.
+   * Gives up after `timeout` ms, so a stalled clip cannot block the tabs.
+   */
+  const framePainted = (video, timeout = 600) => new Promise((resolve) => {
+    const timer = setTimeout(resolve, timeout);
+    const done = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    if (video.requestVideoFrameCallback) {
+      video.requestVideoFrameCallback(done);
+      return;
+    }
+    // no requestVideoFrameCallback (old browsers): first time update, then the next paint
+    video.addEventListener('timeupdate', () => requestAnimationFrame(() => requestAnimationFrame(done)), { once: true });
+  });
+
   // bring the (already started) back layer to the front
   const swap = (video) => {
     const previous = videos[front];
@@ -69,6 +88,8 @@ function createStage() {
     } catch {
       return false;
     }
+    // keep the previous layer (last frame) on screen until this one has a frame to show
+    await framePainted(video);
     swap(video);
 
     return new Promise((resolve) => {
@@ -106,6 +127,7 @@ function createStage() {
       video.addEventListener('seeked', resolve, { once: true });
       video.currentTime = target;
     });
+    await framePainted(video, 300);
     swap(video);
     return true;
   }
