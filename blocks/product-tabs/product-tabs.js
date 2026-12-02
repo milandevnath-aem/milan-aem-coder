@@ -297,8 +297,22 @@ export default function decorate(block) {
     let ok = false;
     // hide the tab image so only the video (not the destination still) is seen
     if (url) mediaSlots[to].classList.add('has-video');
+    // while the clip loads nothing would be on screen (black): keep the picture of the vehicle
+    // that is shown now as a placeholder, removed once the video is visible (or failed)
+    let placeholder;
+    const source = mediaSlots[shown].querySelector('.product-tabs-image');
+    if (url && source && !stage.element.classList.contains('is-playing')) {
+      placeholder = source.cloneNode(true);
+      placeholder.classList.replace('product-tabs-image', 'product-tabs-placeholder');
+      placeholder.querySelectorAll('[data-aue-prop], [data-aue-resource]').forEach((el) => {
+        el.removeAttribute('data-aue-prop');
+        el.removeAttribute('data-aue-resource');
+      });
+      mediaSlots[to].append(placeholder);
+    }
     // reduced motion: jump straight to the transition's last frame
     if (url) ok = REDUCED_MOTION.matches ? await stage.show(url, true) : await stage.play(url);
+    placeholder?.remove();
     busy = false;
     shown = to;
     if (!ok) showImage(to);
