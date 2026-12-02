@@ -12,7 +12,6 @@ import { GTM_ID } from './analytics.js';
  * Created as text only if head.html lacks it. With JavaScript running, <noscript> holds text:
  * the iframe is never created, so ns.html is not requested (no double tracking).
  */
-// eslint-disable-next-line no-unused-vars
 function addGtmNoscript() {
   let noscript = [...document.querySelectorAll('noscript')]
     .find((el) => el.textContent.includes('googletagmanager.com/ns.html'));
@@ -43,6 +42,5 @@ function loadAccessibilityWidget() {
   });
 }
 
-// GTM temporarily disabled for PageSpeed test: re-enable together with head.html
-// addGtmNoscript();
+addGtmNoscript();
 loadAccessibilityWidget();

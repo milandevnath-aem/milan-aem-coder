@@ -6,13 +6,12 @@
 <!-- Google Tag Manager (client snippet, GTM-P3Q4R2XM). nonce="aem" is replaced per request by the
      CSP nonce. Not loaded on AEM author (Universal Editor), so authors are not tracked.
      The gtm.js event is queued at once (so it is always the first event GTM processes); the
-     container script itself is fetched on the first interaction (tap, key, mouse wheel) or 5s
+     container script itself is fetched on the first interaction (tap, key, mouse wheel) or 10s
      after the load event, whichever comes first, to keep it off the LCP / page score path.
      'wheel', not 'scroll': the page scrolls itself on #anchor URLs (header.js, scripts.js),
      which must not load GTM during page load. 5s, not less: Lighthouse / PageSpeed keep
      measuring a few seconds after load, and GTM's tags would be counted (tested: -25 points).
      Do NOT replace this with the plain GTM snippet: loading gtm.js in <head> drops the score. -->
-<!-- GTM TEMPORARILY DISABLED for PageSpeed test; remove this comment opener and the closer below to re-enable
 <script nonce="aem">if(!/\.adobeaemcloud\.com$/.test(location.hostname))(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var done=0,ev=['pointerdown','keydown','touchstart','wheel'];
 function go(){if(done)return;done=1;ev.forEach(function(e){w.removeEventListener(e,go,true);});
@@ -21,9 +20,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;var n=d.querySelector('[nonce]');
 n&&j.setAttribute('nonce',n.nonce||n.getAttribute('nonce'));f.parentNode.insertBefore(j,f);}
 ev.forEach(function(e){w.addEventListener(e,go,{capture:true,passive:true});});
-w.addEventListener('load',function(){setTimeout(go,5000);});
+w.addEventListener('load',function(){setTimeout(go,10000);});
 })(window,document,'script','dataLayer','GTM-P3Q4R2XM');</script>
-GTM DISABLED END -->
 <!-- End Google Tag Manager -->
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <meta name="format-detection" content="telephone=no"/>
@@ -38,8 +36,6 @@ GTM DISABLED END -->
      written here, as the LAST line of <head>: without JavaScript the browser moves the iframe
      to the start of <body>; with JavaScript it is plain text (no request, no rendering) and
      scripts/delayed.js (addGtmNoscript) moves it to the start of <body>. -->
-<!-- GTM DISABLED
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P3Q4R2XM"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-GTM DISABLED END -->
 <!-- End Google Tag Manager (noscript) -->
