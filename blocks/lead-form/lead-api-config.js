@@ -11,7 +11,7 @@
   otp-generate.
 
   Everything here ships to the browser: never put API keys, secrets or passwords in this file
-  (OTP_AES_KEY is public on purpose, see below).
+  (OTP_PUBLIC_KEYS are public keys, safe here on purpose, see below).
 */
 
 /** Path of each API, on the site's own domain. */
@@ -61,15 +61,31 @@ export const LEAD_RESULT_KEY = 'kmpLead';
 export const LEAD_CREATED_EVENT = 'kmp:lead-created';
 
 /**
- * AES-256 key (Base64, 32 bytes) the OTP is encrypted with before otp-verify. The backend
- * decrypts it with the same key. It is PUBLIC (it ships to the browser): it only keeps the
- * OTP out of plain text in the request body and logs, it does not protect it from anyone
- * who reads this file. Change it here and on the backend together.
+ * OTP encryption (FE-OTP-ENCRYPTION-GUIDE.md): the OTP typed by the visitor is encrypted in
+ * the browser with the bank's RSA public key; AEM forwards it unchanged to the bank's OTP
+ * verify API, which decrypts it.
+ * RSA-OAEP with SHA-256 (digest and MGF1), the OTP digits as UTF-8, standard Base64 output
+ * (344 characters with a 2048-bit key, different every time).
  *
- * Format of the encrypted `otp`: Base64( IV (12 bytes) || ciphertext || GCM tag (16 bytes) ),
- * AES/GCM/NoPadding, a new random IV for every request, the OTP as UTF-8.
+ * The key of each environment: Base64 SPKI DER, i.e. the text between
+ * "-----BEGIN PUBLIC KEY-----" and "-----END PUBLIC KEY-----" (line breaks are ignored).
+ * A public key, safe in frontend code; its private key is with the bank only, never here or
+ * in git. One key pair per environment: the UAT key is never used for prod.
+ * The environment is picked by the page's host name (OTP_KEY_HOSTS). Any other host (localhost,
+ * *.aem.page, *.aem.live) has no key: the OTP cannot be verified there and the visitor sees
+ * MESSAGES.submitFailed (the OTP APIs are AEM servlets, not served on those hosts anyway).
+ * AEM only checks the shape (Base64, 16-2048 characters) and forwards it to the bank, which
+ * decrypts it (backend docs/OTP-ENCRYPTION.md).
  */
-export const OTP_AES_KEY = 'QjzNO91D3TAVxzVWqJtvUng16r8wmbcuE1kF17AaVro=';
+export const OTP_PUBLIC_KEYS = {
+  stage: 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtyWM5RoeBQU0sqCNm7qRezFFhTZmPdmeEOhsy4+OYAwSDsMfqLuC+O5A3672UP8AeBWHHuSNxOrkPlldzd12gr8Qw91WBtQp9jAAcd+Br/JNLIWqClLe1lVUnViH18vNAApCgOwwN7IxodtSC1kE8ynC/60baXqDRoAIS13D+p9n4zVMd2Ny02e/0LapujYkPAu3KvUOF93QrOqlDkgPzH5S8ifJu3/nVhsKGUJJcMK4iwE9oVNUYXE3YMFvzW0fRr/Rh9V2RZRo97MLQ0BGOaubkkU4u9Q2EU4nhn8yMNFHYnWQdbckSKD/jYpqh5oyIpxPMhd/JIeB9498M4f01QIDAQAB',
+  prod: 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAr9jhKnnvO8ee9OEg9rNAN19+2RTJQK13bDzNaolLtkzazjlQRC5HqGCdVwWrPALeYalRorZRT/cq31ONfflrDLLsIqo8AVWuCu/aBzjmOmRWeHMz1WpZ0sToZc4tePq2Q++IaDWuzd08aEH30dtMWR3EvXT7Pc/8jc2bfdWF6xbyeIk5yTyMWIvdyuPwBxMox0UPmom6mVYdCuMmxoIlVgobLRtAH7UBWJR0cxGkDVgMpxK430MLQ847i5YiXX9gSiQ4zf2fOR6TxkouHE4XQgtBKyK4NN87RSe1OMfLH1S49Y0XuR1f2FfNQ3P72/Ru40JHOd1aWxpSgso7EMbjqQIDAQAB',
+};
+/** host names of the stage and prod sites (exact match) */
+export const OTP_KEY_HOSTS = {
+  stage: ['digital-uat.kotakprime.in'],
+  prod: ['www.kotakprime.in', 'kotakprime.in'],
+};
 
 /** A request still pending after this long is cancelled and shown as an error. */
 export const REQUEST_TIMEOUT_MS = 15000;

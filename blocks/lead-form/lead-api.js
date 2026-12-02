@@ -26,8 +26,9 @@
   sent, and an OTP that created a lead is not sent twice.
 */
 import {
-  ENDPOINTS, LEAD_CREATED_EVENT, LEAD_RESULT_KEY, MESSAGES, OTP_AES_KEY, OTP_GENERATE_FIXED,
-  OTP_LENGTH, REQUEST_HEADERS, REQUEST_TIMEOUT_MS, SERVER_MESSAGE_CODES,
+  ENDPOINTS, LEAD_CREATED_EVENT, LEAD_RESULT_KEY, MESSAGES, OTP_GENERATE_FIXED,
+  OTP_KEY_HOSTS, OTP_LENGTH, OTP_PUBLIC_KEYS, REQUEST_HEADERS, REQUEST_TIMEOUT_MS,
+  SERVER_MESSAGE_CODES,
 } from './lead-api-config.js';
 
 export {
@@ -45,7 +46,8 @@ const MOBILE_PATTERN = /^[6-9]\d{9}$/;
  * - http:          the server answered with an error status (see `status`, `code`)
  * - bad-response:  the answer is not the expected JSON
  * - rejected:      the service said no (status is not "success"), e.g. a wrong OTP
- * - encryption:    the OTP could not be encrypted (no Web Crypto, bad OTP_AES_KEY)
+ * - encryption:    the OTP could not be encrypted (no public key for this site, no Web Crypto,
+ *                  bad OTP_PUBLIC_KEYS key)
  * (a lead that was not created is an `http` error with status 502 and code LEAD_FAILED)
  * `code` is the API error code (INVALID_CAPTCHA, CAPTCHA_REQUIRED, INVALID_OTP, BAD_REQUEST...)
  * and `serverMessage` its message. `step` ('captcha' or 'otp') says which call of
@@ -186,31 +188,33 @@ const fromBase64 = (value) => Uint8Array.from(atob(value), (c) => c.charCodeAt(0
 /** bytes -> Base64 */
 const toBase64 = (bytes) => btoa(String.fromCharCode(...bytes));
 
+/** the bank public key of this site's environment (OTP_KEY_HOSTS), '' when none is set */
+function otpPublicKey() {
+  const host = window.location.hostname;
+  const env = Object.keys(OTP_KEY_HOSTS).find((e) => OTP_KEY_HOSTS[e].includes(host));
+  return String((env && OTP_PUBLIC_KEYS[env]) || '').replace(/\s+/g, '');
+}
+
 // imported once, on the first OTP verification
 let otpKey = null;
 
 /**
- * The OTP encrypted for otp-verify with OTP_AES_KEY (AES-256-GCM, see lead-api-config.js).
- * @param {string} otp e.g. "214589"
- * @returns {Promise<string>} Base64( IV (12 bytes) || ciphertext || tag (16 bytes) )
- * @throws {LeadApiError} kind 'encryption' when Web Crypto is unavailable (http, old browser)
- *   or the key is not a Base64 AES key
+ * The OTP encrypted for otp-verify (see lead-api-config.js): RSA-OAEP SHA-256 with the bank
+ * public key of the environment. The OTP is never logged, in plain text or encrypted.
+ * @param {string} otp e.g. "214589" (already checked: OTP_LENGTH digits)
+ * @returns {Promise<string>} Base64 ciphertext
+ * @throws {LeadApiError} kind 'encryption' when this site has no public key (OTP_KEY_HOSTS),
+ *   Web Crypto is unavailable (http, old browser) or the key cannot be imported; nothing is sent
  */
 async function encryptOtp(otp) {
+  const publicKey = otpPublicKey();
+  if (!publicKey) {
+    throw new LeadApiError('encryption', `otp-verify: no OTP public key for ${window.location.hostname} (OTP_KEY_HOSTS)`);
+  }
   try {
-    if (!otpKey) {
-      otpKey = crypto.subtle.importKey('raw', fromBase64(OTP_AES_KEY), { name: 'AES-GCM' }, false, ['encrypt']);
-    }
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const sealed = await crypto.subtle.encrypt(
-      { name: 'AES-GCM', iv },
-      await otpKey,
-      new TextEncoder().encode(otp),
-    );
-    const out = new Uint8Array(iv.length + sealed.byteLength);
-    out.set(iv);
-    out.set(new Uint8Array(sealed), iv.length);
-    return toBase64(out);
+    otpKey ||= crypto.subtle.importKey('spki', fromBase64(publicKey), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
+    const sealed = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, await otpKey, new TextEncoder().encode(otp));
+    return toBase64(new Uint8Array(sealed));
   } catch (error) {
     // a failed import is retried on the next attempt
     otpKey = null;
@@ -399,7 +403,7 @@ export function createLeadSession({
     const data = await post('otpVerify', {
       transactionId: credentials.transactionId,
       token: credentials.token,
-      // encrypted with OTP_AES_KEY: the backend decrypts it with the same key
+      // encrypted with the bank public key; AEM forwards it unchanged, the bank decrypts it
       otp: await encryptOtp(otp),
       category: product,
       lead: lead || {},
