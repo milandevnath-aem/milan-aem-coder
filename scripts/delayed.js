@@ -23,8 +23,10 @@ function gtag() {
 async function loadGoogleAnalytics() {
   if (/\.adobeaemcloud\.com$/.test(window.location.hostname)) return;
   try {
-    const placeholders = await fetchPlaceholders();
-    const measurementId = (placeholders.measurementId || '').trim();
+    // const placeholders = await fetchPlaceholders();
+    // const measurementId = (placeholders.measurementId || '').trim();
+   
+  const  measurementId  = 'GTM-P3Q4R2XM';
 
     if (!measurementId) {
       throw new Error('Google Analytics measurementId not found.');
