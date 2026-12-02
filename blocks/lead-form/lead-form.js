@@ -953,8 +953,11 @@ export default function decorate(block) {
   updateCities(categoryDropdown?.value || pageCategory());
   // picking another product in a modal opens that product's form
   categoryDropdown?.addEventListener('change', (e) => {
-    if (!e.detail?.byUser || !categoryDropdown.value) return;
+    if (!categoryDropdown.value) return;
+    // the cities (and pincode check) follow every category change, also one set by code
+    // (e.g. the hero's pick carried over by prefill), not only a visitor's pick
     updateCities(categoryDropdown.value);
+    if (!e.detail?.byUser) return;
     // the short form follows the pick, so it shows it once the modal is closed
     document.dispatchEvent(new CustomEvent(CATEGORY_PICKED_EVENT, {
       detail: { category: categoryDropdown.value },

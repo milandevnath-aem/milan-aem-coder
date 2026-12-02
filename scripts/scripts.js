@@ -119,6 +119,28 @@ function autolinkModals(doc) {
 }
 
 /**
+ * Opens links authored with a "?target=blank" query (e.g. DAM PDFs) in a new tab.
+ * The marker is stripped from the opened URL. Links already handled by another
+ * click handler (defaultPrevented), modified clicks and explicit targets are left alone.
+ * @param {Document} doc The document
+ */
+function autolinkNewTab(doc) {
+  doc.addEventListener('click', (e) => {
+    const link = e.target.closest?.('a[href]');
+    if (!link || e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (link.target && link.target !== '_self') return;
+    try {
+      const url = new URL(link.href, window.location.href);
+      if (url.searchParams.get('target') !== 'blank') return;
+      url.searchParams.delete('target');
+      e.preventDefault();
+      window.open(url.href, '_blank', 'noopener,noreferrer');
+    } catch { /* invalid URL: let the browser handle it */ }
+  });
+}
+
+/**
  * Decorates formatted links to style them as buttons.
  * @param {HTMLElement} main The main container element
  */
@@ -254,20 +276,6 @@ function decorateSeo() {
 }
 
 /**
- * Puts the GTM noscript tag (head.html) right after the opening <body> tag, as the client's
- * GTM install guide asks. EDS generates <body>, so head.html can only add it to <head>:
- * without JavaScript the browser already moves its iframe to the start of <body>, with
- * JavaScript it is moved here. It never renders while JavaScript runs (no layout change).
- * 404.html has it in <body> already: it is kept first there too (before the skip link).
- * @param {Document} doc
- */
-function placeGtmNoscript(doc) {
-  const noscript = [...doc.querySelectorAll('noscript')]
-    .find((el) => el.textContent.includes('googletagmanager.com/ns.html'));
-  if (noscript && doc.body.firstElementChild !== noscript) doc.body.prepend(noscript);
-}
-
-/**
  * Loads everything needed to get to LCP.
  * @param {Element} doc The container element
  */
@@ -286,8 +294,7 @@ async function loadEager(doc) {
     skip.textContent = 'Skip to main content';
     doc.body.prepend(skip);
   }
-  // after the skip link, so the noscript is the first thing in <body>
-  placeGtmNoscript(doc);
+  // the GTM noscript tag is added to <body> by delayed.js
   if (main) {
     decorateMain(main);
     document.body.classList.add('appear');
@@ -346,6 +353,7 @@ function improveAccessibility(doc) {
  */
 async function loadLazy(doc) {
   autolinkModals(doc);
+  autolinkNewTab(doc);
   const headerLoaded = loadHeader(doc.querySelector('header'));
 
   const main = doc.querySelector('main');

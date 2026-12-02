@@ -1,6 +1,25 @@
 // add delayed functionality here
 import { loadScript } from './aem.js';
-// Google Tag Manager is not loaded here: head.html loads it (first interaction or 3s after load)
+import { GTM_ID } from './analytics.js';
+// Google Tag Manager itself is loaded by the client's snippet in head.html (and 404.html)
+
+/**
+ * Adds the GTM noscript tag as the first element of <body>, as the client's GTM install guide
+ * asks (EDS generates <body>, so it is added here, not in head.html).
+ * The iframe is set as text, which is how the browser parses <noscript> while JavaScript runs:
+ * it is never created as a real iframe, so ns.html is not requested (no double tracking).
+ * 404.html has the tag in <body> already: it is not added twice, only kept first.
+ */
+function addGtmNoscript() {
+  let noscript = [...document.querySelectorAll('noscript')]
+    .find((el) => el.textContent.includes('googletagmanager.com/ns.html'));
+  if (!noscript) {
+    noscript = document.createElement('noscript');
+    noscript.textContent = `<iframe src="https://www.googletagmanager.com/ns.html?id=${GTM_ID}" `
+      + 'height="0" width="0" style="display:none;visibility:hidden"></iframe>';
+  }
+  if (document.body.firstElementChild !== noscript) document.body.prepend(noscript);
+}
 
 /**
  * Adds the DWAO accessibility widget: the button container first, then the widget script,
@@ -21,4 +40,5 @@ function loadAccessibilityWidget() {
   });
 }
 
+addGtmNoscript();
 loadAccessibilityWidget();

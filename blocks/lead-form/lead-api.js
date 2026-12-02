@@ -26,8 +26,8 @@
   sent, and an OTP that created a lead is not sent twice.
 */
 import {
-  ENDPOINTS, LEAD_CREATED_EVENT, LEAD_RESULT_KEY, MESSAGES, OTP_GENERATE_FIXED, OTP_LENGTH,
-  REQUEST_HEADERS, REQUEST_TIMEOUT_MS, SERVER_MESSAGE_CODES,
+  ENDPOINTS, LEAD_CREATED_EVENT, LEAD_RESULT_KEY, MESSAGES, OTP_AES_KEY, OTP_GENERATE_FIXED,
+  OTP_LENGTH, REQUEST_HEADERS, REQUEST_TIMEOUT_MS, SERVER_MESSAGE_CODES,
 } from './lead-api-config.js';
 
 export {
@@ -45,6 +45,7 @@ const MOBILE_PATTERN = /^[6-9]\d{9}$/;
  * - http:          the server answered with an error status (see `status`, `code`)
  * - bad-response:  the answer is not the expected JSON
  * - rejected:      the service said no (status is not "success"), e.g. a wrong OTP
+ * - encryption:    the OTP could not be encrypted (no Web Crypto, bad OTP_AES_KEY)
  * (a lead that was not created is an `http` error with status 502 and code LEAD_FAILED)
  * `code` is the API error code (INVALID_CAPTCHA, CAPTCHA_REQUIRED, INVALID_OTP, BAD_REQUEST...)
  * and `serverMessage` its message. `step` ('captcha' or 'otp') says which call of
@@ -176,6 +177,44 @@ async function post(endpoint, body, signal = new AbortController().signal) {
   } finally {
     clearTimeout(timer);
     signal.removeEventListener('abort', cancel);
+  }
+}
+
+/** Base64 -> bytes */
+const fromBase64 = (value) => Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
+
+/** bytes -> Base64 */
+const toBase64 = (bytes) => btoa(String.fromCharCode(...bytes));
+
+// imported once, on the first OTP verification
+let otpKey = null;
+
+/**
+ * The OTP encrypted for otp-verify with OTP_AES_KEY (AES-256-GCM, see lead-api-config.js).
+ * @param {string} otp e.g. "214589"
+ * @returns {Promise<string>} Base64( IV (12 bytes) || ciphertext || tag (16 bytes) )
+ * @throws {LeadApiError} kind 'encryption' when Web Crypto is unavailable (http, old browser)
+ *   or the key is not a Base64 AES key
+ */
+async function encryptOtp(otp) {
+  try {
+    if (!otpKey) {
+      otpKey = crypto.subtle.importKey('raw', fromBase64(OTP_AES_KEY), { name: 'AES-GCM' }, false, ['encrypt']);
+    }
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const sealed = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv },
+      await otpKey,
+      new TextEncoder().encode(otp),
+    );
+    const out = new Uint8Array(iv.length + sealed.byteLength);
+    out.set(iv);
+    out.set(new Uint8Array(sealed), iv.length);
+    return toBase64(out);
+  } catch (error) {
+    // a failed import is retried on the next attempt
+    otpKey = null;
+    throw new LeadApiError('encryption', `otp-verify: the OTP could not be encrypted (${error.message})`);
   }
 }
 
@@ -360,7 +399,8 @@ export function createLeadSession({
     const data = await post('otpVerify', {
       transactionId: credentials.transactionId,
       token: credentials.token,
-      otp,
+      // encrypted with OTP_AES_KEY: the backend decrypts it with the same key
+      otp: await encryptOtp(otp),
       category: product,
       lead: lead || {},
     }, controller.signal);

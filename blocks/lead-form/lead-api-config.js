@@ -10,7 +10,8 @@
   `en`: the captcha cookies must be set with a Path that covers both (e.g. Path=/) to reach
   otp-generate.
 
-  Everything here ships to the browser: never put API keys, secrets or passwords in this file.
+  Everything here ships to the browser: never put API keys, secrets or passwords in this file
+  (OTP_AES_KEY is public on purpose, see below).
 */
 
 /** Path of each API, on the site's own domain. */
@@ -58,6 +59,17 @@ export const OTP_GENERATE_FIXED = {
  */
 export const LEAD_RESULT_KEY = 'kmpLead';
 export const LEAD_CREATED_EVENT = 'kmp:lead-created';
+
+/**
+ * AES-256 key (Base64, 32 bytes) the OTP is encrypted with before otp-verify. The backend
+ * decrypts it with the same key. It is PUBLIC (it ships to the browser): it only keeps the
+ * OTP out of plain text in the request body and logs, it does not protect it from anyone
+ * who reads this file. Change it here and on the backend together.
+ *
+ * Format of the encrypted `otp`: Base64( IV (12 bytes) || ciphertext || GCM tag (16 bytes) ),
+ * AES/GCM/NoPadding, a new random IV for every request, the OTP as UTF-8.
+ */
+export const OTP_AES_KEY = 'QjzNO91D3TAVxzVWqJtvUng16r8wmbcuE1kF17AaVro=';
 
 /** A request still pending after this long is cancelled and shown as an error. */
 export const REQUEST_TIMEOUT_MS = 15000;
