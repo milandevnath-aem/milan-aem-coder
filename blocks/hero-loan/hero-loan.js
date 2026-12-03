@@ -408,6 +408,8 @@ function buildSlides(rows) {
         moveInstrumentation(mobileImg, source);
       }
       moveInstrumentation(img, optimized.querySelector('img'));
+      // the first slide is the LCP image: fetch it first
+      if (i === 0) optimized.querySelector('img').setAttribute('fetchpriority', 'high');
       optimized.classList.add('hero-loan-image');
       slide.append(optimized);
     }

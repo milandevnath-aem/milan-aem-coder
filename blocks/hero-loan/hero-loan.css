@@ -338,9 +338,9 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--dark-color);
+  color: var(--color-text-primary-default-base);
   font-size: inherit;
-  font-weight: inherit;
+  font-weight: 600;
   line-height: inherit;
   outline: 2px solid transparent;
   box-shadow: none;
