@@ -191,7 +191,7 @@ error does not count.
   {
     "transactionId": "TXN...",
     "token": "...",
-    "otp": "123456",
+    "otp": "kX3_aQ-9...Zw",
     "category": "NewCarFinance",
     "lead": { "FirstName": "...", "LastName": "...", "Email": "...", "Pincode": "...", "Location": "...", "Product": "New Car Finance" }
   }

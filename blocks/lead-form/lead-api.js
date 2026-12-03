@@ -185,8 +185,12 @@ async function post(endpoint, body, signal = new AbortController().signal) {
 /** Base64 -> bytes */
 const fromBase64 = (value) => Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
 
-/** bytes -> Base64 */
-const toBase64 = (bytes) => btoa(String.fromCharCode(...bytes));
+/**
+ * bytes -> URL-safe Base64 without padding (RFC 4648 §5), as Java's
+ * Base64.getUrlEncoder().withoutPadding(): only A-Z a-z 0-9 - _
+ */
+const toBase64Url = (bytes) => btoa(String.fromCharCode(...bytes))
+  .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 /** the bank public key of this site's environment (OTP_KEY_HOSTS), '' when none is set */
 function otpPublicKey() {
@@ -200,9 +204,10 @@ let otpKey = null;
 
 /**
  * The OTP encrypted for otp-verify (see lead-api-config.js): RSA-OAEP SHA-256 with the bank
- * public key of the environment. The OTP is never logged, in plain text or encrypted.
+ * public key of the environment, then URL-safe Base64 without padding. The OTP is never
+ * logged, in plain text or encrypted.
  * @param {string} otp e.g. "214589" (already checked: OTP_LENGTH digits)
- * @returns {Promise<string>} Base64 ciphertext
+ * @returns {Promise<string>} URL-safe Base64 ciphertext, no "=" (342 characters, 2048-bit key)
  * @throws {LeadApiError} kind 'encryption' when this site has no public key (OTP_KEY_HOSTS),
  *   Web Crypto is unavailable (http, old browser) or the key cannot be imported; nothing is sent
  */
@@ -214,7 +219,7 @@ async function encryptOtp(otp) {
   try {
     otpKey ||= crypto.subtle.importKey('spki', fromBase64(publicKey), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
     const sealed = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, await otpKey, new TextEncoder().encode(otp));
-    return toBase64(new Uint8Array(sealed));
+    return toBase64Url(new Uint8Array(sealed));
   } catch (error) {
     // a failed import is retried on the next attempt
     otpKey = null;
