@@ -654,6 +654,7 @@
 
 :where(.desktop-view) .hero-loan.no-form .hero-loan-content {
   position: static;
+  max-width: calc(524px + 2 * var(--fb-inset));
 }
 
 :where(.desktop-view) .hero-loan.no-form .hero-loan-content > :not(.hero-loan-stats) {
