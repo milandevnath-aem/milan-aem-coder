@@ -42,7 +42,7 @@
           "name": "classes",
           "label": "Background",
           "valueType": "string",
-          "value": "bg-grey",
+          "value": "",
           "options": [
             { "name": "Grey background (cards)", "value": "bg-grey" },
             { "name": "Document list (grey cards with document icon)", "value": "doc-list" },

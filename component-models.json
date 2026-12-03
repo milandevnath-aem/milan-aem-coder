@@ -1871,7 +1871,7 @@
         "name": "classes",
         "label": "Background",
         "valueType": "string",
-        "value": "bg-grey",
+        "value": "",
         "options": [
           {
             "name": "Grey background (cards)",
