@@ -129,15 +129,23 @@ function buildDesktopMenu(menus) {
   ul.className = 'nav-menu';
   let closeTimer;
 
+  const syncLock = () => {
+    document.body.classList.toggle('nav-menu-open', !!ul.querySelector('.nav-menu-toggle[aria-expanded="true"]'));
+  };
+  const setExpanded = (toggle, expanded) => {
+    toggle.setAttribute('aria-expanded', expanded);
+    syncLock();
+  };
   const closeAll = (except) => {
     ul.querySelectorAll('.nav-menu-toggle[aria-expanded="true"]').forEach((toggle) => {
       if (toggle !== except) toggle.setAttribute('aria-expanded', 'false');
     });
+    syncLock();
   };
   const open = (toggle) => {
     clearTimeout(closeTimer);
     closeAll(toggle);
-    toggle.setAttribute('aria-expanded', 'true');
+    setExpanded(toggle, true);
   };
 
   menus.forEach((menu) => {
@@ -177,7 +185,7 @@ function buildDesktopMenu(menus) {
     if (menu.groups.length) li.classList.add('nav-mega');
 
     toggle.addEventListener('click', () => {
-      if (toggle.getAttribute('aria-expanded') === 'true') toggle.setAttribute('aria-expanded', 'false');
+      if (toggle.getAttribute('aria-expanded') === 'true') setExpanded(toggle, false);
       else open(toggle);
     });
     li.addEventListener('pointerenter', (e) => {
@@ -185,7 +193,7 @@ function buildDesktopMenu(menus) {
     });
     li.addEventListener('pointerleave', (e) => {
       if (e.pointerType !== 'mouse') return;
-      closeTimer = setTimeout(() => toggle.setAttribute('aria-expanded', 'false'), 150);
+      closeTimer = setTimeout(() => setExpanded(toggle, false), 150);
     });
     li.append(toggle, panel);
     ul.append(li);
@@ -1154,6 +1162,7 @@ export default async function decorate(block) {
   isDesktop.addEventListener('change', () => {
     loginMenu?.close();
     loginSheet?.close();
+    desktopMenu?.closeAll();
     setMenu(false);
     setSearch(false);
   });
