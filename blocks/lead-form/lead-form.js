@@ -15,9 +15,9 @@ import {
   CATEGORY_PICKED_EVENT, readForms, rememberForms, rememberedForms, resolveForm, slug,
 } from '../../scripts/category-forms.js';
 import {
-  amountRules, digitsOnly, emailRules, fieldMessages, isAmount, isCompanyName, isPersonName,
-  mobileRules, nameRules,
-  rejectedErrorMessage, valueErrorMessage,
+  allowOnly, amountRules, digitsOnly, emailRules, fieldMessages, isAmount, isCompanyName,
+  isPersonName, mobileRules, nameRules,
+  rejectedErrorMessage, tidySpaces, valueErrorMessage,
 } from '../../scripts/input-rules.js';
 import {
   analyticsName, productType, pushEvent, safely, trackFormStart, uniqueId,
@@ -478,9 +478,17 @@ export default function decorate(block) {
   const dropdowns = [];
   const checks = [];
   let captcha;
+  // descriptions take letters and spaces only for Loan Against Property (syncDescriptions)
+  const descriptions = [];
   let cityField;
   // pincode -> cities of the loaded city sheet; null when it has no pincodes (no check)
   let cityPincodes = null;
+
+  /** the picked loan category, else the page's own product */
+  const currentCategory = (data = Object.fromEntries(new FormData(form))) => {
+    const categoryKey = Object.keys(data).find((k) => k.endsWith('category'));
+    return String((categoryKey && data[categoryKey]) || pageCategory() || '');
+  };
 
   fieldRows.forEach((row) => {
     const [labelCell, kindCell, optionsCell, requiredCell, halfCell] = row.children;
@@ -532,7 +540,15 @@ export default function decorate(block) {
       field = captchaField(label);
       captcha = field;
     } else if (kind === 'textarea') {
-      field = textareaField(label, required, parseInt(optionsText, 10) || 150);
+      const max = parseInt(optionsText, 10) || 150;
+      field = textareaField(label, required, max);
+      if (/descri/i.test(label)) {
+        const textarea = field.querySelector('textarea');
+        const isLap = () => productFor(currentCategory()) === 'LAP';
+        allowOnly(textarea, /[A-Za-z ]/, max, rejected(textarea), isLap);
+        tidySpaces(textarea, false, isLap);
+        descriptions.push({ textarea, required, isLap });
+      }
     } else {
       field = textField(label, kind === 'text-half' ? 'text' : kind, required);
     }
@@ -568,6 +584,16 @@ export default function decorate(block) {
     fields.append(item);
   });
   form.append(fields);
+
+  // the category can change after typing: required and valid characters follow it
+  const syncDescriptions = () => {
+    descriptions.forEach(({ textarea, required, isLap }) => {
+      const lap = isLap();
+      textarea.required = lap || required;
+      const bad = lap && textarea.value && !/^[A-Za-z]+( [A-Za-z]+)* ?$/.test(textarea.value);
+      textarea.setCustomValidity(bad ? 'Please enter valid characters to proceed!' : '');
+    });
+  };
 
   const legal = document.createElement('div');
   legal.className = 'lead-form-legal';
@@ -620,6 +646,7 @@ export default function decorate(block) {
   // the button is disabled until every field is valid: a click (or Enter in a field) does
   // nothing; each field says what is wrong when the visitor leaves it
   const refresh = () => {
+    syncDescriptions();
     submit.disabled = !isValid();
   };
   form.addEventListener('input', refresh);
@@ -735,11 +762,6 @@ export default function decorate(block) {
     refresh();
   };
 
-  /** the picked loan category, else the page's own product */
-  const currentCategory = (data = Object.fromEntries(new FormData(form))) => {
-    const categoryKey = Object.keys(data).find((k) => k.endsWith('category'));
-    return String((categoryKey && data[categoryKey]) || pageCategory() || '');
-  };
   /**
    * form_name of the analytics events: the modal page the form is opened from
    * ("/modals/two-wheeler-form" -> "two_wheeler_form"), else the form's heading

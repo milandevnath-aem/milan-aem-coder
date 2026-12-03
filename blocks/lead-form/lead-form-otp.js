@@ -220,6 +220,7 @@ export function createOtpStep({
   let seconds = RESEND_SECONDS;
   let timer;
   const renderResend = () => {
+    if (exhausted) return;
     const waiting = seconds > 0;
     resend.textContent = waiting ? `Resend OTP in 0:${String(seconds).padStart(2, '0')}` : 'Resend OTP';
     resend.setAttribute('aria-disabled', waiting);
@@ -253,6 +254,14 @@ export function createOtpStep({
     clearInterval(timer);
     resend.closest('.lead-form-resend').hidden = true;
     view.querySelector('h2').focus();
+  };
+  /** The limit message is under the boxes: the link stays visible but can no longer be used. */
+  const disableResend = () => {
+    exhausted = true;
+    clearInterval(timer);
+    resend.textContent = 'Resend OTP';
+    resend.setAttribute('aria-disabled', 'true');
+    resend.disabled = true;
   };
   /**
    * No resend left (the click after MAX_RESENDS, or RESEND_LIMIT from the API): the top
@@ -306,7 +315,7 @@ export function createOtpStep({
     // locked by wrong OTPs: nothing is sent, the message under the boxes says why. The link
     // stays and looks the same (no aria-disabled, which greys it), but later clicks do nothing.
     if (locked) {
-      exhausted = true;
+      disableResend();
       setError(MESSAGES.resendExhausted);
       announce(MESSAGES.resendExhausted);
       return;
@@ -328,6 +337,10 @@ export function createOtpStep({
       // to the form for a new captcha and shows why; RESEND_LIMIT: the red top message
       if (handleCode(e, message)) return;
       if (message) setError(message);
+      if (message === MESSAGES.sendFailed || message === MESSAGES.resendExhausted) {
+        disableResend();
+        return;
+      }
       // RESEND_TOO_SOON restarted the countdown, which keeps the button off
       if (seconds <= 0) resend.setAttribute('aria-disabled', 'false');
       return;

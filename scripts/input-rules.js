@@ -146,10 +146,12 @@ export function rejectedErrorMessage(label, kind, characters) {
  *   the form's own input listeners (so they do not clear the message it shows). A key
  *   pressed once the field is full (a fast typist, a key held down) is refused silently:
  *   the value is complete and stays valid.
+ * @param {Function} [active] the rule applies only while this returns true (default: always)
  */
-export function allowOnly(input, allowed, max, onReject) {
+export function allowOnly(input, allowed, max, onReject, active = () => true) {
   const keep = (text) => [...text].filter((c) => allowed.test(c)).join('');
   input.addEventListener('beforeinput', (e) => {
+    if (!active()) return;
     // phone keyboards that compose send the whole word: it is cleaned on input below
     if (!e.data || !e.inputType.startsWith('insert') || e.inputType === 'insertCompositionText') return;
     const room = max - (input.value.length - (input.selectionEnd - input.selectionStart));
@@ -167,6 +169,7 @@ export function allowOnly(input, allowed, max, onReject) {
   });
   // runs before the form's own input listener, so validation sees the cleaned value
   input.addEventListener('input', () => {
+    if (!active()) return;
     const refused = [...input.value].filter((c) => !allowed.test(c)).join('');
     const allowedOnly = keep(input.value) === input.value;
     const clean = keep(input.value).slice(0, max);
@@ -186,10 +189,12 @@ export function allowOnly(input, allowed, max, onReject) {
  * (names) a single space between words; an email address takes no whitespace at all.
  * @param {HTMLInputElement} input
  * @param {boolean} [all] strip every whitespace character (an email address)
+ * @param {Function} [active] the rule applies only while this returns true (default: always)
  */
-export function tidySpaces(input, all = false) {
+export function tidySpaces(input, all = false, active = () => true) {
   const tidy = (text) => (all ? text.replace(/\s+/g, '') : text.replace(/^\s+/, '').replace(/\s{2,}/g, ' '));
   input.addEventListener('input', () => {
+    if (!active()) return;
     const clean = tidy(input.value);
     if (clean === input.value) return;
     const caret = input.selectionStart ?? input.value.length;

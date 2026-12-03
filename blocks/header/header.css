@@ -78,11 +78,17 @@ header nav[data-expanded='true'] {
   overflow-y: auto;
 }
 
-html:has(body.nav-open, body.nav-search-open),
+html:has(body.nav-open, body.nav-search-open, body.nav-menu-open),
 body.nav-open,
 body.nav-login-open,
-body.nav-search-open {
+body.nav-search-open,
+body.nav-menu-open {
   overflow: hidden;
+}
+
+/* keeps the layout from shifting when the scrollbar disappears */
+html:has(body.nav-menu-open) {
+  scrollbar-gutter: stable;
 }
 
 :where(.desktop-view) header .nav-wrapper {
