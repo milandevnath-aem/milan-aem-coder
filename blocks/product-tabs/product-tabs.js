@@ -49,6 +49,25 @@ function createStage() {
     video.src = url;
   };
 
+  /**
+   * Resolves once the video has painted a frame. play() resolves before the first frame is
+   * on screen, and showing the layer then (while the previous one is hidden) flashes black.
+   * Gives up after `timeout` ms, so a stalled clip cannot block the tabs.
+   */
+  const framePainted = (video, timeout = 600) => new Promise((resolve) => {
+    const timer = setTimeout(resolve, timeout);
+    const done = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    if (video.requestVideoFrameCallback) {
+      video.requestVideoFrameCallback(done);
+      return;
+    }
+    // no requestVideoFrameCallback (old browsers): first time update, then the next paint
+    video.addEventListener('timeupdate', () => requestAnimationFrame(() => requestAnimationFrame(done)), { once: true });
+  });
+
   // bring the (already started) back layer to the front
   const swap = (video) => {
     const previous = videos[front];
@@ -69,6 +88,8 @@ function createStage() {
     } catch {
       return false;
     }
+    // keep the previous layer (last frame) on screen until this one has a frame to show
+    await framePainted(video);
     swap(video);
 
     return new Promise((resolve) => {
@@ -106,6 +127,7 @@ function createStage() {
       video.addEventListener('seeked', resolve, { once: true });
       video.currentTime = target;
     });
+    await framePainted(video, 300);
     swap(video);
     return true;
   }
@@ -288,17 +310,64 @@ export default function decorate(block) {
     mediaSlots[index].classList.remove('has-video');
   };
 
+  // every transition is downloaded once and kept in memory (object URL), so a tab switch
+  // never waits for the network; a clip not downloaded yet plays from its URL as before
+  const clips = new Map();
+  const clip = (url) => clips.get(url) || url;
+  const preloadClips = async () => {
+    // the transitions from the vehicle on screen first: those are the next ones to play
+    const urls = [...new Set([...transitions[shown], ...transitions.flat()].filter(Boolean))];
+    // one at a time, so the clip needed soonest is not slowed down by the others
+    // eslint-disable-next-line no-restricted-syntax
+    for (const url of urls) {
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        const resp = await fetch(url);
+        // eslint-disable-next-line no-await-in-loop
+        if (resp.ok) clips.set(url, URL.createObjectURL(await resp.blob()));
+      } catch {
+        // not kept: that clip keeps playing from its URL
+      }
+    }
+  };
+  // start once the page has loaded and the block is close to the screen; skipped when the
+  // visitor asked to save data
+  if (!navigator.connection?.saveData) {
+    const nearObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      nearObserver.disconnect();
+      const start = () => setTimeout(preloadClips, 0);
+      if (document.readyState === 'complete') start();
+      else window.addEventListener('load', start, { once: true });
+    }, { rootMargin: '600px 0px' });
+    nearObserver.observe(block);
+  }
+
   // one transition at a time; clicks during a transition queue the latest tab
   const next = async () => {
     if (busy || shown === active) return;
     const to = active;
-    const url = transitionUrl(shown, to);
+    const url = clip(transitionUrl(shown, to));
     busy = true;
     let ok = false;
     // hide the tab image so only the video (not the destination still) is seen
     if (url) mediaSlots[to].classList.add('has-video');
+    // while the clip loads nothing would be on screen (black): keep the picture of the vehicle
+    // that is shown now as a placeholder, removed once the video is visible (or failed)
+    let placeholder;
+    const source = mediaSlots[shown].querySelector('.product-tabs-image');
+    if (url && source && !stage.element.classList.contains('is-playing')) {
+      placeholder = source.cloneNode(true);
+      placeholder.classList.replace('product-tabs-image', 'product-tabs-placeholder');
+      placeholder.querySelectorAll('[data-aue-prop], [data-aue-resource]').forEach((el) => {
+        el.removeAttribute('data-aue-prop');
+        el.removeAttribute('data-aue-resource');
+      });
+      mediaSlots[to].append(placeholder);
+    }
     // reduced motion: jump straight to the transition's last frame
     if (url) ok = REDUCED_MOTION.matches ? await stage.show(url, true) : await stage.play(url);
+    placeholder?.remove();
     busy = false;
     shown = to;
     if (!ok) showImage(to);
@@ -314,7 +383,7 @@ export default function decorate(block) {
   tabs.forEach((tab, i) => {
     const prime = () => {
       const url = !busy && i !== shown && transitionUrl(shown, i);
-      if (url) stage.prime(url);
+      if (url) stage.prime(clip(url));
     };
     tab.addEventListener('pointerenter', prime);
     tab.addEventListener('focus', prime);

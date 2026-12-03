@@ -153,7 +153,8 @@ export function textField(label, kind, required) {
   const input = document.createElement(kind === 'textarea' ? 'textarea' : 'input');
   input.name = slug(label);
   input.placeholder = ' ';
-  input.required = required;
+  // a postal code is always needed, whatever the authored "Required" flag says
+  input.required = required || kind === 'zip';
   const span = document.createElement('span');
   span.className = 'lead-form-label';
   span.textContent = label;

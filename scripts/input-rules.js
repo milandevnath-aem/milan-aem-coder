@@ -181,6 +181,24 @@ export function allowOnly(input, allowed, max, onReject) {
   });
 }
 
+/**
+ * Tidies the whitespace typed, pasted or autofilled into a field: none at the start, and
+ * (names) a single space between words; an email address takes no whitespace at all.
+ * @param {HTMLInputElement} input
+ * @param {boolean} [all] strip every whitespace character (an email address)
+ */
+export function tidySpaces(input, all = false) {
+  const tidy = (text) => (all ? text.replace(/\s+/g, '') : text.replace(/^\s+/, '').replace(/\s{2,}/g, ' '));
+  input.addEventListener('input', () => {
+    const clean = tidy(input.value);
+    if (clean === input.value) return;
+    const caret = input.selectionStart ?? input.value.length;
+    const pos = tidy(input.value.slice(0, caret)).length;
+    input.value = clean;
+    input.setSelectionRange(pos, pos);
+  });
+}
+
 /** digits only, up to `max` */
 export const digitsOnly = (input, max, onReject) => allowOnly(input, /\d/, max, onReject);
 
@@ -211,12 +229,13 @@ export function nameRules(input, label, onReject) {
     input.pattern = `[A-Za-z]{1,${NAME_MAX}}`;
     allowOnly(input, /[A-Za-z]/, NAME_MAX, onReject);
   } else if (isFullName(label)) {
-    input.pattern = `(?=.{1,${NAME_MAX}}$) *[A-Za-z]+( +[A-Za-z]+)+ *`;
+    input.pattern = `(?=.{1,${NAME_MAX}}$)[A-Za-z]+( [A-Za-z]+)+ ?`;
     allowOnly(input, /[A-Za-z ]/, NAME_MAX, onReject);
   } else {
-    input.pattern = `(?=.{1,${NAME_MAX}}$) *[A-Za-z][A-Za-z ]*`;
+    input.pattern = `(?=.{1,${NAME_MAX}}$)[A-Za-z]+( [A-Za-z]+)* ?`;
     allowOnly(input, /[A-Za-z ]/, NAME_MAX, onReject);
   }
+  tidySpaces(input);
 }
 
 /**
@@ -226,12 +245,16 @@ export function nameRules(input, label, onReject) {
  * @param {HTMLInputElement} input
  */
 export function emailRules(input) {
+  // type "text": the browser's email field hides leading spaces from the value, so they
+  // could not be removed; the pattern still checks the address
   Object.assign(input, {
-    type: 'email',
+    type: 'text',
+    inputMode: 'email',
     autocomplete: 'email',
     maxLength: EMAIL_MAX,
     pattern: `(?=.{1,${EMAIL_MAX}}$)[A-Za-z0-9._%+\\-]+@[A-Za-z0-9\\-]+(\\.[A-Za-z0-9\\-]+)*\\.([cC][oO][mM]|[iI][nN])`,
   });
+  tidySpaces(input, true);
 }
 
 /**
