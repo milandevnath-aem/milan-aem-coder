@@ -185,11 +185,14 @@ async function post(endpoint, body, signal = new AbortController().signal) {
 /** Base64 -> bytes */
 const fromBase64 = (value) => Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
 
+/** bytes -> standard Base64 (RFC 4648 §4: "+", "/", "=" padding), as Java's Base64.getEncoder() */
+const toBase64 = (bytes) => btoa(String.fromCharCode(...bytes));
+
 /**
  * bytes -> URL-safe Base64 without padding (RFC 4648 §5), as Java's
  * Base64.getUrlEncoder().withoutPadding(): only A-Z a-z 0-9 - _
  */
-const toBase64Url = (bytes) => btoa(String.fromCharCode(...bytes))
+const toBase64Url = (bytes) => toBase64(bytes)
   .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 /** the bank public key of this site's environment (OTP_KEY_HOSTS), '' when none is set */
@@ -204,10 +207,12 @@ let otpKey = null;
 
 /**
  * The OTP encrypted for otp-verify (see lead-api-config.js): RSA-OAEP SHA-256 with the bank
- * public key of the environment, then URL-safe Base64 without padding. The OTP is never
- * logged, in plain text or encrypted.
+ * public key of the environment, the ciphertext in standard Base64, and that Base64 text
+ * (its UTF-8 bytes) in URL-safe Base64 without padding, i.e. encoded twice, as the bank does:
+ * Base64.getUrlEncoder().withoutPadding().encodeToString(base64Ciphertext.getBytes(UTF_8)).
+ * The OTP is never logged, in plain text or encrypted.
  * @param {string} otp e.g. "214589" (already checked: OTP_LENGTH digits)
- * @returns {Promise<string>} URL-safe Base64 ciphertext, no "=" (342 characters, 2048-bit key)
+ * @returns {Promise<string>} only A-Z a-z 0-9 - _, no "=" (459 characters, 2048-bit key)
  * @throws {LeadApiError} kind 'encryption' when this site has no public key (OTP_KEY_HOSTS),
  *   Web Crypto is unavailable (http, old browser) or the key cannot be imported; nothing is sent
  */
@@ -219,7 +224,8 @@ async function encryptOtp(otp) {
   try {
     otpKey ||= crypto.subtle.importKey('spki', fromBase64(publicKey), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
     const sealed = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, await otpKey, new TextEncoder().encode(otp));
-    return toBase64Url(new Uint8Array(sealed));
+    // ciphertext -> standard Base64 text -> URL-safe Base64 of that text's UTF-8 bytes
+    return toBase64Url(new TextEncoder().encode(toBase64(new Uint8Array(sealed))));
   } catch (error) {
     // a failed import is retried on the next attempt
     otpKey = null;

@@ -191,11 +191,15 @@ error does not count.
   {
     "transactionId": "TXN...",
     "token": "...",
-    "otp": "kX3_aQ-9...Zw",
+    "otp": "a1gzX2FRLTk...Zz0",
     "category": "NewCarFinance",
     "lead": { "FirstName": "...", "LastName": "...", "Email": "...", "Pincode": "...", "Location": "...", "Product": "New Car Finance" }
   }
   ```
+- `otp` is the OTP encrypted with the bank's RSA public key (RSA-OAEP SHA-256), Base64 encoded twice as the bank
+  expects: ciphertext -> standard Base64 text -> URL-safe Base64 (no padding) of that text. 459 characters, only
+  `A-Z a-z 0-9 - _`. AEM forwards it unchanged; the bank decodes URL-safe, then standard Base64, then decrypts.
+  Details in `lead-api-config.js` (`OTP_PUBLIC_KEYS`).
 - The backend verifies the OTP, picks the lead API from `category`, adds the **verified mobile** and its own fields, and
   calls Salesforce. It answers `success` only when the lead was really created; otherwise HTTP 502 `LEAD_FAILED`.
 - Response `data` is the lead API's own answer. The lead id is read from `LeadId` / `LeadNumber` (LAP, TWL) or the
