@@ -64,11 +64,14 @@ export const LEAD_CREATED_EVENT = 'kmp:lead-created';
  * OTP encryption (FE-OTP-ENCRYPTION-GUIDE.md): the OTP typed by the visitor is encrypted in
  * the browser with the bank's RSA public key; AEM forwards it unchanged to the bank's OTP
  * verify API, which decrypts it.
- * RSA-OAEP with SHA-256 (digest and MGF1), the OTP digits as UTF-8; the ciphertext is sent as
- * URL-safe Base64 without padding (RFC 4648 §5: "-" and "_" instead of "+" and "/", no "="),
- * i.e. Java's Base64.getUrlEncoder().withoutPadding(). The bank decodes it with
- * Base64.getUrlDecoder() before decrypting. 342 characters with a 2048-bit key, different
- * every time.
+ * RSA-OAEP with SHA-256 (digest and MGF1), the OTP digits as UTF-8. The ciphertext is Base64
+ * encoded twice, to match the bank (KMPL):
+ *   1. ciphertext bytes -> standard Base64 text (RFC 4648 §4, "+" "/" "=", 344 characters)
+ *   2. that text's UTF-8 bytes -> URL-safe Base64 without padding (RFC 4648 §5: "-" and "_"
+ *      instead of "+" and "/", no "="), i.e. Java's
+ *      Base64.getUrlEncoder().withoutPadding().encodeToString(base64Text.getBytes(UTF_8))
+ * The bank reverses it: Base64.getUrlDecoder() -> standard Base64 text -> Base64.getDecoder()
+ * -> RSA decrypt. 459 characters with a 2048-bit key, different every time.
  *
  * The key of each environment: Base64 SPKI DER, i.e. the text between
  * "-----BEGIN PUBLIC KEY-----" and "-----END PUBLIC KEY-----" (line breaks are ignored).
@@ -77,7 +80,8 @@ export const LEAD_CREATED_EVENT = 'kmp:lead-created';
  * The environment is picked by the page's host name (OTP_KEY_HOSTS). Any other host (localhost,
  * *.aem.page, *.aem.live) has no key: the OTP cannot be verified there and the visitor sees
  * MESSAGES.submitFailed (the OTP APIs are AEM servlets, not served on those hosts anyway).
- * AEM only checks the shape (URL-safe Base64, 16-2048 characters) and forwards it to the bank,
+ * AEM only checks the shape (URL-safe Base64 characters, 16-2048 long) and forwards it unchanged
+ * to the bank,
  * which decrypts it (backend docs/OTP-ENCRYPTION.md).
  */
 export const OTP_PUBLIC_KEYS = {
