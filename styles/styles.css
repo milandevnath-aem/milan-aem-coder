@@ -1001,7 +1001,11 @@ main > .section.plain-disclaimer.feature-cards-container > .default-content-wrap
 }
 
 main > .section.branch-locator-container:last-of-type {
-  margin-bottom: 24px;
+  margin-bottom: var(--spacing-xl);
+}
+
+:where(.desktop-view) main > .section.branch-locator-container:last-of-type{
+  margin-bottom: var(--spacing-3xl);
 }
 
 /* bg-color grey */
