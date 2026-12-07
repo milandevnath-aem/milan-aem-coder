@@ -78,11 +78,12 @@ header nav[data-expanded='true'] {
   overflow-y: auto;
 }
 
-html:has(body.nav-open, body.nav-search-open, body.nav-menu-open),
-body.nav-open,
-body.nav-login-open,
-body.nav-search-open,
-body.nav-menu-open {
+/*
+ * page scroll is locked on html only. overflow: hidden on body as well would make body its own
+ * scroll container: the sticky header would then stick to body (never scrolled) instead of the
+ * window, jump out of view once the page is scrolled, and the menu would open/close in a loop.
+ */
+html:has(body.nav-open, body.nav-login-open, body.nav-search-open, body.nav-menu-open) {
   overflow: hidden;
 }
 
