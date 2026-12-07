@@ -116,7 +116,6 @@
 
 :where(.desktop-view) .gst-form .gst-form-actions {
   flex-direction: row-reverse;
-  gap: 8px;
 }
 
 :where(.desktop-view) .gst-form .gst-form-actions .button {
