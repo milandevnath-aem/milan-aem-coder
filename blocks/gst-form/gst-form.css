@@ -98,10 +98,6 @@
   color: var(--muted-color);
 }
 
-.gst-form.gst-form.lead-form .lead-form-captcha .lead-form-input {
-  max-width: 438px;
-}
-
 /* desktop: intro on the left, the form on the right; Contact Us before Submit */
 :where(.desktop-view) .gst-form.lead-form {
   display: grid;
