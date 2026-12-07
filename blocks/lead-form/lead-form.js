@@ -663,7 +663,15 @@ export default function decorate(block) {
   form.addEventListener('input', (e) => {
     showSubmitError('');
     const check = checks.find((c) => c.control === e.target);
-    if (check) setState(check, false);
+    if (!check) return;
+    // autofill fills a field that has no focus, so no focusout follows: validate it now
+    const autofilled = document.activeElement !== check.control && Boolean(check.control.value);
+    setState(check, autofilled && !check.valid());
+  });
+  form.addEventListener('change', (e) => {
+    const check = checks.find((c) => c.control === e.target);
+    if (!check || document.activeElement === check.control || !check.control.value) return;
+    setState(check, !check.valid());
   });
   // a refused character (a digit in a name, a letter in the mobile number...) is not
   // typed, and the field says why

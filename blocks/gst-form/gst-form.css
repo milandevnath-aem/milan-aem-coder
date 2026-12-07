@@ -6,6 +6,11 @@
   gap: 20px;
 }
 
+.gst-form.lead-form .lead-form-form.gst-form-form {
+  max-width: 660px;
+  width: 100%;
+}
+
 /* beats lead-form's desktop intro rule, which has the same specificity */
 .gst-form.lead-form .lead-form-intro.gst-form-intro p {
   font-size: var(--type-body-b3-font-size);
