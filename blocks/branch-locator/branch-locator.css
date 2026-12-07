@@ -189,6 +189,7 @@ main > .section.branch-locator-container {
   font-size: var(--body-font-size-xs);
   font-weight: 600;
   line-height: 18px;
+  margin: 0;
 }
 
 .branch-locator .branch-locator-row dd {
