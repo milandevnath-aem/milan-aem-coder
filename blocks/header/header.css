@@ -88,7 +88,7 @@ html:has(body.nav-open, body.nav-login-open, body.nav-search-open, body.nav-menu
 }
 
 /* keeps the layout from shifting when the scrollbar disappears */
-html:has(body.nav-menu-open) {
+html:has(body.nav-menu-open, body.nav-search-open) {
   scrollbar-gutter: stable;
 }
 

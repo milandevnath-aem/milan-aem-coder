@@ -1103,7 +1103,7 @@ export default async function decorate(block) {
       searchLink.setAttribute('aria-expanded', isOpen);
       searchLink.setAttribute('aria-label', isOpen ? 'Close search' : 'Search');
     }
-    document.body.classList.toggle('nav-search-open', isOpen && !isDesktop.matches);
+    document.body.classList.toggle('nav-search-open', isOpen);
     if (isOpen) {
       loginMenu?.close();
       desktopMenu?.closeAll();
