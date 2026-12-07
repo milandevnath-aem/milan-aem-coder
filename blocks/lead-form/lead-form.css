@@ -847,6 +847,10 @@
   min-height: 68px;
 }
 
+:where(.desktop-view) .gst-form.lead-form :is(.lead-form-input, .dropdown-field) {
+  max-height: 68px;
+}
+
 :where(.desktop-view) .lead-form .lead-form-row {
   grid-template-columns: 1fr 1fr;
 }
