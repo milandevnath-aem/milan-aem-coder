@@ -95,6 +95,12 @@ export function fieldMessages(label, kind) {
       invalid: /amount/i.test(label) ? 'Please enter valid amount to proceed!' : 'Please enter digits only to proceed!',
     };
   }
+  if (kind === 'number-only') {
+    return {
+      empty: `Please enter ${name} to proceed!`,
+      invalid: 'Enter numbers only',
+    };
+  }
   if (kind === 'alphanumeric') {
     return {
       empty: `Please enter ${name} to proceed!`,
