@@ -189,7 +189,14 @@
   background-color: var(--color-background-2-default-hover);
 }
 
-.link-list.doc-list .link-list-media,
+.link-list.doc-list .link-list-media {
+  display: flex;
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+}
+
 .link-list.doc-list .link-list-media img {
   flex: 0 0 auto;
   width: 20px;
