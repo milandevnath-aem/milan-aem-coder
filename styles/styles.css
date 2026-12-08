@@ -718,7 +718,7 @@ main .default-content-wrapper > h2:first-child {
 }
 
 /* heading with a subheading line below it (product pages) */
-main .section .default-content-wrapper > h2:has(+ p) {
+main .section .default-content-wrapper > h2:has(+ p, + h2, + h3, + h4, + h5, + h6) {
   margin: 0 0 8px;
 }
 
