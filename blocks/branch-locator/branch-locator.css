@@ -13,6 +13,10 @@ main > .section.branch-locator-container {
   color: var(--inverse-color);
 }
 
+.branch-locator .branch-locator-intro {
+  text-align: center;
+}
+
 .branch-locator .branch-locator-intro h1,
 .branch-locator .branch-locator-intro h2 {
   margin: 0;
@@ -218,6 +222,7 @@ main > .section.branch-locator-container {
 }
 
 :where(.desktop-view) .branch-locator .branch-locator-intro {
+  text-align: left;
   max-width: 540px;
 }
 
