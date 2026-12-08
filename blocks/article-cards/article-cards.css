@@ -312,7 +312,7 @@
 /* stylelint-enable selector-class-pattern */
 
 :where(.desktop-view) .article-cards .article-cards-category {
-  color: var(--text-color);
+  /* color: var(--text-color); */
   font-size: var(--type-h2-size);
   font-weight: 600;
   line-height: var(--type-h2-line);
