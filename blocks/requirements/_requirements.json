@@ -46,7 +46,8 @@
           "options": [
             { "name": "Eligibility (icon, label, value)", "value": "eligibility" },
             { "name": "Documents (title and checklist)", "value": "documents" },
-            { "name": "Eligibility Smaller font sizes due to larger content", "value": "elgb-small-text" }
+            { "name": "Eligibility Smaller font sizes due to larger content", "value": "elgb-small-text" },
+            { "name": "Left Title and Right Document Requirement Cards", "value": "left-title-right-documents" }
           ]
         },
         {
@@ -65,6 +66,11 @@
           "label": "Decorative image",
           "description": "Optional artwork shown behind the top-right corner.",
           "multi": false
+        },
+        {
+          "name": "imageMimeType",
+          "component": "hidden",
+          "valueType": "image/png"
         }
       ]
     },
@@ -88,6 +94,11 @@
           "multi": false
         },
         {
+          "name": "imageMimeType",
+          "component": "hidden",
+          "valueType": "image/png"
+        },
+        {
           "component": "text",
           "valueType": "string",
           "name": "title",
@@ -102,6 +113,14 @@
           "label": "Value / checklist",
           "description": "Eligibility: the value (e.g. 21 years). Documents: a bulleted checklist.",
           "valueType": "string"
+        },
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "hoverImage",
+          "label": "Icon (hover GIF)",
+          "description": "Eligibility cards only. Replaces the icon while the card is hovered.",
+          "multi": false
         }
       ]
     }

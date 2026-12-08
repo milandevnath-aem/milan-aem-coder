@@ -1,6 +1,5 @@
 
-@import url('./colors.css');
-@import url('./typography.css');
+/* colors.css and typography.css are linked before this file in head.html and 404.html */
 
 :root {
   /* ===== Spacing primitives (rem scale) ===== */

@@ -119,6 +119,28 @@ function autolinkModals(doc) {
 }
 
 /**
+ * Opens links authored with a "?target=blank" query (e.g. DAM PDFs) in a new tab.
+ * The marker is stripped from the opened URL. Links already handled by another
+ * click handler (defaultPrevented), modified clicks and explicit targets are left alone.
+ * @param {Document} doc The document
+ */
+function autolinkNewTab(doc) {
+  doc.addEventListener('click', (e) => {
+    const link = e.target.closest?.('a[href]');
+    if (!link || e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (link.target && link.target !== '_self') return;
+    try {
+      const url = new URL(link.href, window.location.href);
+      if (url.searchParams.get('target') !== 'blank') return;
+      url.searchParams.delete('target');
+      e.preventDefault();
+      window.open(url.href, '_blank', 'noopener,noreferrer');
+    } catch { /* invalid URL: let the browser handle it */ }
+  });
+}
+
+/**
  * Decorates formatted links to style them as buttons.
  * @param {HTMLElement} main The main container element
  */
@@ -210,14 +232,20 @@ export function decorateMain(main) {
   decorateDynamicMedia(main);
   decorateBlocks(main);
   decorateButtons(main);
+  if (main.querySelector('.columns.dropdown-cta')) {
+    import('./text-dropdown.js').then((m) => m.default(main));
+  }
+  if (main.querySelector('.section.read-more')) {
+    import('./read-more.js').then((m) => m.default(main));
+  }
   // anchor for search results that link to a page's documents section (#documents)
   const documents = main.querySelector('.requirements.documents')?.closest('.section');
   if (documents && !documents.id && !main.querySelector('#documents')) documents.id = 'documents';
 }
 
 /**
- * Adds head tags the server doesn't render from page metadata: hreflang,
- * authored <meta>/<link> tags and JSON-LD.
+ * Adds head tags the server doesn't render from page metadata: hreflang and
+ * authored <meta>/<link> tags. JSON-LD comes from the "json-ld" metadata (server-rendered).
  */
 function decorateSeo() {
   const { head } = document;
@@ -245,21 +273,6 @@ function decorateSeo() {
       head.append(tag);
     });
   }
-
-  const rawSchema = getMetadata('schema-script');
-  if (rawSchema) {
-    const json = rawSchema.replace(/^\s*<script[^>]*>/i, '').replace(/<\/script>\s*$/i, '');
-    try {
-      JSON.parse(json);
-      const script = document.createElement('script');
-      script.type = 'application/ld+json';
-      script.textContent = json;
-      head.append(script);
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.warn('Invalid JSON-LD in schema-script metadata', e);
-    }
-  }
 }
 
 /**
@@ -281,9 +294,19 @@ async function loadEager(doc) {
     skip.textContent = 'Skip to main content';
     doc.body.prepend(skip);
   }
+  // the GTM noscript tag is added to <body> by delayed.js
   if (main) {
     decorateMain(main);
     document.body.classList.add('appear');
+    // the LCP candidate (the image waitForFirstImage waits for) is fetched now, with high
+    // the LCP candidate (the image waitForFirstImage waits for) is fetched now, with high
+    // priority, in parallel with its section’s block CSS / JS instead of after them
+    const lcpImage = main.querySelector('.section img');
+    if (lcpImage) {
+      // priority first: switching to eager starts the request
+      lcpImage.fetchPriority = 'high';
+      lcpImage.loading = 'eager';
+    }
     await loadSection(main.querySelector('.section'), waitForFirstImage);
   }
 
@@ -298,12 +321,49 @@ async function loadEager(doc) {
 }
 
 /**
+ * Decorative icons are hidden from screen readers (unless they are the only content of a
+ * control without a name); generic link text ("Apply now") gets the nearest heading as context.
+ * @param {Document} doc The document
+ */
+function improveAccessibility(doc) {
+  doc.querySelectorAll('span.icon:not([aria-hidden])').forEach((icon) => {
+    const host = icon.closest('a, button');
+    const named = host && (host.textContent.trim() || host.getAttribute('aria-label') || host.title);
+    if (!host || named) icon.setAttribute('aria-hidden', 'true');
+  });
+
+  const generic = /^(apply now|read more|know more|learn more|view all|explore|buy now)$/i;
+  doc.querySelectorAll('main a[href], main button').forEach((el) => {
+    const text = el.textContent.trim();
+    if (!generic.test(text) || el.hasAttribute('aria-label') || el.hasAttribute('aria-labelledby')) return;
+    const scope = el.closest('.section') || doc.body;
+    const heading = [...scope.querySelectorAll('h1, h2, h3, h4')]
+      .filter((h) => [4, 20].includes(h.compareDocumentPosition(el)))
+      .pop();
+    if (heading?.textContent.trim()) el.setAttribute('aria-label', `${text}: ${heading.textContent.trim()}`);
+  });
+
+  // block headings are fixed at h3: expose the level that follows the previous heading
+  let prev = 0;
+  doc.querySelectorAll('main h1, main h2, main h3, main h4, main h5, main h6').forEach((h) => {
+    const level = Number(h.tagName[1]);
+    if (prev && level > prev + 1 && !h.hasAttribute('aria-level')) {
+      h.setAttribute('aria-level', prev + 1);
+      prev += 1;
+    } else {
+      prev = Number(h.getAttribute('aria-level')) || level;
+    }
+  });
+}
+
+/**
  * Loads everything that doesn't need to be delayed.
  * @param {Element} doc The container element
  */
 async function loadLazy(doc) {
   autolinkModals(doc);
-  loadHeader(doc.querySelector('header'));
+  autolinkNewTab(doc);
+  const headerLoaded = loadHeader(doc.querySelector('header'));
 
   const main = doc.querySelector('main');
   await loadSections(main);
@@ -317,10 +377,16 @@ async function loadLazy(doc) {
     requestAnimationFrame(() => element.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' }));
   }
 
-  loadFooter(doc.querySelector('footer'));
+  const footerLoaded = loadFooter(doc.querySelector('footer'));
+  Promise.all([headerLoaded, footerLoaded]).then(() => improveAccessibility(doc));
 
   loadCSS(`${window.hlx.codeBasePath}/styles/lazy-styles.css`);
   loadFonts();
+  // analytics: a failed load is logged and never stops the page
+  import('./analytics.js')
+    .then(({ trackContactClicks }) => trackContactClicks())
+    // eslint-disable-next-line no-console
+    .catch((error) => console.warn('analytics: contact tracking could not be started', error));
 }
 
 /**

@@ -79,16 +79,49 @@ export async function createModal(contentNodes, { className = '', label = '' } =
   });
 
   document.body.append(dialog);
+  // forms on small screens open below the header (it stays visible, the page is inert);
+  // re-measured on resize since iOS Safari's toolbar can collapse/expand after the tap
+  // that opened the modal, leaving the first measurement stale
+  const updateTop = () => {
+    const nav = document.querySelector('header nav');
+    const top = nav ? Math.max(0, Math.round(nav.getBoundingClientRect().bottom)) : 0;
+    dialog.style.setProperty('--modal-top', `${top}px`);
+  };
+  // iOS Safari ignores overflow:hidden on the page: a drag that scrolls nothing inside the
+  // modal (e.g. the short OTP step) would scroll the page behind it
+  const isIos = CSS.supports('-webkit-touch-callout: none');
+  const blockPageScroll = (e) => {
+    let el = e.target instanceof Element ? e.target : null;
+    while (el && el !== dialog) {
+      if (el.scrollHeight > el.clientHeight && /(auto|scroll)/.test(getComputedStyle(el).overflowY)) return;
+      el = el.parentElement;
+    }
+    e.preventDefault();
+  };
   return {
     dialog,
     showModal: () => {
-      // forms on small screens open below the header (it stays visible, the page is inert)
-      const nav = document.querySelector('header nav');
-      const top = nav ? Math.max(0, Math.round(nav.getBoundingClientRect().bottom)) : 0;
-      dialog.style.setProperty('--modal-top', `${top}px`);
-      dialog.showModal();
+      // lock the page first: on iPhone / iPad the sticky header shifts when the scroll is
+      // locked, so a measurement taken before that leaves a gap under the header
       document.body.classList.add('modal-open');
+      updateTop();
+      dialog.showModal();
       content.scrollTop = 0;
+      // measure again once iOS has settled (toolbar, scroll lock, sticky header)
+      requestAnimationFrame(updateTop);
+      const settle = setTimeout(updateTop, 350);
+      const vv = window.visualViewport;
+      window.addEventListener('resize', updateTop);
+      vv?.addEventListener('resize', updateTop);
+      vv?.addEventListener('scroll', updateTop);
+      if (isIos) document.addEventListener('touchmove', blockPageScroll, { passive: false });
+      dialog.addEventListener('close', () => {
+        clearTimeout(settle);
+        document.removeEventListener('touchmove', blockPageScroll);
+        window.removeEventListener('resize', updateTop);
+        vv?.removeEventListener('resize', updateTop);
+        vv?.removeEventListener('scroll', updateTop);
+      }, { once: true });
     },
     close: () => animateClose(dialog),
   };
