@@ -155,10 +155,11 @@
   color: var(--text-color);
 }
 
-.link-list.doc-list .link-list-side p {
-  font-size: var(--type-body-b2-font-size);
-  line-height: var(--type-body-b2-line-height);
-  font-weight: var(--type-body-b2-font-weight);
+.link-list.doc-list .link-list-side p{
+  font-size: var(--type-body-b3-font-size);
+  line-height: var(--type-body-b3-line-height);
+  letter-spacing: var(--type-body-b3-letter-spacing);
+  font-weight: var(--type-body-b3-font-weight);
 }
 
 .link-list.doc-list .link-list-main > ul {
@@ -188,7 +189,14 @@
   background-color: var(--color-background-2-default-hover);
 }
 
-.link-list.doc-list .link-list-media,
+.link-list.doc-list .link-list-media {
+  display: flex;
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+}
+
 .link-list.doc-list .link-list-media img {
   flex: 0 0 auto;
   width: 20px;

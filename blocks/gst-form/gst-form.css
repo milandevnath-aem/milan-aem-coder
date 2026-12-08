@@ -28,7 +28,7 @@
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  gap: 4px;
+  gap: var(--spacing-lg);
   border-radius: 12px;
   padding: 4px;
   background-color: var(--light-color);
@@ -42,7 +42,7 @@
   justify-content: center;
   min-height: 40px;
   border-radius: 8px;
-  padding: 8px 12px;
+  padding: var(--spacing-lg) var(--spacing-4xl);
   color: var(--muted-color);
   font-size: var(--type-body-b2-font-size);
   letter-spacing: var(--type-body-b2-letter-spacing);
@@ -121,7 +121,6 @@
 
 :where(.desktop-view) .gst-form .gst-form-actions {
   flex-direction: row-reverse;
-  gap: 8px;
 }
 
 :where(.desktop-view) .gst-form .gst-form-actions .button {
