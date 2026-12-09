@@ -459,6 +459,12 @@
           "label": "Alt text",
           "description": "Describe the image. Leave empty if it is decorative.",
           "value": ""
+        },
+        {
+          "component": "aem-content",
+          "name": "link",
+          "label": "Form link",
+          "description": "Form opened by the Apply now button while this loan type is selected. Leave empty to use the calculator's apply link."
         }
       ]
     }
