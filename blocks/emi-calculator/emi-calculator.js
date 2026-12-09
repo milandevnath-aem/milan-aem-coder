@@ -125,9 +125,11 @@ export function calculateEmi(principal, annualRate, tenureYears) {
 }
 
 function parseLoanType(row) {
-  const [title, amount, rate, tenure, image] = row.children;
+  const [title, amount, rate, tenure, image, formLink] = row.children;
   return {
     row,
+    // the loan type's own form link (last cell); null when not authored
+    href: formLink?.querySelector('a')?.getAttribute('href') || null,
     title: title?.textContent.trim() || 'Loan',
     // the loan type's own image (last cell); null when not authored
     img: image?.querySelector('img') || null,
@@ -588,6 +590,7 @@ function buildCalculator(types, link, onSelect) {
     });
   });
 
+  const defaultHref = link?.getAttribute('href');
   const selectType = (index) => {
     const type = types[index];
     if (index === 0) {
@@ -600,6 +603,8 @@ function buildCalculator(types, link, onSelect) {
     updateTabOverflow();
     // the apply link opens the form for the selected loan type
     cta.dataset.loanCategory = type.title;
+    const href = type.href || defaultHref;
+    if (href) cta.href = href;
     [...tablist.children].forEach((tab, i) => {
       tab.setAttribute('aria-selected', i === index);
       tab.tabIndex = i === index ? 0 : -1;
@@ -675,11 +680,12 @@ function buildCalculator(types, link, onSelect) {
   });
 
   if (link) {
-    cta.href = link.getAttribute('href');
     cta.textContent = link.textContent.trim() || 'Apply now';
     moveInstrumentation(link, cta);
-  } else {
+  } else if (!types.some((type) => type.href)) {
     cta.remove();
+  } else {
+    cta.textContent = 'Apply now';
   }
 
   selectType(findType(new URLSearchParams(window.location.search).get('calculator')) ?? 0);
