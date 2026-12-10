@@ -61,8 +61,11 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    width: 100%;
     max-width: 481px;
+    min-width: 0;
     z-index: 1;
+    overflow-wrap: anywhere;
 }
 
 .offers .offers-content p {
@@ -182,8 +185,17 @@
     flex-wrap: nowrap;
 }
 
+.offers .offers-short:not(.no-bg-color) .offers-content .offers-buttons .button-wrapper {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
 .offers .offers-short:not(.no-bg-color) .offers-content .offers-buttons a.button {
-    min-width: 100%;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
 }
 
 .offers .offers-content > p:not(.offers-eyebrow, .button-wrapper),

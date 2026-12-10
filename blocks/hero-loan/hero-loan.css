@@ -627,6 +627,7 @@
 /* product form card (Figma): 546px wide, 68px fields, 24px above the button */
 :where(.desktop-view) .hero-loan.product .hero-loan-form {
   width: max(546px, 46%);
+  height: fit-content;
 }
 
 :where(.desktop-view) .hero-loan.product .hero-loan-form .dropdown-field {
