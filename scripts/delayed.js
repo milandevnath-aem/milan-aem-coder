@@ -40,5 +40,8 @@ function loadAccessibilityWidget() {
   });
 }
 
+// DWAO accessibility widget is hidden for now: set to true to show it again
+const SHOW_ACCESSIBILITY_WIDGET = false;
+
 addGtmNoscript();
-loadAccessibilityWidget();
+if (SHOW_ACCESSIBILITY_WIDGET) loadAccessibilityWidget();
