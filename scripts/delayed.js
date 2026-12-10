@@ -1,6 +1,7 @@
 // add delayed functionality here
 import { loadScript } from './aem.js';
 import { GTM_ID } from './analytics.js';
+import { fetchPlaceholders } from './placeholders.js';
 // Google Tag Manager itself is loaded by the client's snippet in head.html (and 404.html)
 
 /**
@@ -40,5 +41,22 @@ function loadAccessibilityWidget() {
   });
 }
 
+/**
+ * The accessibility widget is switched on site-wide by authors in the placeholders sheet:
+ * a row with Key "accessibility-widget" and Text "on" (also "true", "yes", "show").
+ * Hidden when the row, its value or the sheet is missing.
+ */
+async function initAccessibilityWidget() {
+  try {
+    const { accessibilityWidget = '' } = await fetchPlaceholders();
+    if (['on', 'true', 'yes', 'show'].includes(String(accessibilityWidget).trim().toLowerCase())) {
+      loadAccessibilityWidget();
+    }
+  } catch (e) {
+    // eslint-disable-next-line no-console
+    console.warn('Accessibility widget not loaded', e);
+  }
+}
+
 addGtmNoscript();
-loadAccessibilityWidget();
+initAccessibilityWidget();
