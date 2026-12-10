@@ -174,6 +174,11 @@ export function textField(label, kind, required) {
   } else if (kind === 'number') {
     // an amount ("Funding amount required"): digits only
     amountRules(input, rejected(input));
+  } else if (kind === 'number-only') {
+    Object.assign(input, {
+      type: 'text', inputMode: 'numeric', autocomplete: 'off', pattern: '[0-9]{1,12}',
+    });
+    digitsOnly(input, 12, rejected(input));
   } else {
     input.type = 'text';
     // first and last name get their own autofill values, or the full name fills both;
