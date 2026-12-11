@@ -286,10 +286,12 @@
 
 :where(.desktop-view) .section.columns-container:has(.columns.dropdown-cta) .default-content-wrapper {
     text-align: left;
+    margin-bottom: 40px;
 }
 
 :where(.desktop-view) .columns.dropdown-cta > div {
     flex-direction: row;
+    align-items: flex-start;
 }
 
 :where(.desktop-view) .section.columns-container:has(.columns.dropdown-cta) .default-content-wrapper :is(h1, h2, h3, h4, h5, h6) {
