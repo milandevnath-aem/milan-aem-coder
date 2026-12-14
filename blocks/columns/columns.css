@@ -262,8 +262,10 @@
 }
 
 .columns.dropdown-cta .columns-dropdown .dropdown-label {
-    font-size: 12px;
-    line-height: 16px;
+    font-size: var(--type-body-b1-font-size);
+    line-height: var(--type-body-b1-line-height);
+    font-weight: var(--type-body-b1-font-weight);
+    letter-spacing: var(--type-body-b1-letter-spacing);
 }
 
 /* beats ".columns img" so the chevron and tick keep their size */
