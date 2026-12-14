@@ -281,7 +281,7 @@
     display: block;
     width: 100%;
     text-align: center;
-    padding: 14px 12px;
+    padding: 14px var(--spacing-3xl);
 }
 
 :where(.desktop-view) .section.columns-container:has(.columns.dropdown-cta) .default-content-wrapper {
