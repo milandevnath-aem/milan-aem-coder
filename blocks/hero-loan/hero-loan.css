@@ -208,7 +208,7 @@
 
 :where(.desktop-view) .hero-loan .hero-loan-content .button-wrapper {
   width: 100%;
-  max-width: 220px;
+  max-width: fit-content;
   margin: 0;
 }
 

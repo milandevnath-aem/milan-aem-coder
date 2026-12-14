@@ -194,6 +194,23 @@ function readSectionColor(section) {
 }
 
 /**
+ * The backend renders media references in section properties as absolute URLs on the
+ * configured production host. Media is served by every EDS host, so load it from the
+ * current one (UAT, aem.page, localhost) instead.
+ * @param {string} src image URL
+ * @returns {string} same-origin URL for EDS media, the URL unchanged otherwise
+ */
+function toLocalMedia(src) {
+  if (!src) return src;
+  try {
+    const url = new URL(src, window.location.href);
+    return url.pathname.startsWith('/media_') ? `${url.pathname}${url.search}` : src;
+  } catch (e) {
+    return src;
+  }
+}
+
+/**
  * Sections with a background color (section property "backgroundColor") and/or
  * background images ("background" and "backgroundMobile"): the color fills the section,
  * a decorative picture covers it behind its content.
@@ -207,8 +224,9 @@ function decorateSectionBackgrounds(main) {
       section.classList.add('has-bg-color');
     }
 
-    const { background } = section.dataset;
-    const mobile = section.dataset.backgroundmobile || section.dataset.backgroundMobile;
+    const background = toLocalMedia(section.dataset.background);
+    const { backgroundmobile, backgroundMobile } = section.dataset;
+    const mobile = toLocalMedia(backgroundmobile || backgroundMobile);
     if (!background && !mobile) return;
     const picture = createResponsivePicture(background, mobile);
     picture.classList.add('section-background');

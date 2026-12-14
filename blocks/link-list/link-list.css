@@ -138,6 +138,10 @@
   background-color: var(--surface-color);
 }
 
+:where(.desktop-view) .link-list.bg-grey .link-list-row {
+  max-width: 660px;
+}
+
 .link-list.bg-grey .link-list-has-image .link-list-row {
   padding: 8px 16px 8px 8px;
 }

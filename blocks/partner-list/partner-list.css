@@ -39,6 +39,7 @@
 
 :where(.desktop-view) .partner-list .partner-list-items {
   gap: 24px;
+  align-items: flex-end;
 }
 
 .partner-list .partner-list-item {
