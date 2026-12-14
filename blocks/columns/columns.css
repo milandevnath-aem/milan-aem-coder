@@ -268,6 +268,10 @@
     letter-spacing: var(--type-body-b1-letter-spacing);
 }
 
+.columns.dropdown-cta .columns-dropdown .dropdown-panel{
+    max-height: 292px;
+}
+
 .columns.dropdown-cta .columns-dropdown .dropdown-option-label {
     font-size: var(--type-body-b3-font-size);
     letter-spacing: var(--type-body-b3-letter-spacing);
@@ -319,6 +323,11 @@
 
 :where(.desktop-view) .columns.dropdown-cta p.button-wrapper:hover {
     border-color: inherit;
+}
+
+:where(.desktop-view) .columns.dropdown-cta .columns-dropdown .dropdown-panel{
+    max-height: 257px;
+    max-width: 320px;
 }
 
 /*
