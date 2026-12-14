@@ -15,7 +15,11 @@ function getVideoUrl(cell) {
   if (!cell) return '';
   const el = cell.querySelector('a[href], source[src], video[src], img[src]');
   const url = (el?.getAttribute('href') || el?.getAttribute('src') || cell.textContent).trim();
-  return /^(https?:\/\/|\/)/.test(url) ? url : '';
+  if (!/^(https?:\/\/|\/)/.test(url)) return '';
+  // a Dynamic Media (OpenAPI) ".../adobe/assets/urn:aaid:aem:<id>/play" link is a player page
+  // (HTML), which a <video> cannot play: use the asset's original MP4 binary instead
+  const player = url.match(/^(https:\/\/[^/]+\/adobe\/assets\/urn:aaid:aem:([0-9a-f-]+))\/play\/?(?:[?#].*)?$/i);
+  return player ? `${player[1]}/original/as/${player[2]}.mp4` : url;
 }
 
 /**
@@ -304,10 +308,19 @@ export default function decorate(block) {
   // tab whose vehicle is on screen; the next transition starts from it
   let shown = active;
   let busy = false;
-  // the video could not be shown: fall back to the tab image
-  const showImage = (index) => {
+  // the video could not be shown: fall back to the tab image. The image was hidden (has-video)
+  // and is lazy, so it may never have loaded: it is shown under the stage and the stage is only
+  // hidden once the image is ready, so the panel never flashes empty
+  const showImage = async (index) => {
+    const slot = mediaSlots[index];
+    slot.classList.remove('has-video');
+    const img = slot.querySelector('.product-tabs-image img');
+    if (img) {
+      img.loading = 'eager';
+      const ready = img.decode().catch(() => {});
+      await Promise.race([ready, new Promise((r) => { setTimeout(r, 3000); })]);
+    }
     stage.hide();
-    mediaSlots[index].classList.remove('has-video');
   };
 
   // every transition is downloaded once and kept in memory (object URL), so a tab switch
@@ -367,10 +380,11 @@ export default function decorate(block) {
     }
     // reduced motion: jump straight to the transition's last frame
     if (url) ok = REDUCED_MOTION.matches ? await stage.show(url, true) : await stage.play(url);
+    // the placeholder stays until the fallback image is ready
+    if (!ok) await showImage(to);
     placeholder?.remove();
     busy = false;
     shown = to;
-    if (!ok) showImage(to);
     next();
   };
 
