@@ -291,8 +291,9 @@
 }
 
 .faq.grouped-content .faq-group {
+    box-sizing: border-box;
     width: 100%;
-    border: 1px solid var(--surface-color);
+    border: 1px solid var(--color-stroke-2-default);
     border-radius: var(--radius-lg);
     overflow: hidden;
 }
