@@ -921,6 +921,11 @@ main .section.bg-grey.bggrey-remove-space {
   margin: 124px 0 0;
 }
 
+main .section.bank-form {
+  /* Bank Form section styles */
+  display:flex;
+}
+
 main .section.brand p {
   margin: 0;
   font-size: var(--body-font-size-s);
