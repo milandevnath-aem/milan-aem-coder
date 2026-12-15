@@ -650,7 +650,7 @@
 
 /* the description after title and subtitle sits at the bottom of the image card,
    under a thin divider */
-.feature-cards.split-insurance .is-media .feature-cards-body > p:last-child:not(:nth-child(-n + 3)) {
+.feature-cards.split-insurance .is-media .feature-cards-body > p:last-child:not(:nth-child(-n + 2)) {
     margin-top: auto;
     padding-top: 16px;
     border-top: 1px solid rgb(255 255 255 / 30%);
