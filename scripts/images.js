@@ -179,3 +179,50 @@ export function decorateDynamicMedia(main) {
     (img.closest('picture') || img).replaceWith(picture);
   });
 }
+
+/**
+ * Starts downloading a lazy image now, even while it is hidden (display: none). Used to fetch
+ * the images of other tabs before they are selected.
+ * @param {HTMLImageElement|null|undefined} img
+ */
+export function preloadImage(img) {
+  if (img && img.loading !== 'eager') img.loading = 'eager';
+}
+
+/**
+ * Resolves once an image is downloaded and decoded, so showing it cannot flash an empty box.
+ * It also starts the download if the image is still lazy. It gives up after `timeout` ms, so a
+ * slow or broken image never blocks the UI.
+ * @param {HTMLImageElement|null|undefined} img
+ * @param {number} [timeout]
+ * @returns {Promise<void>}
+ */
+export function whenImageReady(img, timeout = 3000) {
+  if (!img) return Promise.resolve();
+  preloadImage(img);
+  if (img.complete && img.naturalWidth) return Promise.resolve();
+  const ready = img.decode().catch(() => {});
+  return Promise.race([ready, new Promise((resolve) => { setTimeout(resolve, timeout); })]);
+}
+
+/**
+ * Preloads images once the page has loaded and the browser is idle, as soon as `target` is
+ * near the screen. Skipped when the visitor asked to save data.
+ * @param {Element} target element whose images are needed soon
+ * @param {() => Array<HTMLImageElement|null|undefined>} getImages images to preload
+ */
+export function preloadWhenIdle(target, getImages) {
+  if (navigator.connection?.saveData) return;
+  const run = () => getImages().forEach(preloadImage);
+  const idle = () => {
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 2000 });
+    else setTimeout(run, 200);
+  };
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    if (document.readyState === 'complete') idle();
+    else window.addEventListener('load', idle, { once: true });
+  }, { rootMargin: '600px 0px' });
+  observer.observe(target);
+}

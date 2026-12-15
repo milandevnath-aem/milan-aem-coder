@@ -1,5 +1,8 @@
 import { moveInstrumentation } from '../../scripts/scripts.js';
-import { createPicture } from '../../scripts/images.js';
+import {
+  createPicture, preloadImage, preloadWhenIdle, whenImageReady,
+} from '../../scripts/images.js';
+import { isDesktop } from '../../scripts/viewport.js';
 import {
   amountBand, analyticsName, pushOnce, safely,
 } from '../../scripts/analytics.js';
@@ -721,7 +724,8 @@ export default function decorate(block) {
   }
 
   // one image per loan type, shown while its tab is selected; a loan type without one
-  // shows the block's fallback image. Hidden pictures are lazy, so only the shown one loads.
+  // shows the block's fallback image. Hidden pictures are lazy: the shown one loads first and
+  // the others are preloaded (desktop) once the page is idle or a tab is hovered.
   const toPicture = (img) => {
     // full-bleed section background on desktop (hidden on small screens)
     const picture = createPicture(img.src, img.alt, false, [{ width: '2000' }]);
@@ -734,14 +738,39 @@ export default function decorate(block) {
   const fallbackImg = imageRow?.querySelector('img');
   const fallbackPicture = fallbackImg ? toPicture(fallbackImg) : null;
   const pictures = types.map((type) => (type.img ? toPicture(type.img) : fallbackPicture));
-  const showImage = (index) => {
+  const imgOf = (picture) => picture?.querySelector('img');
+  // the picture on screen, and the latest tab switch (an older, slower one must not win)
+  let shownPicture = null;
+  let switchId = 0;
+  const showImage = async (index) => {
+    const target = pictures[index] || null;
+    switchId += 1;
+    const id = switchId;
+    // desktop: keep the current image until the new one is decoded, so the swap never shows
+    // an empty background. Not on load (nothing to keep) and not on mobile (images not shown)
+    if (target && shownPicture && target !== shownPicture && isDesktop.matches) {
+      await whenImageReady(imgOf(target));
+      if (id !== switchId) return;
+    }
     intro.querySelectorAll('.emi-calculator-image').forEach((picture) => {
-      picture.hidden = picture !== pictures[index];
+      picture.hidden = picture !== target;
     });
+    shownPicture = target;
   };
 
   const calculator = buildCalculator(types, linkRow?.querySelector('a'), showImage);
   block.replaceChildren(intro, calculator);
   const tablist = calculator.querySelector('.emi-calculator-tabs');
   if (tablist) tablist.classList.toggle('has-overflow', tablist.scrollWidth > tablist.clientWidth);
+
+  // desktop only (the images are hidden on mobile): fetch the other loan types' images once
+  // the page is idle, and right away when the visitor points at or focuses a tab
+  preloadWhenIdle(block, () => (isDesktop.matches ? pictures.map(imgOf) : []));
+  tablist?.querySelectorAll('[role="tab"]').forEach((tab, i) => {
+    const prime = () => {
+      if (isDesktop.matches) preloadImage(imgOf(pictures[i]));
+    };
+    tab.addEventListener('pointerenter', prime);
+    tab.addEventListener('focus', prime);
+  });
 }

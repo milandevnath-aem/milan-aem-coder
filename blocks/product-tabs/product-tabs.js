@@ -1,5 +1,7 @@
 import { moveInstrumentation } from '../../scripts/scripts.js';
-import { addMobileSource, createPicture } from '../../scripts/images.js';
+import {
+  addMobileSource, createPicture, preloadImage, preloadWhenIdle, whenImageReady,
+} from '../../scripts/images.js';
 import { MEDIA } from '../../scripts/viewport.js';
 
 let idCounter = 0;
@@ -188,12 +190,19 @@ function buildCard(li) {
   return card;
 }
 
+/** shows the panel of `tab` and hides the others */
+function showPanel(tablist, tab) {
+  tablist.querySelectorAll('[role="tab"]').forEach((t) => {
+    document.getElementById(t.getAttribute('aria-controls')).hidden = t !== tab;
+  });
+}
+
+/** marks `tab` as selected; its panel is shown separately (showPanel) */
 function selectTab(tablist, tab, focus = false) {
   tablist.querySelectorAll('[role="tab"]').forEach((t) => {
     const selected = t === tab;
     t.setAttribute('aria-selected', selected);
     t.tabIndex = selected ? 0 : -1;
-    document.getElementById(t.getAttribute('aria-controls')).hidden = !selected;
   });
   if (focus) tab.focus();
   tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
@@ -269,11 +278,23 @@ export default function decorate(block) {
   });
 
   const tabs = [...tablist.children];
+  const imageOf = (i) => mediaSlots[i]?.querySelector('.product-tabs-image img');
   let active = 0;
   let onChange = () => {};
-  const activate = (tab, focus = false) => {
+  // the latest tab switch (an older one still waiting for its image must not win)
+  let switchId = 0;
+  const activate = async (tab, focus = false) => {
     const index = tabs.indexOf(tab);
+    switchId += 1;
+    const id = switchId;
     selectTab(tablist, tab, focus);
+    // without videos: keep the current panel until the new tab's image is decoded, so the
+    // switch never shows an empty image box (videos handle this with their own placeholder)
+    if (!useVideo && index !== active) {
+      await whenImageReady(imageOf(index));
+      if (id !== switchId) return;
+    }
+    showPanel(tablist, tab);
     if (index === active) return;
     const previous = active;
     active = index;
@@ -298,6 +319,17 @@ export default function decorate(block) {
       tab.setAttribute('aria-selected', i === 0);
       tab.tabIndex = i === 0 ? 0 : -1;
       panels.children[i].hidden = i !== 0;
+    });
+  }
+
+  // without videos: fetch the other tabs' images once the page is idle, and right away when
+  // the visitor points at or focuses a tab, so a switch rarely has to wait for the network
+  if (!useVideo) {
+    preloadWhenIdle(block, () => tabs.map((_, i) => imageOf(i)));
+    tabs.forEach((tab, i) => {
+      const prime = () => preloadImage(imageOf(i));
+      tab.addEventListener('pointerenter', prime);
+      tab.addEventListener('focus', prime);
     });
   }
 
