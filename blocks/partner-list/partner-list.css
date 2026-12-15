@@ -79,6 +79,14 @@
   }
 }
 
+/* desktop view: same 442px / 660px split as the columns block so the edges line up */
+@media (width >= 1281px) {
+  .partner-list {
+    grid-template-columns: minmax(0, 442px) minmax(0, 660px);
+    justify-content: space-between;
+  }
+}
+
 /*
  * desktop (1680px and up, also the 1920 / 2560 designs): the type steps up one size to the DLS
  * desktop values, as in the Figma 1680 / 1920 reference frames; the layout is unchanged
