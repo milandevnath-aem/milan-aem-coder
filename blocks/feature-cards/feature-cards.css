@@ -654,15 +654,19 @@
     margin-top: auto;
     padding-top: 16px;
     border-top: 1px solid rgb(255 255 255 / 30%);
+    font-size: 16px;
+    line-height: 24px;
 }
 
 .feature-cards.split-insurance .feature-cards-main .feature-cards-card.is-icon {
+    flex-direction: column;
     justify-content: flex-start;
     gap: 0;
     min-height: 0;
 }
 
-.feature-cards.split-insurance .feature-cards-main .feature-cards-icon {
+/* with a number the icon sits top-right level with it; without one it takes the number's place top-left */
+.feature-cards.split-insurance .feature-cards-main .feature-cards-card:has(.feature-cards-number) .feature-cards-icon {
     position: absolute;
     top: 24px;
     right: 24px;
@@ -680,7 +684,9 @@
 }
 
 .feature-cards.split-insurance .feature-cards-main .feature-cards-number {
-    display: block;
+    display: flex;
+    align-items: center;
+    min-height: 40px;
     color: var(--muted-color);
     font-size: 12px;
     font-weight: 500;
@@ -690,6 +696,17 @@
 .feature-cards.split-insurance .feature-cards-main .feature-cards-body h3,
 .feature-cards.split-insurance .feature-cards-main .feature-cards-body h4 {
     margin-top: 32px;
+}
+
+/* no number: the icon takes its place and the title follows 24px below it */
+.feature-cards.split-insurance .feature-cards-main .feature-cards-card:not(:has(.feature-cards-number)) {
+    gap: 24px;
+}
+
+.feature-cards.split-insurance .feature-cards-main .feature-cards-card:not(:has(.feature-cards-number)) .feature-cards-body h3,
+.feature-cards.split-insurance .feature-cards-main .feature-cards-card:not(:has(.feature-cards-number)) .feature-cards-body h4 {
+    margin-top: 0;
+    padding-top: 0;
 }
 
 /* list items (e.g. optional add-ons) get a round tick bullet */
@@ -763,9 +780,11 @@
     max-width: 600px;
 }
 
-:where(.desktop-view) .feature-cards.split-culture .is-media .feature-cards-body p {
+:where(.desktop-view) .feature-cards.split-culture .is-media .feature-cards-body p,
+:where(.desktop-view) .feature-cards.split-insurance .is-media .feature-cards-body p {
     font-size: var(--heading-font-size-m);
     line-height: 28px;
+    font-weight: 600;
 }
 
 :where(.desktop-view) .feature-cards.split-culture .feature-cards-card.is-media,
@@ -820,6 +839,15 @@
     line-height: 36px;
 }
 
+:where(.desktop-view) .feature-cards.split.split-insurance .feature-cards-aside .is-media .feature-cards-body :is(h2,h3,h4,h5,h6) {
+    margin: 0;
+    font-size: 32px;
+    line-height: 40px;
+    font-weight: 600;
+    color: #f5f5f5;
+}
+
+
 :where(.desktop-view) .feature-cards.split-insurance .feature-cards-main .feature-cards-list {
     grid-auto-flow: row dense;
 }
@@ -832,7 +860,7 @@
     grid-row: span 2;
 }
 
-:where(.desktop-view) .feature-cards.split-insurance .feature-cards-main .feature-cards-icon {
+:where(.desktop-view) .feature-cards.split-insurance .feature-cards-main .feature-cards-card:has(.feature-cards-number) .feature-cards-icon {
     top: 32px;
     right: 32px;
 }
