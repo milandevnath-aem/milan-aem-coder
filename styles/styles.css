@@ -921,9 +921,30 @@ main .section.bg-grey.bggrey-remove-space {
   margin: 124px 0 0;
 }
 
-main .section.bank-form {
-  /* Bank Form section styles */
+main .section.bank-form .lead-form-goback {
+  display: none;
+}
+
+:where(.desktop-view) main .section.bank-form {
   display:flex;
+  justify-content: space-between;
+  box-sizing: border-box;
+  max-width: var(--gb-max-width);
+  margin: 124px auto;
+  padding: 0 var(--gb-margin);
+}
+
+:where(.desktop-view) main .section.bank-form .default-content-wrapper{
+  margin:0;
+  width: 37.39%;
+  padding:0;
+}
+
+:where(.desktop-view) main .section.bank-form .lead-form-wrapper {
+  margin:0;
+  width: 55.84%;
+  max-width: 660px;
+  padding:0;
 }
 
 main .section.brand p {
