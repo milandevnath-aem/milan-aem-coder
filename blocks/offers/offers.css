@@ -94,7 +94,8 @@
 
 /* pill CTA: 192px wide, 12px (mobile) / 14px (desktop) vertical padding */
 .offers .offers-content a.button {
-    width: 192px;
+    width: 100%;
+    min-width: 192px;
     padding: 12px 15px;
     border-color: var(--color-button-primary-default-text-base);
     background-color: var(--color-button-primary-default-text-base);
@@ -177,12 +178,25 @@
     color: var(--color-button-secondary-default-text-base);
 }
 
-.offers .offers-content > p:not(.offers-eyebrow, .button-wrapper) {
+.offers .offers-short:not(.no-bg-color) .offers-content .offers-buttons{
+    flex-wrap: nowrap;
+}
+
+.offers .offers-short:not(.no-bg-color) .offers-content .offers-buttons a.button {
+    min-width: 100%;
+}
+
+.offers .offers-content > p:not(.offers-eyebrow, .button-wrapper),
+.offers .offers-content > :is(h1, h2, h3, h4, h5, h6) + :is(h2, h3, h4, h5, h6) {
     margin-top: 12px;
     font-size: var(--type-b2-size);
     font-weight: 500;
     line-height: var(--type-b2-line);
     letter-spacing: 0;
+}
+
+.offers .offers-content > :is(h1, h2, h3, h4, h5, h6) + :is(h2, h3, h4, h5, h6) {
+    color: inherit;
 }
 
 .offers .offers-buttons {
@@ -237,9 +251,9 @@
     line-height: var(--type-bt2-line);
 }
 
-:where(.desktop-view) .offers .offers-short .offers-content h2 {
+/* :where(.desktop-view) .offers .offers-short .offers-content h2 {
     letter-spacing: -1px;
-}
+} */
 
 /* "Need help?" pill buttons: 12px + 14px inner padding (Figma) */
 .offers .offers-short .offers-content .offers-buttons a.button {
@@ -282,4 +296,41 @@
 .remove-padding{
     padding-left:0;
     padding-right:0;
+}
+
+:where(.desktop-view) .offers .offers-item.careers-cta-250width .offers-content .offers-buttons a.button {
+    width: 250px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+:where(.desktop-view) .offers .offers-item.careers-cta-250width .offers-content {
+    max-width: 100%;
+}
+
+/*
+ * desktop (1680px and up, also the 1920 / 2560 designs): the type follows the global tokens
+ * (DF-1 title, BT-3 CTA, H2 disclaimer); CTAs stay 56px tall with the larger text and the
+ * half cards use their full text width (Figma 1680 / 1920 frames)
+ */
+:where([data-viewport='desktop']) .offers .offers-content a.button {
+    padding-block: 13px;
+}
+
+:where([data-viewport='desktop'])
+    .offers
+    .offers-short
+    .offers-content
+    .offers-buttons
+    a.button {
+    padding: 13px 26px;
+}
+
+:where([data-viewport='desktop']) .offers .offers-short .offers-content h2 {
+    letter-spacing: var(--type-display-ls);
+}
+
+:where([data-viewport='desktop']) .offers .offers-half .offers-content {
+    width: 100%;
+    max-width: none;
 }

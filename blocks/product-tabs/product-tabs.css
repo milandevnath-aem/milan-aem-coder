@@ -63,13 +63,56 @@
   display: none;
 }
 
-.product-tabs .product-tabs-image img {
+.product-tabs .product-tabs-media {
+  position: relative;
+  min-height: 200px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* videos replace the image; it only comes back as a fallback if a video fails */
+
+/* .product-tabs .product-tabs-media.has-video {
+  background-color: #c4bab0;
+} */
+
+.product-tabs .product-tabs-media.has-video .product-tabs-image {
+  display: none;
+}
+
+.product-tabs .product-tabs-image img,
+.product-tabs .product-tabs-placeholder img {
   display: block;
   width: 100%;
   height: 200px;
   border-radius: 20px;
   object-fit: cover;
   object-position: 80% center;
+}
+
+/* video stage: covers the image only while a clip is playing */
+.product-tabs .product-tabs-stage {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.product-tabs .product-tabs-stage.is-playing {
+  visibility: visible;
+}
+
+.product-tabs .product-tabs-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 80% center;
+  opacity: 0;
+}
+
+.product-tabs .product-tabs-video.is-active {
+  opacity: 1;
 }
 
 .product-tabs .product-tabs-cards {
@@ -158,6 +201,7 @@
   overflow: hidden;
 }
 
+:where(.desktop-view) .product-tabs .product-tabs-media,
 :where(.desktop-view) .product-tabs .product-tabs-image,
 :where(.desktop-view) .product-tabs .product-tabs-image img {
   position: absolute;
@@ -167,7 +211,9 @@
   border-radius: 0;
 }
 
-:where(.desktop-view) .product-tabs .product-tabs-image img {
+:where(.desktop-view) .product-tabs .product-tabs-image img,
+:where(.desktop-view) .product-tabs .product-tabs-placeholder img,
+:where(.desktop-view) .product-tabs .product-tabs-video {
   object-position: center;
 }
 
@@ -205,4 +251,15 @@
 
 :where(.desktop-view) .product-tabs a.product-tabs-card-link:hover {
   transform: translateY(-2px);
+}
+
+/*
+ * desktop (1680px and up): the tabs step up to Body/B2 20/28 through the global tokens, the
+ * product cards keep their laptop type (Figma 1680 / 1920 frames)
+ */
+:where([data-viewport='desktop']) .product-tabs .product-tabs-cards {
+  --type-b2-size: 16px;
+  --type-b2-line: 24px;
+  --type-b1-size: 14px;
+  --type-b1-line: 18px;
 }
