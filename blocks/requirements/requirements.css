@@ -74,7 +74,7 @@
 /* eligibility: segmented control */
 .requirements.eligibility .requirements-tabs {
   display: inline-flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 2px;
   max-width: 100%;
   border-radius: 14px;
@@ -326,6 +326,10 @@
 
 :where(.desktop-view) .requirements.documents .requirements-tabs button[aria-selected='true'] {
   padding: 9px 16px;
+}
+
+:where(.desktop-view) .requirements.eligibility .requirements-tabs {
+  flex-wrap: nowrap;
 }
 
 :where(.desktop-view) .requirements.eligibility .requirements-tabs button {

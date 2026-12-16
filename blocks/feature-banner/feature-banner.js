@@ -1,4 +1,5 @@
-import { moveInstrumentation } from '../../scripts/scripts.js';
+import { isModalLink, moveInstrumentation } from '../../scripts/scripts.js';
+import { CATEGORY_PICKED_EVENT } from '../../scripts/category-forms.js';
 import { createPicture } from '../../scripts/images.js';
 import { BREAKPOINTS, MEDIA, isDesktop } from '../../scripts/viewport.js';
 
@@ -150,5 +151,27 @@ export default function decorate(block) {
     if (animate) revealText(item);
     list.append(item);
   });
+  // The form preselects the hero's category, and a category picked in a form moves the hero's
+  // selector. Picks made in forms reached from a banner are kept away from the hero, so the
+  // next banner's form starts on the default again.
+  const keepHeroUnchanged = (e) => e.stopImmediatePropagation();
+  const openWithoutPrefill = async (e) => {
+    const link = e.target.closest('a[href]');
+    if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (!isModalLink(link.href)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const { openModal } = await import('../modal/modal.js');
+    const modal = await openModal(link.href);
+    if (!modal) return;
+    window.addEventListener(CATEGORY_PICKED_EVENT, keepHeroUnchanged, true);
+    modal.dialog.addEventListener('click', openWithoutPrefill);
+    modal.dialog.addEventListener('close', () => {
+      if (!document.querySelector('dialog.modal[open]')) {
+        window.removeEventListener(CATEGORY_PICKED_EVENT, keepHeroUnchanged, true);
+      }
+    });
+  };
+  list.addEventListener('click', openWithoutPrefill);
   block.replaceChildren(list);
 }
