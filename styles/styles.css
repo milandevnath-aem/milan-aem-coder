@@ -727,15 +727,7 @@ main .section.requirements-container .default-content-wrapper:has(+ .requirement
   margin: 0 0 8px;
 }
 
-main .section.requirements-container .default-content-wrapper:has(+ .requirements-wrapper) > h2 + :is(h3, h4, h5, h6, p){
-  margin: 0 0 24px;
-  color: var(--muted-color);
-  font-size: var(--body-font-size-m);
-  font-weight: 500;
-  line-height: 24px;
-  letter-spacing: 0;
-}
-
+main .section.requirements-container .default-content-wrapper:has(+ .requirements-wrapper) > h2 + :is(h3, h4, h5, h6, p),
 main .default-content-wrapper > h2 + :is(h3, h4, h5, h6, p) {
   margin: 0 0 24px;
   color: var(--muted-color);
