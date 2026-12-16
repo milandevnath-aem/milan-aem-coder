@@ -2,7 +2,9 @@ import { loadCSS } from '../../scripts/aem.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
 import { createDropdown } from '../../scripts/dropdown.js';
 import { slug } from '../../scripts/category-forms.js';
-import { digitsOnly, fieldMessages, upperAlphanumeric } from '../../scripts/input-rules.js';
+import {
+  allowOnly, digitsOnly, fieldMessages, upperAlphanumeric,
+} from '../../scripts/input-rules.js';
 import {
   analyticsName, pushEvent, safely, trackFormStart,
 } from '../../scripts/analytics.js';
@@ -12,9 +14,12 @@ import {
 import { errorMessage as captchaErrorMessage } from '../lead-form/lead-api.js';
 import { setLoading } from '../lead-form/lead-form-otp.js';
 import {
-  isSelfService, loadServiceData, requestErrorMessage, submitServiceRequest, verifyLoanAccount,
+  generateServiceCaptcha, isSelfService, loadServiceData, requestErrorMessage, resetCaptchaPass,
+  submitServiceRequest, verifyLoanAccount, verifyServiceCaptcha,
 } from './service-request-api.js';
-import { LOAN_ACCOUNT_MAX, MESSAGES } from './service-request-api-config.js';
+import {
+  DESCRIPTION_MAX, LOAN_ACCOUNT_CHARACTER, LOAN_ACCOUNT_MAX, MESSAGES,
+} from './service-request-api-config.js';
 
 /*
   Service Request form (popup): Party ID, product, loan account number with Verify, subject,
@@ -26,9 +31,11 @@ import { LOAN_ACCOUNT_MAX, MESSAGES } from './service-request-api-config.js';
   The block gets the lead-form class, so the modal shows it as a form popup (modal.js).
 
   Submit:
-  - subject done online ("Subjects that open the Login popup"): no API call, the Login popup
-  - any other subject: captcha-verify first; only once the captcha is accepted, the service
-    request API, then the success popup
+  - subject done online ("Subjects that open the Login popup"): captcha-verify only (no
+    service request), then the Login popup
+  - any other subject: captcha-verify first (skipped while its pass is still valid); only once
+    the captcha is accepted, the service request API, then the success step with its
+    reference number
 */
 
 /** "A, B, C" -> ["A", "B", "C"] */
@@ -65,7 +72,8 @@ function loanField(label, required, verifyLabel) {
   name.className = 'service-request-loan-label';
   const input = name.querySelector('input');
   Object.assign(input, { autocomplete: 'off', spellcheck: false });
-  upperAlphanumeric(input, LOAN_ACCOUNT_MAX, rejected(input));
+  // letters, digits, / and - (the API's rule)
+  allowOnly(input, LOAN_ACCOUNT_CHARACTER, LOAN_ACCOUNT_MAX, rejected(input));
 
   const verify = document.createElement('button');
   verify.type = 'button';
@@ -110,9 +118,15 @@ function buildField(label, kind, optionsText, required) {
     return { field: dropdown, dropdown };
   }
   // the listen button is always shown (disabled while the captcha has no audio)
-  if (kind === 'captcha') return { field: captchaField(label, { alwaysShowAudio: true }) };
+  if (kind === 'captcha') {
+    return {
+      field: captchaField(label, { alwaysShowAudio: true, generate: generateServiceCaptcha }),
+    };
+  }
   if (kind === 'textarea') {
-    return { field: textareaField(label, required, parseInt(optionsText, 10) || 150) };
+    // an authored limit, never more than the API accepts
+    const max = Math.min(parseInt(optionsText, 10) || DESCRIPTION_MAX, DESCRIPTION_MAX);
+    return { field: textareaField(label, required, max) };
   }
   if (kind === 'loan') return { field: loanField(label, required, optionsText) };
   if (kind === 'party') {
@@ -171,8 +185,8 @@ function buildStep(name, cell, defaults) {
 
 /**
  * Service Request form. Block properties: heading and text, button label, data sheet,
- * subjects that open the Login popup, Login popup text, Login button link, success text and
- * error message; each item is a field.
+ * subjects that open the Login popup, Login popup text, Login button link, thank-you image,
+ * text and button, error message; each item is a field.
  * @param {Element} block The block element
  */
 export default async function decorate(block) {
@@ -184,7 +198,8 @@ export default async function decorate(block) {
   const config = rows.filter((row) => row.children.length <= 1);
   const fieldRows = rows.filter((row) => row.children.length > 1);
   const [
-    textRow, submitRow, sheetRow, subjectsRow, loginRow, loginLinkRow, successRow, errorRow,
+    textRow, submitRow, sheetRow, subjectsRow, loginRow, loginLinkRow,
+    successImageRow, successRow, successLinkRow, errorRow,
   ] = config;
   const textOf = (row) => row?.textContent.trim() || '';
   const sheetPath = sheetRow?.querySelector('a')?.getAttribute('href') || textOf(sheetRow);
@@ -236,6 +251,7 @@ export default async function decorate(block) {
       const check = {
         item, field, control, dropdown, error, messages, label, kind, required,
       };
+      check.invalidAuthored = Boolean(invalidText);
       if (kind === 'captcha') check.valid = () => field.isValid();
       else if (kind === 'party') check.valid = () => true; // filled by Verify
       else if (dropdown) check.valid = () => !required || Boolean(dropdown.value);
@@ -306,6 +322,8 @@ export default async function decorate(block) {
   const loan = loanCheck?.field;
   let verified = false;
   let verifyRequest = null;
+  // the verified account's Party ID: sent with the request (the Party ID field only shows it)
+  let partyId = '';
   if (loanCheck) {
     loanCheck.valid = () => (loanCheck.isEmpty() ? !loanCheck.required : verified);
   }
@@ -329,12 +347,13 @@ export default async function decorate(block) {
 
   // Party ID: the account's, from the loan account check
   const partyInput = roles.party?.control;
-  const setVerified = (state, partyId = '') => {
+  const setVerified = (state, id = '') => {
     verified = state;
+    partyId = state ? id : '';
     loan.classList.toggle('is-verified', state);
     loan.verify.hidden = state;
     loan.done.hidden = !state;
-    if (partyInput) partyInput.value = state ? partyId : '';
+    if (partyInput) partyInput.value = partyId;
   };
   const resetVerification = () => {
     verifyRequest?.abort();
@@ -356,6 +375,13 @@ export default async function decorate(block) {
     });
     verify.addEventListener('click', async () => {
       if (!input.value.trim() || verifyRequest) return;
+      // the account is checked for a product: pick it first
+      const productCheck = roles.product;
+      if (productCheck && !productCheck.dropdown.value) {
+        setState(productCheck, true, productCheck.messages.empty);
+        productCheck.control.focus();
+        return;
+      }
       verifyRequest = new AbortController();
       const { signal } = verifyRequest;
       setState(loanCheck, false);
@@ -368,19 +394,21 @@ export default async function decorate(block) {
         if (signal.aborted) return;
         verifyRequest = null;
         setLoading(verify, false);
-        if (result.valid) {
-          setVerified(true, result.partyId);
-          announce('Loan account number verified');
-        } else {
-          setState(loanCheck, true, loanCheck.messages.invalid);
-          input.focus();
-        }
+        setVerified(true, result.partyId);
+        announce('Loan account number verified');
       } catch (error) {
         if (signal.aborted) return;
         verifyRequest = null;
         setLoading(verify, false);
-        const message = requestErrorMessage(error, loanCheck.messages.invalid);
-        if (message) setState(loanCheck, true, message);
+        // an account that is not found shows the authored message when there is one, any
+        // other failure the API's own message (BAD_REQUEST, PARTY_LOOKUP_FAILED...)
+        const message = error?.code === 'PARTY_NOT_FOUND' && loanCheck.invalidAuthored
+          ? loanCheck.messages.invalid
+          : requestErrorMessage(error, loanCheck.messages.invalid);
+        if (message) {
+          setState(loanCheck, true, message);
+          input.focus();
+        }
       }
       refresh();
     });
@@ -470,20 +498,45 @@ export default async function decorate(block) {
     login.append(button);
   }
 
-  const success = buildStep('success', successRow?.firstElementChild, {
+  // thank-you step (shown in place of the form after a request): the lead form's success
+  // step - authored image, heading and text, and an optional button
+  const success = document.createElement('div');
+  success.className = 'lead-form-step lead-form-success service-request-success';
+  success.dataset.step = 'success';
+  success.hidden = true;
+  const successStatus = buildStep('success', successRow?.firstElementChild, {
     heading: MESSAGES.successHeading, text: MESSAGES.successText,
   });
-  if (successRow) moveInstrumentation(successRow, success);
-  const icon = document.createElement('img');
-  Object.assign(icon, {
-    src: `${window.hlx.codeBasePath}/icons/verified.png`, alt: '', width: 48, height: 48, className: 'service-request-success-icon',
+  if (successRow) moveInstrumentation(successRow, successStatus);
+  successStatus.className = 'lead-form-success-status';
+  successStatus.hidden = false;
+  // heading and text sit right in the status (no wrapper), so the lead form's styles apply
+  const successStatusText = successStatus.querySelector('.service-request-step-text');
+  successStatusText.replaceWith(...successStatusText.childNodes);
+  success.titleId = successStatus.titleId;
+  const picture = successImageRow?.querySelector('picture');
+  if (picture) {
+    if (successImageRow) moveInstrumentation(successImageRow, picture);
+    picture.classList.add('service-request-success-image');
+    successStatus.prepend(picture);
+  } else {
+    const icon = document.createElement('img');
+    Object.assign(icon, {
+      src: `${window.hlx.codeBasePath}/icons/verified.png`, alt: '', width: 48, height: 48,
+    });
+    successStatus.prepend(icon);
+  }
+  success.append(successStatus);
+
+  // the request's reference number, where the author wrote {referenceId}
+  const referenceSlots = [];
+  const walker = document.createTreeWalker(successStatus, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    if (walker.currentNode.nodeValue.includes('{referenceId}')) referenceSlots.push(walker.currentNode);
+  }
+  const showReference = (id) => referenceSlots.forEach((node) => {
+    node.nodeValue = node.nodeValue.split('{referenceId}').join(id);
   });
-  success.prepend(icon);
-  const done = document.createElement('button');
-  done.type = 'button';
-  done.className = 'button primary service-request-done';
-  done.textContent = MESSAGES.successLabel;
-  success.append(done);
 
   const dialog = () => block.closest('dialog');
   const close = () => {
@@ -491,10 +544,32 @@ export default async function decorate(block) {
     if (d) d.close();
     else window.history.back();
   };
-  done.addEventListener('click', close);
+
+  // optional button: a page link, or "#" / "#close" to close the popup
+  const successLink = successLinkRow?.querySelector('a');
+  if (successLink?.getAttribute('href')) {
+    const href = successLink.getAttribute('href');
+    const actions = document.createElement('div');
+    actions.className = 'lead-form-success-actions';
+    const closes = href === '#' || href === '#close';
+    const button = document.createElement(closes ? 'button' : 'a');
+    button.className = 'button primary service-request-done';
+    button.textContent = successLink.textContent.trim() || MESSAGES.successLabel;
+    if (closes) {
+      button.type = 'button';
+      button.addEventListener('click', close);
+    } else {
+      button.href = href;
+      if (successLink.target) button.target = successLink.target;
+    }
+    moveInstrumentation(successLink, button);
+    actions.append(button);
+    success.append(actions);
+  }
+
   const showStep = (step) => {
     [main, success].forEach((view) => { view.hidden = view !== step; });
-    block.dataset.step = step.classList[1].replace('service-request-', '');
+    block.dataset.step = step === main ? 'main' : 'success';
     dialog()?.setAttribute('aria-labelledby', step === main ? heading?.id : step.titleId);
     dialog()?.querySelector('.modal-content')?.scrollTo(0, 0);
     if (step !== main) step.querySelector('[tabindex="-1"]')?.focus();
@@ -526,13 +601,14 @@ export default async function decorate(block) {
       partyId: '', product: '', loanAccount: '', subject: '', subType: '', city: '', description: '', extra: {},
     };
     checks.forEach((check) => {
-      if (check.kind === 'captcha') return;
+      if (check.kind === 'captcha' || check.kind === 'party') return;
       const value = check.dropdown ? check.dropdown.value : check.control.value.trim();
       const role = ROLE_KEYS[check.kind]
         || (check.kind === 'textarea' && !values.description && 'description');
       if (role && !values[role]) values[role] = value;
       else values.extra[slug(check.label)] = value;
     });
+    values.partyId = partyId;
     return values;
   };
 
@@ -549,7 +625,7 @@ export default async function decorate(block) {
     }
     const values = valuesOf();
     captcha?.stopAudio();
-    const online = isSelfService(values.subject, loginSubjects);
+    const online = isSelfService(values.subject, values.subType, loginSubjects);
     const track = () => pushEvent('service_request_submit', safely(() => ({
       form_name: formName(),
       product: analyticsName(values.product),
@@ -559,26 +635,38 @@ export default async function decorate(block) {
       request_type: online ? 'self_service' : 'submitted',
     }), {}));
 
-    // done online: no API call, the visitor logs in to the Customer Portal
-    if (online) {
-      track();
-      openLogin();
-      return;
-    }
-
     setLoading(submit, true, 'Submitting your request');
     try {
-      await submitServiceRequest(values, captcha.input.value);
+      if (online) {
+        // done online: the captcha is checked, no service request is sent; the visitor logs
+        // in to the Customer Portal
+        await verifyServiceCaptcha(captcha?.input.value || '');
+        track();
+        openLogin();
+        return;
+      }
+      const { referenceId } = await submitServiceRequest(values, captcha?.input.value || '');
       track();
+      showReference(referenceId);
       showStep(success);
     } catch (error) {
-      // every captcha is single-use: a new one for the next attempt
-      captcha?.load();
-      if (error?.step === 'captcha' && captchaCheck) {
+      if (error?.step === 'captcha') {
+        // wrong, missing or expired captcha: each is single-use, a new one (input cleared)
+        captcha?.load();
         const message = captchaErrorMessage(error, 'captcha');
-        if (message) setState(captchaCheck, true, message);
-        captchaCheck.control.focus();
+        if (captchaCheck) {
+          if (message) setState(captchaCheck, true, message);
+          captchaCheck.control.focus();
+        } else if (message) {
+          showSubmitError(message);
+        }
+      } else if (error?.code === 'PARTY_MISMATCH' && loanCheck) {
+        // the Party ID no longer matches the account: verify again (the captcha pass stays)
+        resetVerification();
+        setState(loanCheck, true, requestErrorMessage(error, MESSAGES.PARTY_MISMATCH));
+        loanCheck.control.focus();
       } else {
+        // the captcha pass is still valid: Submit again works without a new captcha
         const message = requestErrorMessage(error, submitErrorText);
         if (message) showSubmitError(message);
       }
@@ -596,6 +684,8 @@ export default async function decorate(block) {
   goBack.addEventListener('click', close);
 
   block.dataset.step = 'main';
+  // a new opening of the form asks for a new captcha
+  resetCaptchaPass();
   refresh();
   block.replaceChildren(goBack, main, success, status);
   // the modal decorates the form on every opening, so this is a captcha per opening

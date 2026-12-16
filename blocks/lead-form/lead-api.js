@@ -132,8 +132,9 @@ export async function post(endpoint, body, signal = new AbortController().signal
       // absolute path: the request goes to the domain the page is served from
       response = await fetch(path, {
         method: 'POST',
-        // the captcha cookies (HttpOnly) travel with the requests (api.md)
-        credentials: 'same-origin',
+        // the captcha cookies (HttpOnly) travel with the requests (api.md); the paths are
+        // root-relative, so this is the site's own domain
+        credentials: 'include',
         headers: REQUEST_HEADERS,
         body: JSON.stringify(body),
         signal: controller.signal,
@@ -198,12 +199,13 @@ export function singleFlight(task) {
  * A new captcha, as an image and (when the API sends it) audio; replaces the previous one
  * (only the newest can be verified).
  * @param {AbortSignal} signal cancels the request
+ * @param {string} [endpoint] key of ENDPOINTS or a root-relative path (another form's page)
  * @returns {Promise<{ image: string, audio: string }>} data URIs for <img src> and audio;
  *   audio is '' when the answer has none or it is not valid Base64 audio
  * @throws {LeadApiError} bad-response when the image is missing or not a Base64 image
  */
-export async function generateCaptcha(signal) {
-  const data = record(await post('captchaGenerate', {}, signal));
+export async function generateCaptcha(signal, endpoint = 'captchaGenerate') {
+  const data = record(await post(endpoint, {}, signal));
   const image = toDataUri(data.image, 'image');
   if (!image) throw new LeadApiError('bad-response', 'captcha-generate: image missing or not Base64');
   const audio = toDataUri(data.audio, 'audio');
@@ -217,11 +219,12 @@ export async function generateCaptcha(signal) {
 /**
  * Checks the captcha (case-sensitive). Every captcha gets one attempt, right or wrong.
  * @param {string} captcha what the visitor typed
- * @param {AbortSignal} signal
+ * @param {AbortSignal} [signal]
+ * @param {string} [endpoint] key of ENDPOINTS or a root-relative path (another form's page)
  * @throws {LeadApiError} code INVALID_CAPTCHA when wrong or expired
  */
-export async function verifyCaptcha(captcha, signal) {
-  const data = record(await post('captchaVerify', { captcha }, signal));
+export async function verifyCaptcha(captcha, signal, endpoint = 'captchaVerify') {
+  const data = record(await post(endpoint, { captcha }, signal));
   // a "success" that says the captcha is wrong is still a wrong captcha
   if (data.verified === false || text(data.verified).toLowerCase() === 'false') {
     throw new LeadApiError('rejected', 'captcha-verify: not verified', { code: 'INVALID_CAPTCHA' });

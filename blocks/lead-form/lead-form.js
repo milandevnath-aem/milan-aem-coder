@@ -204,9 +204,13 @@ export function textareaField(label, required, max) {
  * @param {Object} [options]
  * @param {boolean} [options.alwaysShowAudio] keep the listen button on screen (disabled) while
  *   the captcha has no audio; by default it is hidden then
+ * @param {Function} [options.generate] (signal) => Promise<{ image, audio }>, another form's
+ *   captcha-generate; the lead form's by default
  * @returns {HTMLDivElement & { load: Function, isValid: Function, input: HTMLInputElement }}
  */
-export function captchaField(label, { alwaysShowAudio = false } = {}) {
+export function captchaField(label, {
+  alwaysShowAudio = false, generate = generateCaptcha,
+} = {}) {
   const field = document.createElement('div');
   field.className = 'lead-form-captcha';
   const frame = document.createElement('div');
@@ -313,7 +317,7 @@ export function captchaField(label, { alwaysShowAudio = false } = {}) {
     input.value = '';
     input.dispatchEvent(new Event('input', { bubbles: true }));
     try {
-      const captcha = await generateCaptcha(signal);
+      const captcha = await generate(signal);
       if (signal.aborted) return;
       image.src = captcha.image;
       image.hidden = false;

@@ -141,31 +141,30 @@
   display: none;
 }
 
-/* success step (shown in place of the form) */
-.service-request-form.lead-form .service-request-success {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 24px;
-  text-align: center;
-}
-
+/* thank-you step: the lead form's success step (lead-form.css); an authored image or the
+   check icon, then the authored heading (any level) and text */
 .service-request-form.lead-form .service-request-success[hidden] {
   display: none;
 }
 
-.service-request-form.lead-form .service-request-success-icon {
-  width: 48px;
-  height: 48px;
+.service-request-form.lead-form .service-request-success-image img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 120px;
+  padding: 0;
 }
 
-.service-request-form.lead-form .service-request-step-text :is(h1, h2, h3):focus {
-  outline: none;
-}
-
-.service-request-form.lead-form .service-request-done {
-  width: 100%;
+.service-request-form.lead-form .lead-form-success-status :is(h1, h3, h4) {
   margin: 0;
+  color: var(--text-color);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 36px;
+}
+
+.service-request-form.lead-form .lead-form-success-status :is(h1, h2, h3, h4):focus {
+  outline: none;
 }
 
 .service-request-form.lead-form[data-step='success'] .lead-form-goback {

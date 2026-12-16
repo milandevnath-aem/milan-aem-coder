@@ -1,15 +1,17 @@
 /*
   Service Request form services: sheet data, loan account check and the request itself.
-  Settings (endpoints, sheet, payload keys, messages) are in service-request-api-config.js.
-  The request handling (timeout, cancel, { status, data } answers, errors) and the captcha are
-  the lead form's (../lead-form/lead-api.js); its LAP / NCF / TWL logic is not used here.
+  Settings (API page and selectors, sheet, payload keys, rules, messages) are in
+  service-request-api-config.js. The request handling (timeout, cancel, cookies,
+  { status, code, message, data } answers, errors) and the captcha calls are the lead form's
+  (../lead-form/lead-api.js), pointed at this form's endpoints; its LAP / NCF / TWL logic is
+  not used here.
 */
 import {
-  LeadApiError, post, singleFlight, verifyCaptcha,
+  generateCaptcha, LeadApiError, post, singleFlight, verifyCaptcha,
 } from '../lead-form/lead-api.js';
 import {
-  COLUMNS, ENDPOINTS, MESSAGES, PARTY_ID_KEYS, SELF_SERVICE_SUBJECTS, SHEET, submitPayload,
-  verifyPayload,
+  API_PAGE, CAPTCHA_PASS_MS, COLUMNS, DESCRIPTION_MAX, MESSAGES, PARTY_ID_KEYS, RULES, SELECTORS,
+  SELF_SERVICE_SUBJECTS, SHEET, submitPayload, verifyPayload,
 } from './service-request-api-config.js';
 
 /** "  Change of  address " -> "change of address" */
@@ -68,83 +70,159 @@ export function loadServiceData(path) {
 }
 
 /**
- * Whether a subject is done online (Login popup, no API call).
+ * Whether a request is done online (Login popup, no API call). An entry is a subject (all its
+ * sub-types: "Statements") or one sub-type of a subject ("Statements > Loan Statement").
  * @param {string} subject the picked subject
+ * @param {string} subType the picked sub-type
  * @param {string[]} [authored] the block's "Subjects that open the Login popup";
  *   SELF_SERVICE_SUBJECTS when empty
  */
-export function isSelfService(subject, authored = []) {
+export function isSelfService(subject, subType, authored = []) {
   const list = authored.length ? authored : SELF_SERVICE_SUBJECTS;
   const wanted = normalize(subject);
-  return Boolean(wanted) && list.some((s) => normalize(s) === wanted);
-}
-
-/** An endpoint that is not configured yet: the call is skipped (see ENDPOINTS). */
-function missing(name) {
-  // eslint-disable-next-line no-console
-  console.warn(`service-request-api: no "${name}" endpoint in service-request-api-config.js, the call is skipped`);
+  const wantedType = normalize(subType);
+  return Boolean(wanted) && list.some((entry) => {
+    const [entrySubject, entryType] = String(entry).split('>').map(normalize);
+    return entrySubject === wanted && (!entryType || entryType === wantedType);
+  });
 }
 
 /**
- * Checks a loan account number; the answer also gives the account's Party ID.
+ * The URL of an API: "<API_PAGE>.<selector>.json" (see SELECTORS).
+ * @param {keyof SELECTORS} name
+ */
+function endpointOf(name) {
+  const selector = SELECTORS[name];
+  if (selector.startsWith('/')) return selector;
+  const page = API_PAGE || window.location.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/index';
+  return `${page}.${selector}.json`;
+}
+
+/** A value from an answer as text ('' for anything else). */
+const text = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '');
+
+/**
+ * A new captcha from this form's captcha-generate (for captchaField's `generate`).
+ * @param {AbortSignal} signal
+ * @returns {Promise<{ image: string, audio: string }>}
+ */
+export const generateServiceCaptcha = (signal) => generateCaptcha(signal, endpointOf('captchaGenerate'));
+
+/**
+ * Checks a loan account number and gives its Party ID (party-validate).
  * @param {{ loanAccount: string, product: string }} values
  * @param {AbortSignal} [signal]
- * @returns {Promise<{ valid: boolean, partyId: string }>} valid is false when the API says
- *   the account is not valid; partyId is '' when the answer has none
- * @throws {LeadApiError} the request failed (network, timeout, server error)
+ * @returns {Promise<{ partyId: string }>}
+ * @throws {LeadApiError} `code` BAD_REQUEST, PARTY_NOT_FOUND, PARTY_LOOKUP_FAILED... with the
+ *   API's `serverMessage`; bad-response when the answer has no Party ID
  */
 export async function verifyLoanAccount(values, signal) {
-  if (!ENDPOINTS.verifyLoan) {
-    missing('verifyLoan');
-    return { valid: true, partyId: '' };
-  }
-  const data = await post(ENDPOINTS.verifyLoan, { data: verifyPayload(values) }, signal);
+  const data = await post(endpointOf('verifyLoan'), { data: verifyPayload(values) }, signal);
   const answer = data && typeof data === 'object' ? data : {};
-  const flag = answer.valid ?? answer.verified ?? answer.isValid;
-  const key = PARTY_ID_KEYS.find((k) => answer[k] !== undefined && answer[k] !== null);
-  return {
-    valid: !(flag === false || String(flag).toLowerCase() === 'false'),
-    partyId: key ? String(answer[key]).trim() : '',
-  };
+  const key = PARTY_ID_KEYS.find((k) => text(answer[k]));
+  if (!key) throw new LeadApiError('bad-response', 'party-validate: no partyId in the answer');
+  return { partyId: text(answer[key]) };
+}
+
+// when the captcha was last accepted: its pass lets the visitor submit again for
+// CAPTCHA_PASS_MS (e.g. after SERVICE_REQUEST_FAILED) without a new captcha
+let captchaPassedAt = 0;
+// a little before the cookie expires, so a pass is never used just as it runs out
+const passIsValid = () => captchaPassedAt && Date.now() - captchaPassedAt < CAPTCHA_PASS_MS - 15000;
+
+/** Forgets the captcha pass (a new opening of the form asks for a new captcha). */
+export function resetCaptchaPass() {
+  captchaPassedAt = 0;
+}
+
+/** The first value the API would refuse (its rules), '' when all are fine. */
+function invalidValue(values) {
+  if (!values.partyId) return 'partyId';
+  if (!RULES.product.test(values.product)) return 'product';
+  if (!RULES.loanAccountNo.test(values.loanAccount)) return 'loanAccountNo';
+  const option = ['subject', 'subType', 'city'].find((key) => !RULES.option.test(values[key] || ''));
+  if (option) return option;
+  const description = values.description || '';
+  if (!description.trim() || description.length > DESCRIPTION_MAX) return 'description';
+  return '';
 }
 
 /**
- * Sends a service request. The captcha is verified first (the lead form's captcha-verify
- * API); the service request API is called only once the captcha is accepted.
- * @param {Object} values see submitPayload in the config
+ * Checks the captcha (captcha-verify) unless it was accepted less than CAPTCHA_PASS_MS ago.
  * @param {string} captcha what the visitor typed
- * @returns {Promise<Object>} the API's data
- * @throws {LeadApiError} `step` is 'captcha' when the captcha is missing or refused
+ * @throws {LeadApiError} with `step` 'captcha': missing (CAPTCHA_REQUIRED) or refused
+ *   (INVALID_CAPTCHA)
  */
-export const submitServiceRequest = singleFlight(async (values, captcha) => {
+async function checkCaptcha(captcha) {
+  if (passIsValid()) return;
   try {
     if (!String(captcha || '').trim()) {
       throw new LeadApiError('invalid-input', 'no captcha', { code: 'CAPTCHA_REQUIRED' });
     }
-    await verifyCaptcha(captcha);
+    await verifyCaptcha(captcha, undefined, endpointOf('captchaVerify'));
+    captchaPassedAt = Date.now();
   } catch (error) {
+    captchaPassedAt = 0;
     error.step = 'captcha';
     throw error;
   }
-  if (!ENDPOINTS.submit) {
-    missing('submit');
-    return {};
+}
+
+/**
+ * The captcha check alone, for the subjects done online (Login popup): their Submit verifies
+ * the captcha but sends no service request.
+ */
+export const verifyServiceCaptcha = singleFlight(checkCaptcha);
+
+/**
+ * Sends a service request. The captcha is verified first (checkCaptcha); the service request
+ * API is called only once it is accepted.
+ * @param {Object} values see submitPayload in the config
+ * @param {string} captcha what the visitor typed
+ * @returns {Promise<{ referenceId: string }>}
+ * @throws {LeadApiError} `step` is 'captcha' when the captcha is missing, refused or its pass
+ *   expired (CAPTCHA_REQUIRED); otherwise `code` is the API's (BAD_REQUEST, PARTY_MISMATCH,
+ *   SERVICE_REQUEST_FAILED...)
+ */
+export const submitServiceRequest = singleFlight(async (values, captcha) => {
+  const invalid = invalidValue(values);
+  if (invalid) {
+    throw new LeadApiError('invalid-input', `service-request: ${invalid} is not valid`, { code: 'BAD_REQUEST' });
   }
-  return post(ENDPOINTS.submit, { data: submitPayload(values) });
+  await checkCaptcha(captcha);
+  try {
+    const data = await post(endpointOf('submit'), { data: submitPayload(values) });
+    captchaPassedAt = 0;
+    return { referenceId: text(data?.referenceId) };
+  } catch (error) {
+    if (error?.code === 'CAPTCHA_REQUIRED') {
+      captchaPassedAt = 0;
+      error.step = 'captcha';
+    }
+    throw error;
+  }
 });
 
 /**
- * Text for a failed request (the field's own message is used for a refused account).
+ * Text for a failed request: the API's own message (written for visitors) when it has one.
  * @param {Error} error usually a LeadApiError
- * @param {string} fallback shown when the request was refused or failed on the server
+ * @param {string} fallback shown when there is nothing better
  * @returns {string} '' for a cancelled request
  */
 export function requestErrorMessage(error, fallback) {
   if (error?.kind === 'cancelled') return '';
   // eslint-disable-next-line no-console
-  console.error('service-request-api:', error?.kind, error?.message);
+  console.error('service-request-api:', error?.kind, error?.code, error?.message);
   if (error?.kind === 'timeout') return MESSAGES.timeout;
   if (error?.kind === 'network') return MESSAGES.network;
+  if (typeof error?.serverMessage === 'string' && error.serverMessage.trim()) {
+    return error.serverMessage.trim();
+  }
+  if (error?.kind === 'invalid-input') return MESSAGES.invalidRequest;
+  const code = typeof error?.code === 'string' ? error.code : '';
+  if (/^[A-Z_]+$/.test(code) && Object.prototype.hasOwnProperty.call(MESSAGES, code)) {
+    return MESSAGES[code];
+  }
   return fallback;
 }
 

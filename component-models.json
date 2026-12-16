@@ -2372,7 +2372,7 @@
         "valueType": "string",
         "name": "loginSubjects",
         "label": "Subjects that open the Login popup",
-        "description": "Comma separated, as written in the sheet. Submit sends nothing for these subjects and shows the Login popup.",
+        "description": "Comma separated, as written in the sheet. A subject covers all its sub-types; for one sub-type only write Subject > Sub-type (e.g. Statements > Loan Statement). Submit checks the captcha but sends no service request for these, and shows the Login popup.",
         "value": ""
       },
       {
@@ -2395,11 +2395,40 @@
         "value": ""
       },
       {
+        "component": "reference",
+        "valueType": "string",
+        "name": "successImage",
+        "label": "Thank you popup image",
+        "description": "Leave empty for the green check icon",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "successImageAlt",
+        "label": "Thank you popup image alt text",
+        "value": ""
+      },
+      {
         "component": "richtext",
         "name": "successMessage",
         "value": "",
-        "label": "Success popup heading and text",
+        "label": "Thank you popup heading and text",
+        "description": "Shown after a request is sent (not for the Login popup subjects). Optional: write {referenceId} where the request's reference number goes.",
         "valueType": "string"
+      },
+      {
+        "component": "aem-content",
+        "name": "successLink",
+        "label": "Thank you popup button link",
+        "description": "Optional. A page link, or # to close the popup. No link = no button."
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "successLinkText",
+        "label": "Thank you popup button label",
+        "value": ""
       },
       {
         "component": "text",
