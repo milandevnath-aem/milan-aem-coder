@@ -39,7 +39,6 @@
 
 :where(.desktop-view) .partner-list .partner-list-items {
   gap: 24px;
-  align-items: flex-end;
 }
 
 .partner-list .partner-list-item {
@@ -77,6 +76,14 @@
     grid-template-columns: 2fr 3fr;
     gap: var(--spacing-8xl);
     padding: var(--spacing-5xl) 0;
+  }
+}
+
+/* desktop view: same 442px / 660px split as the columns block so the edges line up */
+@media (width >= 1281px) {
+  .partner-list {
+    grid-template-columns: minmax(0, 442px) minmax(0, 660px);
+    justify-content: space-between;
   }
 }
 
