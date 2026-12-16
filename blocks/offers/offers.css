@@ -234,9 +234,8 @@
     width: 100%;
 }
 
-:where(.desktop-view) .offers .offers-item.no-bg-color .offers-buttons .button-wrapper,
 :where(.desktop-view) .offers .offers-item.no-bg-color .offers-content .offers-buttons a.button {
-    width: auto;
+    width: 250px;
 }
 
 :where(.desktop-view) .offers .offers-item.no-bg-color {
