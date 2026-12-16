@@ -1827,6 +1827,10 @@
             "value": "zip"
           },
           {
+            "name": "Number only",
+            "value": "number-only"
+          },
+          {
             "name": "Multi-line text",
             "value": "textarea"
           },
