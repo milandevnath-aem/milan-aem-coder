@@ -373,7 +373,6 @@
 }
 
 :where(.desktop-view) .section.columns-container:has(.columns.dropdown-cta) .default-content-wrapper {
-    margin-bottom: 40px;
     text-align: left;
     margin-bottom: 40px;
 }
