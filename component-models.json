@@ -621,19 +621,23 @@
         "name": "kind",
         "label": "Field type",
         "valueType": "string",
-        "value": "alphanumeric",
+        "value": "loan-account",
         "options": [
           {
-            "name": "Letters and numbers",
-            "value": "alphanumeric"
+            "name": "Loan Account Number",
+            "value": "loan-account"
           },
           {
-            "name": "Text",
-            "value": "text"
+            "name": "Bank Name",
+            "value": "bank-name"
           },
           {
-            "name": "Number only",
-            "value": "number-only"
+            "name": "Bank Account Number",
+            "value": "bank-account"
+          },
+          {
+            "name": "IFSC Code",
+            "value": "ifsc"
           },
           {
             "name": "Captcha (campaign-component class only)",

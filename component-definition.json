@@ -201,7 +201,7 @@
                 "template": {
                   "name": "CIC Campaign Field",
                   "model": "cic-campaign-field",
-                  "kind": "alphanumeric",
+                  "kind": "loan-account",
                   "required": true
                 }
               }

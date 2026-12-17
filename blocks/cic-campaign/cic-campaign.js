@@ -12,12 +12,13 @@ import {
   loaded from the lead form only then: the default variant never touches the captcha API.
 */
 
-const DEFAULT_FIELDS = [
-  { label: 'Loan Account Number', kind: 'alphanumeric' },
-  { label: 'Bank Name', kind: 'text' },
-  { label: 'Bank Account Number', kind: 'number-only' },
-  { label: 'IFSC Code', kind: 'alphanumeric' },
-];
+// the only field types an author can add: type -> default label and input rules
+const FIELD_TYPES = {
+  'loan-account': { label: 'Loan Account Number', kind: 'alphanumeric' },
+  'bank-name': { label: 'Bank Name', kind: 'text' },
+  'bank-account': { label: 'Bank Account Number', kind: 'number-only' },
+  ifsc: { label: 'IFSC Code', kind: 'alphanumeric' },
+};
 
 let count = 0;
 
@@ -102,7 +103,8 @@ export default async function decorate(block) {
   // the lead form's look; the captcha code is loaded for the campaign variant only
   block.classList.add('lead-form');
   const styles = loadCSS(`${window.hlx.codeBasePath}/blocks/lead-form/lead-form.css`);
-  const captchaCode = campaign ? Promise.all([
+  const hasCaptcha = [...block.children].some((row) => row.children[1]?.textContent.trim() === 'captcha');
+  const captchaCode = campaign && hasCaptcha ? Promise.all([
     import('../lead-form/lead-form.js'),
     import('../lead-form/lead-api.js'),
   ]) : null;
@@ -129,15 +131,20 @@ export default async function decorate(block) {
   let captcha;
   let captchaCheck;
 
-  const items = fieldRows.length ? fieldRows.map((row) => {
-    const [labelCell, kindCell, requiredCell] = row.children;
+  // only the authored fields are built; a type outside FIELD_TYPES (and captcha) is ignored
+  const items = fieldRows.map((row) => {
+    const [labelCell, typeCell, requiredCell] = row.children;
+    const type = typeCell?.textContent.trim() || 'loan-account';
+    const defaults = FIELD_TYPES[type] || { label: 'Enter the captcha shown', kind: 'captcha' };
     return {
       row,
-      label: labelCell?.textContent.trim() || 'Field',
-      kind: kindCell?.textContent.trim() || 'text',
+      label: labelCell?.textContent.trim() || defaults.label,
+      kind: defaults.kind,
+      captcha: type === 'captcha',
+      supported: type === 'captcha' || Boolean(FIELD_TYPES[type]),
       required: requiredCell?.textContent.trim() !== 'false',
     };
-  }) : DEFAULT_FIELDS.map((item) => ({ ...item, required: true }));
+  }).filter((item) => item.supported);
 
   const addField = (field, { row, label, kind }, control, valid) => {
     const item = document.createElement('div');
@@ -155,12 +162,11 @@ export default async function decorate(block) {
   };
 
   // a captcha item only counts in the campaign variant; it is added after the other fields
-  const captchaItem = items.find((item) => item.kind === 'captcha');
-  items.filter((item) => item.kind !== 'captcha').forEach((item) => {
-    const kind = ['alphanumeric', 'number-only'].includes(item.kind) ? item.kind : 'text';
-    const field = textField(item.label, kind, item.required);
+  const captchaItem = items.find((item) => item.captcha);
+  items.filter((item) => !item.captcha).forEach((item) => {
+    const field = textField(item.label, item.kind, item.required);
     const input = field.querySelector('input');
-    addField(field, { ...item, kind }, input, () => input.checkValidity());
+    addField(field, item, input, () => input.checkValidity());
   });
   form.append(fields);
 
@@ -254,13 +260,13 @@ export default async function decorate(block) {
   block.replaceChildren(intro, form);
   refresh();
 
-  if (campaign) {
+  // the captcha exists only when authored, and only in the campaign variant
+  if (campaign && captchaItem) {
     const [{ captchaField }] = await captchaCode;
-    const label = captchaItem?.label || 'Enter the captcha shown';
-    captcha = captchaField(label);
+    captcha = captchaField(captchaItem.label);
     captchaCheck = addField(
       captcha,
-      { ...captchaItem, label, kind: 'captcha' },
+      captchaItem,
       captcha.input,
       () => captcha.isValid(),
     );
