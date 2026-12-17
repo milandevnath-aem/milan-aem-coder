@@ -291,7 +291,7 @@
 }
 
 .offers .offers-item.offers-fixed-height .offers-content h2,
-.offers .offers-item.offers-fixed-height .offers-content p {
+.offers .offers-item.offers-fixed-height .offers-content h3 {
     font-size: var(--type-headline-h6-font-size);
     line-height: var(--type-headline-h6-line-height);
     letter-spacing: var(--type-headline-h6-letter-spacing);
