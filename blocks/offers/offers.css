@@ -353,3 +353,7 @@
     width: 100%;
     max-width: none;
 }
+
+.offers > ul:has(> .offers-fixed-height) {
+    gap: 12px;
+}
