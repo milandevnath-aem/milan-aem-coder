@@ -212,14 +212,10 @@
 }
 
 .feature-cards.numbered .feature-cards-body p {
-    font-size: 14px;
-    line-height: 20px;
-    letter-spacing: 0;
-}
-
-:where(.desktop-view) .feature-cards.numbered .feature-cards-body p {
-    font-size: var(--body-font-size-m);
-    line-height: 24px;
+    font-size: var(--type-headline-h4-font-size);
+    line-height: var(--type-headline-h4-line-height);
+    letter-spacing: var(--type-headline-h4-letter-spacing);
+    font-weight: var(--type-headline-h4-font-weight);
 }
 
 .feature-cards.info .feature-cards-card.is-icon {
