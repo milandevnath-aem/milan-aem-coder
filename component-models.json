@@ -572,6 +572,85 @@
     ]
   },
   {
+    "id": "cic-campaign",
+    "fields": [
+      {
+        "component": "richtext",
+        "name": "text",
+        "value": "",
+        "label": "Heading",
+        "description": "Title and a short line below it.",
+        "valueType": "string"
+      },
+      {
+        "component": "richtext",
+        "name": "disclaimer",
+        "value": "",
+        "label": "Disclaimer",
+        "description": "A bold label, an intro line and a numbered list. Only the first point shows until Read More is selected.",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "note",
+        "label": "Note above the button",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "submitLabel",
+        "label": "Button label",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "id": "cic-campaign-field",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "label",
+        "label": "Label",
+        "value": ""
+      },
+      {
+        "component": "select",
+        "name": "kind",
+        "label": "Field type",
+        "valueType": "string",
+        "value": "alphanumeric",
+        "options": [
+          {
+            "name": "Letters and numbers",
+            "value": "alphanumeric"
+          },
+          {
+            "name": "Text",
+            "value": "text"
+          },
+          {
+            "name": "Number only",
+            "value": "number-only"
+          },
+          {
+            "name": "Captcha (campaign-component class only)",
+            "value": "captcha"
+          }
+        ]
+      },
+      {
+        "component": "boolean",
+        "valueType": "boolean",
+        "name": "required",
+        "label": "Required",
+        "value": true
+      }
+    ]
+  },
+  {
     "id": "columns",
     "fields": [
       {

@@ -1,0 +1,5 @@
+/* the form's look is the lead form's (lead-form.css), loaded by cic-campaign.js */
+.cic-campaign .lead-form-submit.is-loading {
+  pointer-events: none;
+  opacity: 0.7;
+}
