@@ -719,17 +719,17 @@ main .default-content-wrapper > h2:first-child {
 
 /* heading with a subheading line below it (product pages) */
 main .section .default-content-wrapper > h2:has(+ p, + h2, + h3, + h4, + h5, + h6) {
-  margin: 0 0 8px;
+  margin: 0 0 var(--spacing-md);
 }
 
 /* requirements intro: the subheading can be authored as any heading level or a paragraph */
 main .section.requirements-container .default-content-wrapper:has(+ .requirements-wrapper) > h2:has(+ :is(h3, h4, h5, h6)) {
-  margin: 0 0 8px;
+  margin: 0 0 var(--spacing-md);
 }
 
 main .section.requirements-container .default-content-wrapper:has(+ .requirements-wrapper) > h2 + :is(h3, h4, h5, h6, p),
 main .default-content-wrapper > h2 + :is(h3, h4, h5, h6, p) {
-  margin: 0 0 24px;
+  margin: 0 0 var(--spacing-3xl);
   color: var(--muted-color);
   font-size: var(--type-body-b3-font-size);
   line-height: var(--type-body-b3-line-height);
