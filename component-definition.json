@@ -192,16 +192,16 @@
           }
         },
         {
-          "title": "CIC Campaign Field",
+          "title": "Form Field",
           "id": "cic-campaign-field",
           "plugins": {
             "xwalk": {
               "page": {
                 "resourceType": "core/franklin/components/block/v1/block/item",
                 "template": {
-                  "name": "CIC Campaign Field",
+                  "name": "Form Field",
                   "model": "cic-campaign-field",
-                  "kind": "loan-account",
+                  "kind": "text",
                   "required": true
                 }
               }

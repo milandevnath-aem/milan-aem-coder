@@ -12,14 +12,6 @@ import {
   loaded from the lead form only then: the default variant never touches the captcha API.
 */
 
-// the only field types an author can add: type -> default label and input rules
-const FIELD_TYPES = {
-  'loan-account': { label: 'Loan Account Number', kind: 'alphanumeric' },
-  'bank-name': { label: 'Bank Name', kind: 'text' },
-  'bank-account': { label: 'Bank Account Number', kind: 'number-only' },
-  ifsc: { label: 'IFSC Code', kind: 'alphanumeric' },
-};
-
 let count = 0;
 
 const rejected = (input) => () => input.dispatchEvent(new CustomEvent('input-rejected', { bubbles: true }));
@@ -131,24 +123,32 @@ export default async function decorate(block) {
   let captcha;
   let captchaCheck;
 
-  // only the authored fields are built; a type outside FIELD_TYPES (and captcha) is ignored
+  // only the authored fields are built, with the lead form's field cells (label, type,
+  // required, half width); a type CIC Campaign does not support is ignored
   const items = fieldRows.map((row) => {
-    const [labelCell, typeCell, requiredCell] = row.children;
-    const type = typeCell?.textContent.trim() || 'loan-account';
-    const defaults = FIELD_TYPES[type] || { label: 'Enter the captcha shown', kind: 'captcha' };
+    const [labelCell, typeCell, requiredCell, halfCell] = row.children;
+    const type = typeCell?.textContent.trim() || 'text';
+    const label = labelCell?.textContent.trim() || 'Field';
+    let kind = type;
+    // a "name" is letters only, any other text field (account number, IFSC) letters and numbers
+    if (['text', 'text-half'].includes(type)) kind = /name/i.test(label) ? 'text' : 'alphanumeric';
     return {
       row,
-      label: labelCell?.textContent.trim() || defaults.label,
-      kind: defaults.kind,
+      label,
+      kind,
       captcha: type === 'captcha',
-      supported: type === 'captcha' || Boolean(FIELD_TYPES[type]),
+      supported: ['text', 'text-half', 'number-only', 'captcha'].includes(type),
+      half: type === 'text-half' || halfCell?.textContent.trim() === 'true',
       required: requiredCell?.textContent.trim() !== 'false',
     };
   }).filter((item) => item.supported);
 
-  const addField = (field, { row, label, kind }, control, valid) => {
+  const addField = (field, {
+    row, label, kind, half,
+  }, control, valid) => {
     const item = document.createElement('div');
     item.className = 'lead-form-item';
+    if (half) item.classList.add('is-half');
     if (row) moveInstrumentation(row, field);
     const messages = fieldMessages(label, kind);
     const error = fieldError(control, messages.empty);
