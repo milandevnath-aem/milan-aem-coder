@@ -684,6 +684,16 @@
   line-height: 28px;
 }
 
+.hero-loan.plain,
+.hero-loan.no-form {
+  border-radius: 52px;
+}
+
+:where(.desktop-view) .hero-loan.plain,
+:where(.desktop-view) .hero-loan.no-form {
+  border-radius: var(--radius-2xl);
+}
+
 /* plain hero (About us): stat values are Body/B2 */
 :where(.desktop-view) .hero-loan.plain .hero-loan-stats strong {
   font-size: var(--body-font-size-m);
