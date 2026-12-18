@@ -212,14 +212,10 @@
 }
 
 .feature-cards.numbered .feature-cards-body p {
-    font-size: 14px;
-    line-height: 20px;
-    letter-spacing: 0;
-}
-
-:where(.desktop-view) .feature-cards.numbered .feature-cards-body p {
-    font-size: var(--body-font-size-m);
-    line-height: 24px;
+    font-size: var(--type-body-b2-font-size);
+    line-height: var(--type-body-b2-line-height);
+    letter-spacing: var(--type-body-b2-letter-spacing);
+    font-weight: var(--type-body-b2-font-weight);
 }
 
 .feature-cards.info .feature-cards-card.is-icon {
@@ -623,9 +619,10 @@
 .feature-cards.split-culture .feature-cards-body p,
 .feature-cards.split-insurance .feature-cards-body p,
 .feature-cards.split-insurance .feature-cards-body li {
-    font-size: 12px;
-    line-height: 16px;
-    letter-spacing: 0;
+    font-size: var(--type-body-b2-font-size);
+    line-height: var(--type-body-b2-line-height);
+    letter-spacing: var(--type-body-b2-letter-spacing);
+    font-weight: var(--type-body-b2-font-weight);
 }
 
 /* the image card's caption ("An environment where every employee ...") */
@@ -842,13 +839,6 @@
     margin-bottom: 0;
     font-size: var(--type-headline-h4-font-size);
     line-height: var(--type-headline-h4-line-height);  
-}
-
-:where(.desktop-view) .feature-cards.split-culture .feature-cards-body p,
-:where(.desktop-view) .feature-cards.split-insurance .feature-cards-body p,
-:where(.desktop-view) .feature-cards.split-insurance .feature-cards-body li {
-    font-size: var(--body-font-size-s);
-    line-height: 18px;
 }
 
 /* the image column is a little narrower than the cards (514 : 578 in the design) */

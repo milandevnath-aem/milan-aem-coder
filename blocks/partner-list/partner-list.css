@@ -75,7 +75,6 @@
   .partner-list {
     grid-template-columns: 2fr 3fr;
     gap: var(--spacing-8xl);
-    padding: var(--spacing-5xl) 0;
   }
 }
 
