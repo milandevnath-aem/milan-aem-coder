@@ -714,27 +714,27 @@ main .default-content-wrapper > h2:first-child {
 }
 
 :where(.desktop-view) main .default-content-wrapper > h2:only-child {
-  margin-bottom: 40px;
+  margin-bottom: var(--spacing-4xl);
 }
 
 /* heading with a subheading line below it (product pages) */
 main .section .default-content-wrapper > h2:has(+ p, + h2, + h3, + h4, + h5, + h6) {
-  margin: 0 0 8px;
+  margin: 0 0 var(--spacing-md);
 }
 
 /* requirements intro: the subheading can be authored as any heading level or a paragraph */
 main .section.requirements-container .default-content-wrapper:has(+ .requirements-wrapper) > h2:has(+ :is(h3, h4, h5, h6)) {
-  margin: 0 0 8px;
+  margin: 0 0 var(--spacing-md);
 }
 
 main .section.requirements-container .default-content-wrapper:has(+ .requirements-wrapper) > h2 + :is(h3, h4, h5, h6, p),
 main .default-content-wrapper > h2 + :is(h3, h4, h5, h6, p) {
-  margin: 0 0 24px;
+  margin: 0 0 var(--spacing-3xl);
   color: var(--muted-color);
-  font-size: var(--body-font-size-m);
-  font-weight: 500;
-  line-height: 24px;
-  letter-spacing: 0;
+  font-size: var(--type-body-b3-font-size);
+  line-height: var(--type-body-b3-line-height);
+  letter-spacing: var(--type-body-b3-letter-spacing);
+  font-weight: var(--type-body-b3-font-weight);
 }
 
 :where(.desktop-view) main .section .default-content-wrapper > h2:has(+ p, + h2, + h3, + h4, + h5, + h6) {
@@ -945,6 +945,14 @@ main .section.bank-form .lead-form-goback {
   width: 55.84%;
   max-width: 660px;
   padding:0;
+}
+
+:where(.desktop-view) main .section.bank-form .lead-form-wrapper .lead-form-step.lead-form-main .lead-form-legal :is(h2, h3, h4, h5, h6){
+  color: var(--color-button-tertiary-default-text-base);
+  font-weight: 600;
+  font-size: var(--type-link-button-l1-font-size);
+  line-height: var(--type-link-button-l1-line-height);
+  letter-spacing: var(--type-link-button-l1-letter-spacing);
 }
 
 main .section.brand p {
