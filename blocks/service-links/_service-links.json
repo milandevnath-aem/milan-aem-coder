@@ -81,6 +81,34 @@
             { "name": "Highlighted (brand red)", "value": "highlight" },
             { "name": "Tall", "value": "tall" }
           ]
+        },
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "icon",
+          "label": "Icon",
+          "description": "Optional. Shown before the text below the title (use a white icon on highlighted tiles).",
+          "multi": false
+        },
+        {
+          "name": "iconMimeType",
+          "component": "hidden",
+          "valueType": "image/svg+xml"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "iconAlt",
+          "label": "Icon alt text",
+          "value": ""
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "Whatsapp Text",
+          "label": "Whatsapp Text",
+          "description": "Optional. Shown at the bottom of the tile, e.g. a WhatsApp number.",
+          "value": ""
         }
       ]
     }
