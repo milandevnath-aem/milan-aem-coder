@@ -668,6 +668,10 @@
           {
             "name": "Number only",
             "value": "number-only"
+          },
+          {
+            "name": "Alphanumeric (letters and numbers, no special characters)",
+            "value": "alphanumeric"
           }
         ]
       },

@@ -127,9 +127,7 @@ export default async function decorate(block) {
     const [labelCell, typeCell, requiredCell, halfCell] = row.children;
     const type = typeCell?.textContent.trim() || 'text';
     const label = labelCell?.textContent.trim() || 'Field';
-    let kind = type;
-    // a "name" is letters only, any other text field (account number, IFSC) letters and numbers
-    if (type !== 'number-only') kind = /name/i.test(label) ? 'text' : 'alphanumeric';
+    const kind = ['number-only', 'alphanumeric'].includes(type) ? type : 'text';
     return {
       row,
       label,

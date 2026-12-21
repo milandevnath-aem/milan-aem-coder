@@ -111,7 +111,8 @@
           "options": [
             { "name": "Text", "value": "text" },
             { "name": "Text (half width, pairs side by side on desktop)", "value": "text-half" },
-            { "name": "Number only", "value": "number-only" }
+            { "name": "Number only", "value": "number-only" },
+            { "name": "Alphanumeric (letters and numbers, no special characters)", "value": "alphanumeric" }
           ]
         },
         {
