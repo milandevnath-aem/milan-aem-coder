@@ -1,8 +1,9 @@
 import { loadCSS } from '../../scripts/aem.js';
 import { moveInstrumentation } from '../../scripts/scripts.js';
 import { slug } from '../../scripts/category-forms.js';
+import { createDropdown } from '../../scripts/dropdown.js';
 import {
-  allowOnly, digitsOnly, fieldMessages, tidySpaces, upperAlphanumeric,
+  allowOnly, digitsOnly, fieldMessages, mobileRules, tidySpaces, upperAlphanumeric,
 } from '../../scripts/input-rules.js';
 
 /*
@@ -14,6 +15,18 @@ import {
 
 let count = 0;
 
+/** "A, B: description, *C" -> options; a leading * marks the default (as in the lead form) */
+function parseOptions(text) {
+  let value = '';
+  const options = text.split(',').map((part) => part.trim()).filter(Boolean).map((part) => {
+    const [label, ...rest] = part.replace(/^\*\s*/, '').split(':');
+    const option = { value: label.trim(), label: label.trim(), description: rest.join(':').trim() };
+    if (part.startsWith('*')) value = option.value;
+    return option;
+  });
+  return { options, value };
+}
+
 const rejected = (input) => () => input.dispatchEvent(new CustomEvent('input-rejected', { bubbles: true }));
 
 function textField(label, kind, required) {
@@ -23,7 +36,13 @@ function textField(label, kind, required) {
   Object.assign(input, {
     type: 'text', name: slug(label), placeholder: ' ', required, autocomplete: 'off',
   });
-  if (kind === 'alphanumeric') {
+  if (kind === 'tel') {
+    const prefix = document.createElement('span');
+    prefix.className = 'lead-form-prefix';
+    prefix.textContent = '+91';
+    field.append(prefix);
+    mobileRules(input, rejected(input));
+  } else if (kind === 'alphanumeric') {
     upperAlphanumeric(input, 20, rejected(input));
   } else if (kind === 'number-only') {
     Object.assign(input, { inputMode: 'numeric', pattern: '[0-9]{1,18}' });
@@ -119,19 +138,21 @@ export default async function decorate(block) {
   const fields = document.createElement('div');
   fields.className = 'lead-form-fields';
   const checks = [];
+  const dropdowns = [];
   let captcha;
   let captchaCheck;
 
   // the authored fields, with the lead form's field cells (label, type, required, half width)
   const items = fieldRows.map((row) => {
-    const [labelCell, typeCell, requiredCell, halfCell] = row.children;
+    const [labelCell, typeCell, optionsCell, requiredCell, halfCell] = row.children;
     const type = typeCell?.textContent.trim() || 'text';
     const label = labelCell?.textContent.trim() || 'Field';
-    const kind = ['number-only', 'alphanumeric'].includes(type) ? type : 'text';
+    const kind = ['number-only', 'alphanumeric', 'tel', 'select', 'search'].includes(type) ? type : 'text';
     return {
       row,
       label,
       kind,
+      options: optionsCell?.textContent.trim() || '',
       half: type === 'text-half' || halfCell?.textContent.trim() === 'true',
       required: requiredCell?.textContent.trim() !== 'false',
     };
@@ -139,7 +160,7 @@ export default async function decorate(block) {
 
   const addField = (field, {
     row, label, kind, half,
-  }, control, valid) => {
+  }, control, valid, isEmpty = () => !control.value.trim()) => {
     const item = document.createElement('div');
     item.className = 'lead-form-item';
     if (half) item.classList.add('is-half');
@@ -147,7 +168,7 @@ export default async function decorate(block) {
     const messages = fieldMessages(label, kind);
     const error = fieldError(control, messages.empty);
     const check = {
-      field, control, error, valid, messages,
+      field, control, error, valid, messages, isEmpty,
     };
     checks.push(check);
     item.append(field, error.el);
@@ -156,6 +177,29 @@ export default async function decorate(block) {
   };
 
   items.forEach((item) => {
+    if (['select', 'search'].includes(item.kind)) {
+      const { options, value } = parseOptions(item.options);
+      const dropdown = createDropdown({
+        label: item.label,
+        name: slug(item.label),
+        options,
+        value,
+        required: item.required,
+        search: item.kind === 'search',
+        searchPlaceholder: `Search ${item.label.toLowerCase()}`,
+        pinSelected: true,
+      });
+      const control = dropdown.querySelector('.dropdown-field');
+      addField(
+        dropdown,
+        item,
+        control,
+        () => !dropdown.dataset.required || Boolean(dropdown.value),
+        () => !dropdown.value,
+      );
+      dropdowns.push(dropdown);
+      return;
+    }
     const field = textField(item.label, item.kind, item.required);
     const input = field.querySelector('input');
     addField(field, item, input, () => input.checkValidity());
@@ -189,13 +233,18 @@ export default async function decorate(block) {
   const isValid = () => checks.every((check) => check.valid());
   const setState = (check, invalid, message) => {
     const { empty, invalid: wrong } = check.messages;
-    const blank = !check.control.value.trim();
+    const blank = check.isEmpty();
     check.error.show(invalid, message || (blank ? empty : wrong));
-    check.field.closest('.lead-form-input')?.classList.toggle('is-invalid', invalid);
-    check.field.querySelector('.lead-form-input')?.classList.toggle('is-invalid', invalid);
+    const box = check.field.closest('.lead-form-input')
+      || check.field.querySelector('.lead-form-input') || check.field;
+    box.classList.toggle('is-invalid', invalid);
   };
   const refresh = () => { submit.disabled = !isValid(); };
   const checkOf = (target) => checks.find((c) => c.control === target);
+  dropdowns.forEach((dropdown) => dropdown.addEventListener('change', () => {
+    setState(checks.find((c) => c.field === dropdown), false);
+    refresh();
+  }));
 
   form.addEventListener('input', (e) => {
     const check = checkOf(e.target);

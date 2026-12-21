@@ -112,8 +112,19 @@
             { "name": "Text", "value": "text" },
             { "name": "Text (half width, pairs side by side on desktop)", "value": "text-half" },
             { "name": "Number only", "value": "number-only" },
-            { "name": "Alphanumeric (letters and numbers, no special characters)", "value": "alphanumeric" }
+            { "name": "Alphanumeric (letters and numbers, no special characters)", "value": "alphanumeric" },
+            { "name": "Mobile number (+91)", "value": "tel" },
+            { "name": "Dropdown", "value": "select" },
+            { "name": "Dropdown with search", "value": "search" }
           ]
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "options",
+          "label": "Options",
+          "description": "Dropdowns: comma separated. Add a second line with a colon, e.g. Mumbai: Maharashtra.",
+          "value": ""
         },
         {
           "component": "boolean",

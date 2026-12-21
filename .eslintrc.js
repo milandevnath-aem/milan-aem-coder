@@ -28,8 +28,8 @@ module.exports = {
       'lead-form': 5,
       // CIC campaign: heading, disclaimer, note, button label, captcha label
       'cic-campaign': 5,
-      // CIC campaign fields: label, type, required, half width
-      'cic-campaign-field': 4,
+      // CIC campaign fields: label, type, options, required, half width
+      'cic-campaign-field': 5,
       // GST form fields: label, type, options, required, shown for
       'gst-form-field': 5,
       // hero: heading, options, submit link, link text, category forms
