@@ -1,5 +1,5 @@
-:where(.desktop-view) .hero-loan-container{
-  padding-bottom: var(--spacing-3xl);
+.hero-loan-container{
+  padding-bottom: var(--spacing-xl);
 }
 
 .hero-loan {
@@ -175,6 +175,10 @@
 
 .hero-loan .hero-loan-form {
   display: none;
+}
+
+:where(.desktop-view) .hero-loan-container{
+  padding-bottom: var(--spacing-3xl);
 }
 
 :where(.desktop-view) .hero-loan {
