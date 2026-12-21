@@ -80,6 +80,15 @@
           "name": "submitLabel",
           "label": "Button label",
           "value": ""
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "captchaLabel",
+          "label": "Captcha field label",
+          "description": "Label of the captcha field (Campaign variant only).",
+          "value": "",
+          "condition": { "===": [{ "var": "classes" }, "campaign-component"] }
         }
       ]
     },

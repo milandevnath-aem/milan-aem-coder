@@ -103,7 +103,7 @@ export default async function decorate(block) {
   const rows = [...block.children];
   const config = rows.filter((row) => row.children.length <= 1);
   const fieldRows = rows.filter((row) => row.children.length > 1);
-  const [textRow, disclaimerRow, noteRow, submitRow] = config;
+  const [textRow, disclaimerRow, noteRow, submitRow, captchaLabelRow] = config;
 
   const intro = document.createElement('div');
   intro.className = 'lead-form-intro';
@@ -258,11 +258,11 @@ export default async function decorate(block) {
   // there and nowhere else
   if (campaign) {
     const [{ captchaField }] = await captchaCode;
-    const label = 'Enter the captcha shown';
+    const label = captchaLabelRow?.textContent.trim() || 'Enter the captcha shown';
     captcha = captchaField(label);
     captchaCheck = addField(
       captcha,
-      { label, kind: 'captcha' },
+      { row: captchaLabelRow, label, kind: 'captcha' },
       captcha.input,
       () => captcha.isValid(),
     );
