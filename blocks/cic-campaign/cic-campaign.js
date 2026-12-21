@@ -3,7 +3,7 @@ import { moveInstrumentation } from '../../scripts/scripts.js';
 import { slug } from '../../scripts/category-forms.js';
 import { createDropdown } from '../../scripts/dropdown.js';
 import {
-  allowOnly, digitsOnly, fieldMessages, mobileRules, tidySpaces, upperAlphanumeric,
+  allowOnly, digitsOnly, emailRules, fieldMessages, mobileRules, tidySpaces, upperAlphanumeric,
 } from '../../scripts/input-rules.js';
 
 /*
@@ -42,6 +42,8 @@ function textField(label, kind, required) {
     prefix.textContent = '+91';
     field.append(prefix);
     mobileRules(input, rejected(input));
+  } else if (kind === 'email') {
+    emailRules(input);
   } else if (kind === 'alphanumeric') {
     upperAlphanumeric(input, 20, rejected(input));
   } else if (kind === 'number-only') {
@@ -147,7 +149,7 @@ export default async function decorate(block) {
     const [labelCell, typeCell, optionsCell, requiredCell, halfCell] = row.children;
     const type = typeCell?.textContent.trim() || 'text';
     const label = labelCell?.textContent.trim() || 'Field';
-    const kind = ['number-only', 'alphanumeric', 'tel', 'select', 'search'].includes(type) ? type : 'text';
+    const kind = ['number-only', 'alphanumeric', 'tel', 'email', 'select', 'search'].includes(type) ? type : 'text';
     return {
       row,
       label,

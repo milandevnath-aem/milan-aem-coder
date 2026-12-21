@@ -114,6 +114,7 @@
             { "name": "Number only", "value": "number-only" },
             { "name": "Alphanumeric (letters and numbers, no special characters)", "value": "alphanumeric" },
             { "name": "Mobile number (+91)", "value": "tel" },
+            { "name": "Email", "value": "email" },
             { "name": "Dropdown", "value": "select" },
             { "name": "Dropdown with search", "value": "search" }
           ]
