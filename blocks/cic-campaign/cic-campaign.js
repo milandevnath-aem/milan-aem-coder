@@ -95,8 +95,7 @@ export default async function decorate(block) {
   // the lead form's look; the captcha code is loaded for the campaign variant only
   block.classList.add('lead-form');
   const styles = loadCSS(`${window.hlx.codeBasePath}/blocks/lead-form/lead-form.css`);
-  const hasCaptcha = [...block.children].some((row) => row.children[1]?.textContent.trim() === 'captcha');
-  const captchaCode = campaign && hasCaptcha ? Promise.all([
+  const captchaCode = campaign ? Promise.all([
     import('../lead-form/lead-form.js'),
     import('../lead-form/lead-api.js'),
   ]) : null;
@@ -123,25 +122,22 @@ export default async function decorate(block) {
   let captcha;
   let captchaCheck;
 
-  // only the authored fields are built, with the lead form's field cells (label, type,
-  // required, half width); a type CIC Campaign does not support is ignored
+  // the authored fields, with the lead form's field cells (label, type, required, half width)
   const items = fieldRows.map((row) => {
     const [labelCell, typeCell, requiredCell, halfCell] = row.children;
     const type = typeCell?.textContent.trim() || 'text';
     const label = labelCell?.textContent.trim() || 'Field';
     let kind = type;
     // a "name" is letters only, any other text field (account number, IFSC) letters and numbers
-    if (['text', 'text-half'].includes(type)) kind = /name/i.test(label) ? 'text' : 'alphanumeric';
+    if (type !== 'number-only') kind = /name/i.test(label) ? 'text' : 'alphanumeric';
     return {
       row,
       label,
       kind,
-      captcha: type === 'captcha',
-      supported: ['text', 'text-half', 'number-only', 'captcha'].includes(type),
       half: type === 'text-half' || halfCell?.textContent.trim() === 'true',
       required: requiredCell?.textContent.trim() !== 'false',
     };
-  }).filter((item) => item.supported);
+  });
 
   const addField = (field, {
     row, label, kind, half,
@@ -161,9 +157,7 @@ export default async function decorate(block) {
     return check;
   };
 
-  // a captcha item only counts in the campaign variant; it is added after the other fields
-  const captchaItem = items.find((item) => item.captcha);
-  items.filter((item) => !item.captcha).forEach((item) => {
+  items.forEach((item) => {
     const field = textField(item.label, item.kind, item.required);
     const input = field.querySelector('input');
     addField(field, item, input, () => input.checkValidity());
@@ -260,13 +254,15 @@ export default async function decorate(block) {
   block.replaceChildren(intro, form);
   refresh();
 
-  // the captcha exists only when authored, and only in the campaign variant
-  if (campaign && captchaItem) {
+  // the captcha belongs to the campaign variant only: its code is loaded and its API called
+  // there and nowhere else
+  if (campaign) {
     const [{ captchaField }] = await captchaCode;
-    captcha = captchaField(captchaItem.label);
+    const label = 'Enter the captcha shown';
+    captcha = captchaField(label);
     captchaCheck = addField(
       captcha,
-      captchaItem,
+      { label, kind: 'captcha' },
       captcha.input,
       () => captcha.isValid(),
     );

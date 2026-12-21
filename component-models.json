@@ -575,6 +575,24 @@
     "id": "cic-campaign",
     "fields": [
       {
+        "component": "select",
+        "name": "classes",
+        "label": "Variant",
+        "valueType": "string",
+        "value": "",
+        "description": "Campaign adds the captcha (loaded only in this variant).",
+        "options": [
+          {
+            "name": "Default",
+            "value": ""
+          },
+          {
+            "name": "Campaign (with captcha)",
+            "value": "campaign-component"
+          }
+        ]
+      },
+      {
         "component": "richtext",
         "name": "text",
         "value": "",
@@ -634,10 +652,6 @@
           {
             "name": "Number only",
             "value": "number-only"
-          },
-          {
-            "name": "Captcha",
-            "value": "captcha"
           }
         ]
       },
