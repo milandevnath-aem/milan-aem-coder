@@ -249,7 +249,8 @@ export default async function decorate(block) {
     thanks.querySelector('h3').focus();
   });
 
-  block.replaceChildren(intro, form);
+  // an empty intro is left out: it would still add a gap above the fields
+  block.replaceChildren(...(intro.childNodes.length ? [intro, form] : [form]));
   refresh();
 
   // the captcha belongs to the campaign variant only: its code is loaded and its API called
