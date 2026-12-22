@@ -589,7 +589,7 @@
         "label": "Rows"
       },
       {
-        "component": "select",
+        "component": "multiselect",
         "name": "classes",
         "label": "Variant",
         "valueType": "string",
