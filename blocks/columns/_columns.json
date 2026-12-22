@@ -43,7 +43,8 @@
           "options": [
             { "name": "Default", "value": "" },
             { "name": "About Us (sticky heading, website link with icon)", "value": "about-us" },
-            { "name": "Dropdown + CTA (list of links becomes a dropdown, button opens the selected link)", "value": "dropdown-cta" }
+            { "name": "Dropdown + CTA (list of links becomes a dropdown, button opens the selected link)", "value": "dropdown-cta" },
+            { "name": "Do not call (black link color and heading br in desktop)", "value": "do-not-call" }
           ]
         }
       ]
