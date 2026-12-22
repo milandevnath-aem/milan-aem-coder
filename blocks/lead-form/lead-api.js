@@ -273,7 +273,7 @@ export async function generateCaptcha(signal) {
  * @param {AbortSignal} signal
  * @throws {LeadApiError} code INVALID_CAPTCHA when wrong or expired
  */
-async function verifyCaptcha(captcha, signal) {
+export async function verifyCaptcha(captcha, signal) {
   const data = record(await post('captchaVerify', { captcha }, signal));
   // a "success" that says the captcha is wrong is still a wrong captcha
   if (data.verified === false || text(data.verified).toLowerCase() === 'false') {
