@@ -413,7 +413,7 @@
 }
 
 :where(.desktop-view) .columns.dropdown-cta .columns-dropdown .dropdown-panel{
-    max-height: 257px;
+    max-height: 249px;
     max-width: 320px;
 }
 
