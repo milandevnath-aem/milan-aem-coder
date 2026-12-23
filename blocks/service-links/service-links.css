@@ -76,6 +76,40 @@
   transform: rotate(45deg);
 }
 
+.service-links .service-links-tile:has(.service-links-footer) {
+  flex-wrap: wrap;
+  align-content: space-between;
+  min-height: 200px;
+}
+
+.service-links .service-links-tile:has(.service-links-footer) .service-links-title {
+  flex: 1 1 0;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.service-links .service-links-footer {
+  position: relative;
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.service-links .service-links-icon,
+.service-links .service-links-icon img {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.service-links .service-links-subtext {
+  margin: 0;
+  font-size: var(--type-amount-a4-font-size);
+  line-height: var(--type-amount-a4-line-height);
+  font-weight: var(--type-amount-a4-font-weight);
+}
+
 .service-links .service-links-has-image .service-links-tile {
   min-height: 220px;
 }
@@ -91,6 +125,80 @@
 .service-links .service-links-media img {
   object-fit: cover;
   object-position: left bottom;
+}
+
+/* WhatsApp disclaimer: content-height card, Cancel and Proceed side by side */
+dialog.modal.modal-details.whatsapp-modal {
+  inset: auto 0 0;
+  height: auto;
+}
+
+dialog.modal.modal-details.whatsapp-modal .modal-content {
+  height: auto;
+  padding-bottom: 32px;
+}
+
+dialog.modal.modal-details.whatsapp-modal .section:last-child > .default-content-wrapper:last-child {
+  display: flex;
+  flex: 0 1 auto;
+  flex-flow: row wrap;
+  gap: 8px;
+}
+
+dialog.modal.modal-details.whatsapp-modal .section:last-child > .default-content-wrapper:last-child :is(h2,h3,h4,h5,h6) {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  margin: 0;
+  color: #121212;
+}
+
+dialog.modal.modal-details.whatsapp-modal .default-content-wrapper > :not(.button-wrapper) {
+  flex: 0 0 100%;
+  font-size: 14px;
+  line-height: 20px;
+  margin-bottom: 24px;
+}
+
+dialog.modal.modal-details.whatsapp-modal .modal-content .default-content-wrapper > p.button-wrapper {
+  position: static;
+  flex: 1 1 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+dialog.modal.modal-details.whatsapp-modal .modal-content .default-content-wrapper > p.button-wrapper a {
+  width: 100%;
+}
+
+
+:where(.desktop-view) dialog.modal.modal-details.whatsapp-modal {
+  inset: 0;
+  height: fit-content;
+  margin: auto;
+}
+
+:where(.desktop-view) dialog.modal.modal-details.whatsapp-modal .modal-content {
+  padding: 40px 20px 20px;
+}
+
+:where(.desktop-view) dialog.modal.modal-details.whatsapp-modal .section:last-child > .default-content-wrapper:last-child {
+  gap: 12px;
+  font-size: var(--type-body-b3-font-size);
+}
+
+:where(.desktop-view) dialog.modal.modal-details.whatsapp-modal .section:last-child > .default-content-wrapper:last-child :is(h2,h3,h4,h5,h6){
+  margin-bottom: 8px;
+  font-size: var(--type-headline-h6-font-size);
+  line-height: var(--type-headline-h6-line-height);
+  letter-spacing: -0.56px;
+}
+
+:where(.desktop-view) dialog.modal.modal-details.whatsapp-modal .default-content-wrapper > :not(.button-wrapper){
+  margin-bottom: 28px;
+  font-size: var(--type-body-b2-font-size);
+  line-height: var(--type-body-b2-line-height);
 }
 
 :where(.desktop-view) .service-links > ul {
@@ -132,13 +240,27 @@
   mask-size: 20px;
 }
 
+:where(.desktop-view) .service-links .service-links-subtext {
+  font-size: var(--type-amount-a4-font-size);
+  line-height: var(--type-amount-a4-line-height);
+  font-weight: var(--type-amount-a5-font-weight);
+}
+
 :where(.desktop-view) .service-links .service-links-has-image .service-links-tile,
 :where(.desktop-view) .service-links .service-links-highlight .service-links-tile {
   min-height: 300px;
 }
 
-:where(.desktop-view) .service-links .service-links-highlight .service-links-tile {
+.service-links .service-links-highlight .service-links-tile {
   background-color: var(--service-links-highlight);
+  color: var(--inverse-color);
+}
+
+.service-links .service-links-highlight .service-links-tile:has(.service-links-footer):hover {
+  background-color: #b8071e;
+}
+
+.service-links .service-links-highlight a.service-links-tile:hover {
   color: var(--inverse-color);
 }
 
@@ -147,16 +269,26 @@
   line-height: 32px;
 }
 
-:where(.desktop-view) .service-links .service-links-highlight .service-links-arrow {
+.service-links .service-links-highlight .service-links-arrow {
   background-color: var(--background-color);
 }
 
-:where(.desktop-view) .service-links .service-links-highlight .service-links-arrow::before {
+.service-links .service-links-highlight .service-links-arrow::before {
   background-color: var(--text-color);
 }
 
 :where(.desktop-view) .service-links .service-links-tall .service-links-tile {
   min-height: 220px;
+}
+
+:where(.desktop-view) .service-links .service-links-tile:has(.service-links-footer) {
+  min-height: 300px;
+}
+
+:where(.desktop-view) .service-links .service-links-icon,
+:where(.desktop-view) .service-links .service-links-icon img {
+  width: 32px;
+  height: 32px;
 }
 
 /*
