@@ -100,8 +100,9 @@ function buildThanks() {
 }
 
 /**
- * GST form. Block properties: heading and text, form types (Customer, Vendor), button label
- * and Contact Us link; each item is a field (label, type, options, required, shown for).
+ * GST form. Block properties: heading and text, button label and Contact Us link. Each child
+ * item is a customer type (shown as a switch) holding its own fields (label, type, options,
+ * required), so every type has its own form and more types can be added.
  * @param {Element} block The block element
  */
 export default async function decorate(block) {
@@ -110,9 +111,26 @@ export default async function decorate(block) {
   const styles = loadCSS(`${window.hlx.codeBasePath}/blocks/lead-form/lead-form.css`);
 
   const rows = [...block.children];
-  const config = rows.filter((row) => row.children.length <= 1);
-  const fieldRows = rows.filter((row) => row.children.length > 1);
-  const [textRow, typesRow, submitRow, contactRow] = config;
+  const [textRow, submitRow, contactRow, ...typeRows] = rows;
+
+  // A field row has label, type, options and required cells.
+  const isFieldRow = (row) => row.children.length >= 4
+    && [...row.children].every((cell) => cell.tagName === 'DIV');
+  // Customer types: each type row carries its name and its fields, either nested in the
+  // row or as the field rows that follow it.
+  const formTypes = [];
+  typeRows.forEach((row) => {
+    if (isFieldRow(row) && formTypes.length) {
+      formTypes[formTypes.length - 1].fieldRows.push(row);
+      return;
+    }
+    const nested = [...row.querySelectorAll('div')].filter((el) => el !== row && isFieldRow(el));
+    formTypes.push({
+      row,
+      name: row.firstElementChild?.textContent.trim() || `Type ${formTypes.length + 1}`,
+      fieldRows: nested.filter((el) => !nested.some((o) => o !== el && o.contains(el))),
+    });
+  });
 
   const intro = document.createElement('div');
   intro.className = 'lead-form-intro gst-form-intro';
@@ -130,36 +148,37 @@ export default async function decorate(block) {
   form.className = 'lead-form-form gst-form-form';
   if (heading) form.setAttribute('aria-labelledby', heading.id);
 
-  // Customer / Vendor: a radio group, so the picked type is a form value too
-  const types = list(typesRow?.textContent);
+  // Customer / Vendor (any number of types): a radio group, so the picked type is a form value too
+  const types = formTypes.map((t) => t.name);
   if (types.length > 1) {
     const switcher = document.createElement('div');
     switcher.className = 'gst-form-types';
     switcher.setAttribute('role', 'radiogroup');
     switcher.setAttribute('aria-label', 'I am a');
-    types.forEach((type, i) => {
+    formTypes.forEach((formType, i) => {
       const option = document.createElement('label');
       option.className = 'gst-form-type';
       const radio = document.createElement('input');
       Object.assign(radio, {
-        type: 'radio', name: 'type', value: type, checked: i === 0,
+        type: 'radio', name: 'type', value: formType.name, checked: i === 0,
       });
       const text = document.createElement('span');
-      text.textContent = type;
+      text.textContent = formType.name;
       option.append(radio, text);
+      moveInstrumentation(formType.row, option);
       switcher.append(option);
     });
-    moveInstrumentation(typesRow, switcher);
     form.append(switcher);
   }
-  const selectedType = () => form.querySelector('input[name="type"]:checked')?.value || '';
+  const selectedType = () => form.querySelector('input[name="type"]:checked')?.value
+    || types[0] || '';
 
   const fields = document.createElement('div');
   fields.className = 'lead-form-fields';
   const checks = [];
-  let captcha;
-  fieldRows.forEach((row) => {
-    const [labelCell, kindCell, optionsCell, requiredCell, typesCell] = row.children;
+  const captchas = [];
+  formTypes.forEach((formType) => formType.fieldRows.forEach((row) => {
+    const [labelCell, kindCell, optionsCell, requiredCell] = row.children;
     const label = labelCell?.textContent.trim() || 'Field';
     const optionsText = optionsCell?.textContent.trim() || '';
     let kind = kindCell?.textContent.trim() || 'text';
@@ -169,12 +188,12 @@ export default async function decorate(block) {
     const required = requiredCell?.textContent.trim() !== 'false';
     const built = buildField(label, kind, optionsText, required);
     const { field, dropdown } = built;
-    if (built.captcha) captcha = built.captcha;
+    const { captcha } = built;
+    if (captcha) captchas.push(captcha);
 
     const item = document.createElement('div');
     item.className = 'lead-form-item';
-    // "Shown for": the form types the field belongs to, all of them when blank
-    item.dataset.types = JSON.stringify(list(typesCell?.textContent));
+    item.dataset.type = formType.name;
     moveInstrumentation(row, field);
     item.append(field);
 
@@ -183,7 +202,7 @@ export default async function decorate(block) {
       const messages = fieldMessages(label, kind);
       const error = fieldError(control, messages.empty);
       let valid = () => control.checkValidity();
-      if (field === captcha) valid = () => captcha.isValid();
+      if (captcha) valid = () => captcha.isValid();
       if (dropdown) valid = () => !dropdown.dataset.required || Boolean(dropdown.value);
       const isEmpty = dropdown ? () => !dropdown.value : () => !control.value.trim();
       checks.push({
@@ -192,7 +211,7 @@ export default async function decorate(block) {
       item.append(error.el);
     }
     fields.append(item);
-  });
+  }));
   form.append(fields);
 
   const actions = document.createElement('div');
@@ -231,9 +250,7 @@ export default async function decorate(block) {
   const showType = () => {
     const type = selectedType();
     [...fields.children].forEach((item) => {
-      const itemTypes = JSON.parse(item.dataset.types || '[]');
-      const shown = !type || !itemTypes.length
-        || itemTypes.some((t) => t.toLowerCase() === type.toLowerCase());
+      const shown = !type || item.dataset.type === type;
       item.hidden = !shown;
       item.querySelectorAll('input, textarea, button').forEach((el) => { el.disabled = !shown; });
     });
@@ -265,8 +282,9 @@ export default async function decorate(block) {
       refresh();
     });
   });
-  const captchaCheck = checks.find((c) => c.field === captcha);
-  if (captcha && captchaCheck) captcha.onError = (message) => setState(captchaCheck, true, message);
+  checks.filter((c) => captchas.includes(c.field)).forEach((check) => {
+    check.field.onError = (message) => setState(check, true, message);
+  });
 
   form.addEventListener('submit', (e) => {
     // never a native submit: the details must not end up in a URL
@@ -277,7 +295,7 @@ export default async function decorate(block) {
       invalid[0]?.control.focus();
       return;
     }
-    captcha?.stopAudio();
+    captchas.forEach((c) => c.stopAudio());
     // the GST API is not available yet: the form is checked and confirmed on the page only
     const thanks = buildThanks();
     form.replaceWith(thanks);
@@ -286,6 +304,6 @@ export default async function decorate(block) {
 
   showType();
   block.replaceChildren(intro, form);
-  captcha?.load();
+  captchas.forEach((c) => c.load());
   await styles;
 }

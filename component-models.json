@@ -1622,14 +1622,6 @@
       {
         "component": "text",
         "valueType": "string",
-        "name": "types",
-        "label": "Form types",
-        "value": "",
-        "description": "Comma separated, e.g. \"Customer, Vendor\": shown as a switch above the fields. Leave blank or enter one type for no switch."
-      },
-      {
-        "component": "text",
-        "valueType": "string",
         "name": "submitLabel",
         "label": "Button label",
         "value": ""
@@ -1645,6 +1637,19 @@
         "name": "linkText",
         "label": "Contact Us link text",
         "value": ""
+      }
+    ]
+  },
+  {
+    "id": "gst-form-type",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "name",
+        "label": "Customer type",
+        "value": "",
+        "description": "Name shown on the switch, e.g. Customer or Vendor. Add the fields of this type inside it."
       }
     ]
   },
@@ -1725,14 +1730,6 @@
         "name": "required",
         "label": "Required",
         "value": true
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "types",
-        "label": "Shown for",
-        "description": "Form types this field is shown for, comma separated (e.g. \"Customer\"). Leave blank to show it for every type.",
-        "value": ""
       }
     ]
   },

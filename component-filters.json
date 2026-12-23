@@ -109,6 +109,12 @@
   {
     "id": "gst-form",
     "components": [
+      "gst-form-type"
+    ]
+  },
+  {
+    "id": "gst-form-type",
+    "components": [
       "gst-form-field"
     ]
   },

@@ -424,9 +424,24 @@
                   "name": "GST Form",
                   "model": "gst-form",
                   "filter": "gst-form",
-                  "types": "Customer, Vendor",
                   "submitLabel": "Submit",
                   "linkText": "Contact Us"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "GST Form Type",
+          "id": "gst-form-type",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "GST Form Type",
+                  "model": "gst-form-type",
+                  "filter": "gst-form-type"
                 }
               }
             }

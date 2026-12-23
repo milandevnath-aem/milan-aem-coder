@@ -1,4 +1,4 @@
-{
+﻿{
   "definitions": [
     {
       "title": "GST Form",
@@ -11,9 +11,24 @@
               "name": "GST Form",
               "model": "gst-form",
               "filter": "gst-form",
-              "types": "Customer, Vendor",
               "submitLabel": "Submit",
               "linkText": "Contact Us"
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "GST Form Type",
+      "id": "gst-form-type",
+      "plugins": {
+        "xwalk": {
+          "page": {
+            "resourceType": "core/franklin/components/block/v1/block/item",
+            "template": {
+              "name": "GST Form Type",
+              "model": "gst-form-type",
+              "filter": "gst-form-type"
             }
           }
         }
@@ -51,14 +66,6 @@
         {
           "component": "text",
           "valueType": "string",
-          "name": "types",
-          "label": "Form types",
-          "value": "",
-          "description": "Comma separated, e.g. \"Customer, Vendor\": shown as a switch above the fields. Leave blank or enter one type for no switch."
-        },
-        {
-          "component": "text",
-          "valueType": "string",
           "name": "submitLabel",
           "label": "Button label",
           "value": ""
@@ -74,6 +81,19 @@
           "name": "linkText",
           "label": "Contact Us link text",
           "value": ""
+        }
+      ]
+    },
+    {
+      "id": "gst-form-type",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "name",
+          "label": "Customer type",
+          "value": "",
+          "description": "Name shown on the switch, e.g. Customer or Vendor. Add the fields of this type inside it."
         }
       ]
     },
@@ -94,17 +114,50 @@
           "valueType": "string",
           "value": "text",
           "options": [
-            { "name": "Text", "value": "text" },
-            { "name": "Number (digits only)", "value": "number" },
-            { "name": "Letters and numbers", "value": "alphanumeric" },
-            { "name": "PAN", "value": "pan" },
-            { "name": "GSTIN / GST provisional ID", "value": "gstin" },
-            { "name": "Mobile number (+91)", "value": "tel" },
-            { "name": "Email", "value": "email" },
-            { "name": "Postal code", "value": "zip" },
-            { "name": "Dropdown", "value": "select" },
-            { "name": "Dropdown with search", "value": "search" },
-            { "name": "Captcha", "value": "captcha" }
+            {
+              "name": "Text",
+              "value": "text"
+            },
+            {
+              "name": "Number (digits only)",
+              "value": "number"
+            },
+            {
+              "name": "Letters and numbers",
+              "value": "alphanumeric"
+            },
+            {
+              "name": "PAN",
+              "value": "pan"
+            },
+            {
+              "name": "GSTIN / GST provisional ID",
+              "value": "gstin"
+            },
+            {
+              "name": "Mobile number (+91)",
+              "value": "tel"
+            },
+            {
+              "name": "Email",
+              "value": "email"
+            },
+            {
+              "name": "Postal code",
+              "value": "zip"
+            },
+            {
+              "name": "Dropdown",
+              "value": "select"
+            },
+            {
+              "name": "Dropdown with search",
+              "value": "search"
+            },
+            {
+              "name": "Captcha",
+              "value": "captcha"
+            }
           ]
         },
         {
@@ -121,14 +174,6 @@
           "name": "required",
           "label": "Required",
           "value": true
-        },
-        {
-          "component": "text",
-          "valueType": "string",
-          "name": "types",
-          "label": "Shown for",
-          "description": "Form types this field is shown for, comma separated (e.g. \"Customer\"). Leave blank to show it for every type.",
-          "value": ""
         }
       ]
     }
@@ -136,9 +181,11 @@
   "filters": [
     {
       "id": "gst-form",
-      "components": [
-        "gst-form-field"
-      ]
+      "components": ["gst-form-type"]
+    },
+    {
+      "id": "gst-form-type",
+      "components": ["gst-form-field"]
     }
   ]
 }
