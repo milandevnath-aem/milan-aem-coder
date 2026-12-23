@@ -529,6 +529,102 @@
     ]
   },
   {
+    "id": "dncform",
+    "fields": [
+      {
+        "component": "richtext",
+        "name": "text",
+        "value": "",
+        "label": "Heading",
+        "description": "Title (e.g. Do Not Call Form) and a short line below it.",
+        "valueType": "string"
+      },
+      {
+        "component": "richtext",
+        "name": "notes",
+        "value": "",
+        "label": "Notes",
+        "description": "Bulleted list shown in the grey box above the button.",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "submitLabel",
+        "label": "Button label",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "successMessage",
+        "label": "Success message",
+        "description": "Shown in place of the form after a successful submit.",
+        "value": ""
+      }
+    ]
+  },
+  {
+    "id": "dncform-field",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "label",
+        "label": "Label",
+        "value": ""
+      },
+      {
+        "component": "select",
+        "name": "kind",
+        "label": "Field type",
+        "valueType": "string",
+        "value": "text",
+        "options": [
+          {
+            "name": "Text",
+            "value": "text"
+          },
+          {
+            "name": "Dropdown",
+            "value": "select"
+          },
+          {
+            "name": "Mobile number (+91)",
+            "value": "tel"
+          },
+          {
+            "name": "Landline number",
+            "value": "landline"
+          },
+          {
+            "name": "Email",
+            "value": "email"
+          },
+          {
+            "name": "Captcha",
+            "value": "captcha"
+          }
+        ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "options",
+        "label": "Options",
+        "description": "Dropdown only: comma separated, e.g. Mr, Mrs, Ms, Dr.",
+        "value": ""
+      },
+      {
+        "component": "boolean",
+        "valueType": "boolean",
+        "name": "required",
+        "label": "Required",
+        "value": true
+      }
+    ]
+  },
+  {
     "id": "emi-calculator",
     "fields": [
       {

@@ -31,7 +31,8 @@
       "faq",
       "team",
       "branch-locator",
-      "lead-form"
+      "lead-form",
+      "dncform"
     ]
   },
   {
@@ -65,6 +66,12 @@
       "image",
       "button",
       "title"
+    ]
+  },
+  {
+    "id": "dncform",
+    "components": [
+      "dncform-field"
     ]
   },
   {
