@@ -257,7 +257,6 @@
     position: relative;
     overflow: hidden;
     box-sizing: border-box;
-    margin-inline: var(--fb-margin);
     padding: 44px 0 24px;
     min-height: 611px;
     border-radius: 52px;
@@ -382,7 +381,7 @@
 :where(.desktop-view) .section.columns-container:has(.columns.dropdown-cta) {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     min-height: 553px;
     padding: 48px 0 28px;
     border-radius: 20px;
@@ -391,11 +390,12 @@
 
 :where(.desktop-view) .section.columns-container:has(.columns.dropdown-cta) > div {
     width: 100%;
+    margin: 0;
 }
 
 :where(.desktop-view) .section.columns-container:has(.columns.dropdown-cta) .default-content-wrapper {
     text-align: left;
-    margin-bottom: 40px;
+    margin: 0 0 40px;
 }
 
 :where(.desktop-view) .columns.dropdown-cta > div {
