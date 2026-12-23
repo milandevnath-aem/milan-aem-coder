@@ -2633,7 +2633,7 @@
       {
         "component": "text",
         "valueType": "string",
-        "name": "Whatsapp Text",
+        "name": "whatsapp",
         "label": "Whatsapp Text",
         "description": "Optional. Shown at the bottom of the tile, e.g. a WhatsApp number.",
         "value": ""
