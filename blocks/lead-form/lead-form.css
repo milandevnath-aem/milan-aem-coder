@@ -458,7 +458,7 @@
 
 .lead-form button.button.primary:is(.lead-form-submit:disabled, .lead-form-validate[aria-disabled='true']) {
   border-color: #b2b2b2;
-  background-color: #b2b2b2;
+  background-color: var(--color-button-pills-default-bg-disabled);
   color: var(--muted-color);
 }
 
