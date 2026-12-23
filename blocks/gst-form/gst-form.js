@@ -150,7 +150,10 @@ export default async function decorate(block) {
 
   // Customer / Vendor (any number of types): a radio group, so the picked type is a form value too
   const types = formTypes.map((t) => t.name);
-  if (types.length > 1) {
+  // a single type needs no switch, but in the editor its element carries the instrumentation
+  // that lets authors select the type and add its fields
+  const authoring = formTypes.some((t) => t.row.hasAttribute('data-aue-resource'));
+  if (types.length > 1 || (types.length === 1 && authoring)) {
     const switcher = document.createElement('div');
     switcher.className = 'gst-form-types';
     switcher.setAttribute('role', 'radiogroup');
