@@ -940,7 +940,7 @@ main .section.bank-form .lead-form-goback {
   padding:0;
 }
 
-:where(.desktop-view) main .section.bank-form .lead-form-wrapper {
+:where(.desktop-view) main .section.bank-form .lead-form-wrapper,:where(.desktop-view) main .section.bank-form .cic-campaign-wrapper {
   margin:0;
   width: 55.84%;
   max-width: 660px;
@@ -960,7 +960,7 @@ main .section.brand p {
   font-size: var(--body-font-size-s);
   font-weight: 600;
   line-height: 20px;
-}
+} 
 
 :where(.desktop-view) main .section.brand {
   padding: var(--section-spacing) 0;

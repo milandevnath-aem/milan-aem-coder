@@ -572,6 +572,151 @@
     ]
   },
   {
+    "id": "cic-campaign",
+    "fields": [
+      {
+        "component": "select",
+        "name": "classes",
+        "label": "Variant",
+        "valueType": "string",
+        "value": "",
+        "description": "Campaign adds the captcha (loaded only in this variant).",
+        "options": [
+          {
+            "name": "Default",
+            "value": ""
+          },
+          {
+            "name": "Campaign (with captcha)",
+            "value": "campaign-component"
+          }
+        ]
+      },
+      {
+        "component": "richtext",
+        "name": "text",
+        "value": "",
+        "label": "Heading",
+        "description": "Title and a short line below it.",
+        "valueType": "string"
+      },
+      {
+        "component": "richtext",
+        "name": "disclaimer",
+        "value": "",
+        "label": "Disclaimer",
+        "description": "A bold label, an intro line and a numbered list. Only the first point shows until Read More is selected.",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "note",
+        "label": "Note above the button",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "submitLabel",
+        "label": "Button label",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "captchaLabel",
+        "label": "Captcha field label",
+        "description": "Label of the captcha field (Campaign variant only).",
+        "value": "",
+        "condition": {
+          "===": [
+            {
+              "var": "classes"
+            },
+            "campaign-component"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "cic-campaign-field",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "label",
+        "label": "Label",
+        "value": ""
+      },
+      {
+        "component": "select",
+        "name": "kind",
+        "label": "Field type",
+        "valueType": "string",
+        "value": "text",
+        "options": [
+          {
+            "name": "Text",
+            "value": "text"
+          },
+          {
+            "name": "Text (half width, pairs side by side on desktop)",
+            "value": "text-half"
+          },
+          {
+            "name": "Number only",
+            "value": "number-only"
+          },
+          {
+            "name": "Alphanumeric (letters and numbers, no special characters)",
+            "value": "alphanumeric"
+          },
+          {
+            "name": "Mobile number (+91)",
+            "value": "tel"
+          },
+          {
+            "name": "Email",
+            "value": "email"
+          },
+          {
+            "name": "Dropdown",
+            "value": "select"
+          },
+          {
+            "name": "Dropdown with search",
+            "value": "search"
+          }
+        ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "options",
+        "label": "Options",
+        "description": "Dropdowns: comma separated. Add a second line with a colon, e.g. Mumbai: Maharashtra.",
+        "value": ""
+      },
+      {
+        "component": "boolean",
+        "valueType": "boolean",
+        "name": "required",
+        "label": "Required",
+        "value": true
+      },
+      {
+        "component": "boolean",
+        "valueType": "boolean",
+        "name": "halfWidth",
+        "label": "Half width",
+        "description": "Two half-width fields in a row share one line.",
+        "value": false
+      }
+    ]
+  },
+  {
     "id": "columns",
     "fields": [
       {
@@ -589,7 +734,7 @@
         "label": "Rows"
       },
       {
-        "component": "select",
+        "component": "multiselect",
         "name": "classes",
         "label": "Variant",
         "valueType": "string",
@@ -606,6 +751,10 @@
           {
             "name": "Dropdown + CTA (list of links becomes a dropdown, button opens the selected link)",
             "value": "dropdown-cta"
+          },
+          {
+            "name": "Do not call (black link color and heading br in desktop)",
+            "value": "black-link"
           }
         ]
       }
