@@ -30,10 +30,6 @@
     overflow: hidden;
 }
 
-.offers .offers-item.no-bg-color p {
-    color: var(--color-status-neutral-secondary-default-text-base);
-}
-
 .offers .offers-item.no-bg-color {
     background-color: var(--color-button-primary-default-text-base);
     min-height: 0;
@@ -240,6 +236,10 @@
 .offers .offers-item.no-bg-color .offers-buttons {
     flex-direction: column;
     width: 100%;
+}
+
+.offers .offers-item.no-bg-color p {
+    color: var(--color-status-neutral-secondary-default-text-base);
 }
 
 :where(.desktop-view) .offers .offers-item.no-bg-color .offers-buttons {
