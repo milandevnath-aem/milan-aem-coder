@@ -91,6 +91,7 @@
                 "resourceType": "core/franklin/components/block/v1/block",
                 "template": {
                   "name": "Article Cards",
+                  "model": "article-cards",
                   "filter": "article-cards"
                 }
               }
@@ -168,6 +169,40 @@
                 "template": {
                   "name": "Card",
                   "model": "card"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "CIC Campaign",
+          "id": "cic-campaign",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "CIC Campaign",
+                  "model": "cic-campaign",
+                  "filter": "cic-campaign",
+                  "submitLabel": "Submit"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Form Field",
+          "id": "cic-campaign-field",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Form Field",
+                  "model": "cic-campaign-field",
+                  "kind": "text",
+                  "required": true
                 }
               }
             }
@@ -376,6 +411,73 @@
                 "template": {
                   "name": "Fragment",
                   "model": "fragment"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Grievance",
+          "id": "grievance",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "Grievance",
+                  "model": "grievance",
+                  "filter": "grievance"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "Grievance Item",
+          "id": "grievance-item",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Grievance Item",
+                  "model": "grievance-item"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "GST Form",
+          "id": "gst-form",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block",
+                "template": {
+                  "name": "GST Form",
+                  "model": "gst-form",
+                  "filter": "gst-form",
+                  "types": "Customer, Vendor",
+                  "submitLabel": "Submit",
+                  "linkText": "Contact Us"
+                }
+              }
+            }
+          }
+        },
+        {
+          "title": "GST Form Field",
+          "id": "gst-form-field",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "GST Form Field",
+                  "model": "gst-form-field",
+                  "kind": "text",
+                  "required": true
                 }
               }
             }

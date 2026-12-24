@@ -32,7 +32,10 @@
       "team",
       "branch-locator",
       "lead-form",
-      "dncform"
+      "dncform",
+      "cic-campaign",
+      "gst-form",
+      "grievance"
     ]
   },
   {
@@ -51,6 +54,12 @@
     "id": "cards",
     "components": [
       "card"
+    ]
+  },
+  {
+    "id": "cic-campaign",
+    "components": [
+      "cic-campaign-field"
     ]
   },
   {
@@ -96,6 +105,18 @@
     "id": "feature-cards",
     "components": [
       "feature-card"
+    ]
+  },
+  {
+    "id": "grievance",
+    "components": [
+      "grievance-item"
+    ]
+  },
+  {
+    "id": "gst-form",
+    "components": [
+      "gst-form-field"
     ]
   },
   {

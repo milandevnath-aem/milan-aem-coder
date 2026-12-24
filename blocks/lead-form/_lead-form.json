@@ -101,6 +101,7 @@
             { "name": "Mobile number (+91)", "value": "tel" },
             { "name": "Email", "value": "email" },
             { "name": "Postal code", "value": "zip" },
+            { "name": "Number only", "value": "number-only" },
             { "name": "Multi-line text", "value": "textarea" },
             { "name": "Dropdown", "value": "select" },
             { "name": "Dropdown with search", "value": "search" },

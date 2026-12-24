@@ -1,6 +1,17 @@
-import { moveInstrumentation } from '../../scripts/scripts.js';
+import { isModalLink, moveInstrumentation } from '../../scripts/scripts.js';
+import { CATEGORY_PICKED_EVENT } from '../../scripts/category-forms.js';
 import { createPicture } from '../../scripts/images.js';
-import { MEDIA, isDesktop } from '../../scripts/viewport.js';
+import { BREAKPOINTS, MEDIA, isDesktop } from '../../scripts/viewport.js';
+
+const TABLET_MEDIA = `(min-width: ${BREAKPOINTS.tabletPortrait}px) and (max-width: ${BREAKPOINTS.desktop}px)`;
+
+function prependImageSources(picture, img, media, width) {
+  const responsive = createPicture(img.src, '', false, [{ width }]);
+  const sources = [...responsive.querySelectorAll('source')];
+  sources.forEach((source) => { source.media = media; });
+  picture.prepend(...sources);
+  moveInstrumentation(img, sources[0]);
+}
 
 function styleTokens(cell) {
   if (!cell) return [];
@@ -81,7 +92,8 @@ function revealText(item) {
 
 /**
  * Full-width image + text rows.
- * Each row: image, optional mobile image, text, style (text side, text colour, image mode).
+ * Each row: image, mobile image, text, style, optional tablet image.
+ * Empty tablet image cells keep the existing fallback.
  * @param {Element} block The block element
  */
 export default function decorate(block) {
@@ -90,7 +102,7 @@ export default function decorate(block) {
     || Boolean(block.closest('.section.animate-text'));
   const list = document.createElement('ul');
   [...block.children].forEach((row, i) => {
-    const [imageCell, mobileCell, textCell, styleCell] = row.children;
+    const [imageCell, mobileCell, textCell, styleCell, tabletCell] = row.children;
     const item = document.createElement('li');
     item.className = 'feature-banner-item';
     moveInstrumentation(row, item);
@@ -100,6 +112,7 @@ export default function decorate(block) {
     if (tokens.includes('light-text')) item.classList.add('light-text');
     if (tokens.includes('dark-text')) item.classList.add('dark-text');
     if (tokens.includes('side')) item.classList.add('side-image');
+    if (tokens.includes('black-text')) item.classList.add('black-text');
 
     const img = imageCell?.querySelector('img');
     if (img) {
@@ -109,13 +122,12 @@ export default function decorate(block) {
       ]);
       const mobileImg = mobileCell?.querySelector('img');
       if (mobileImg) {
-        const mobile = createPicture(mobileImg.src, '', false, [{ width: '900' }]);
-        mobile.querySelectorAll('source').forEach((source) => {
-          source.media = MEDIA.mobile;
-          picture.prepend(source);
-        });
-        moveInstrumentation(mobileImg, picture.querySelector('source'));
+        prependImageSources(picture, mobileImg, MEDIA.mobile, '900');
         item.classList.add('has-mobile-image');
+      }
+      const tabletImg = tabletCell?.querySelector('img');
+      if (tabletImg) {
+        prependImageSources(picture, tabletImg, TABLET_MEDIA, '1600');
       }
       moveInstrumentation(img, picture.querySelector('img'));
       picture.classList.add('feature-banner-image');
@@ -139,5 +151,27 @@ export default function decorate(block) {
     if (animate) revealText(item);
     list.append(item);
   });
+  // The form preselects the hero's category, and a category picked in a form moves the hero's
+  // selector. Picks made in forms reached from a banner are kept away from the hero, so the
+  // next banner's form starts on the default again.
+  const keepHeroUnchanged = (e) => e.stopImmediatePropagation();
+  const openWithoutPrefill = async (e) => {
+    const link = e.target.closest('a[href]');
+    if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (!isModalLink(link.href)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const { openModal } = await import('../modal/modal.js');
+    const modal = await openModal(link.href);
+    if (!modal) return;
+    window.addEventListener(CATEGORY_PICKED_EVENT, keepHeroUnchanged, true);
+    modal.dialog.addEventListener('click', openWithoutPrefill);
+    modal.dialog.addEventListener('close', () => {
+      if (!document.querySelector('dialog.modal[open]')) {
+        window.removeEventListener(CATEGORY_PICKED_EVENT, keepHeroUnchanged, true);
+      }
+    });
+  };
+  list.addEventListener('click', openWithoutPrefill);
   block.replaceChildren(list);
 }

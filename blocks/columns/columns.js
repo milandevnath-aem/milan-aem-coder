@@ -40,8 +40,14 @@ export default function decorate(block) {
   // setup image columns
   [...block.children].forEach((row) => {
     [...row.children].forEach((col) => {
-      const pic = col.querySelector('picture');
-      if (pic) {
+      const pics = col.querySelectorAll('picture');
+      const pic = pics[0];
+      if (pics.length === 2) {
+        // desktop and mobile artwork in one column: first is desktop, second is mobile
+        col.classList.add('columns-img-col');
+        pics[0].querySelector('img')?.classList.add('desktop-img');
+        pics[1].querySelector('img')?.classList.add('mobile-img');
+      } else if (pic) {
         const picWrapper = pic.closest('div');
         if (picWrapper && picWrapper.children.length === 1) {
           // picture is only content in column

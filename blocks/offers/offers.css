@@ -61,8 +61,11 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    width: 100%;
     max-width: 481px;
+    min-width: 0;
     z-index: 1;
+    overflow-wrap: anywhere;
 }
 
 .offers .offers-content p {
@@ -94,7 +97,8 @@
 
 /* pill CTA: 192px wide, 12px (mobile) / 14px (desktop) vertical padding */
 .offers .offers-content a.button {
-    width: 192px;
+    width: 100%;
+    min-width: 192px;
     padding: 12px 15px;
     border-color: var(--color-button-primary-default-text-base);
     background-color: var(--color-button-primary-default-text-base);
@@ -133,7 +137,10 @@
 }
 
 /* dark text variant: copy turns #121212, buttons keep their own colours */
-.offers .offers-dark-text .offers-content :is(h1, h2, h3, h4, h5, h6, p:not(.button-wrapper)) {
+.offers
+    .offers-dark-text
+    .offers-content
+    :is(h1, h2, h3, h4, h5, h6, p:not(.button-wrapper)) {
     color: var(--color-text-primary-default-base);
 }
 
@@ -177,12 +184,48 @@
     color: var(--color-button-secondary-default-text-base);
 }
 
-.offers .offers-content > p:not(.offers-eyebrow, .button-wrapper) {
-    margin-top: 12px;
+.offers .offers-short:not(.no-bg-color) .offers-content .offers-buttons {
+    flex-wrap: nowrap;
+}
+
+.offers
+    .offers-short:not(.no-bg-color)
+    .offers-content
+    .offers-buttons
+    .button-wrapper {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.offers
+    .offers-short:not(.no-bg-color)
+    .offers-content
+    .offers-buttons
+    a.button {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+.offers .offers-content > p:not(.offers-eyebrow, .button-wrapper),
+.offers
+    .offers-content
+    > :is(h1, h2, h3, h4, h5, h6)
+    + :is(h2, h3, h4, h5, h6) {
+    margin-top: var(--spacing-md);
     font-size: var(--type-b2-size);
     font-weight: 500;
     line-height: var(--type-b2-line);
     letter-spacing: 0;
+}
+
+.offers
+    .offers-content
+    > :is(h1, h2, h3, h4, h5, h6)
+    + :is(h2, h3, h4, h5, h6) {
+    color: inherit;
 }
 
 .offers .offers-buttons {
@@ -208,9 +251,13 @@
     width: 100%;
 }
 
-:where(.desktop-view) .offers .offers-item.no-bg-color .offers-buttons .button-wrapper,
-:where(.desktop-view) .offers .offers-item.no-bg-color .offers-content .offers-buttons a.button {
-    width: auto;
+:where(.desktop-view)
+    .offers
+    .offers-item.no-bg-color
+    .offers-content
+    .offers-buttons
+    a.button {
+    width: 250px;
 }
 
 :where(.desktop-view) .offers .offers-item.no-bg-color {
@@ -237,9 +284,9 @@
     line-height: var(--type-bt2-line);
 }
 
-:where(.desktop-view) .offers .offers-short .offers-content h2 {
+/* :where(.desktop-view) .offers .offers-short .offers-content h2 {
     letter-spacing: -1px;
-}
+} */
 
 /* "Need help?" pill buttons: 12px + 14px inner padding (Figma) */
 .offers .offers-short .offers-content .offers-buttons a.button {
@@ -265,21 +312,97 @@
     min-height: 480px;
 }
 
+.offers .offers-item.offers-fixed-height .offers-content h2,
+.offers .offers-item.offers-fixed-height .offers-content h3 {
+    font-size: var(--type-headline-h6-font-size);
+    line-height: var(--type-headline-h6-line-height);
+    letter-spacing: var(--type-headline-h6-letter-spacing);
+    font-weight: var(--type-headline-h6-font-weight);
+}
+
 :where(.desktop-view) .offers .offers-item.offers-fixed-height {
     height: 460px;
     min-height: 460px;
     padding: 72px 92px 44px;
 }
 
-.offers .offers-item.offers-fixed-height .button-wrapper {
-    display: none;
+.offers .offers-item.offers-fixed-height .offers-content {
+    flex: 1;
 }
 
-.offers .offers-item.offers-fixed-height:hover .button-wrapper {
+.offers .offers-item.offers-fixed-height .button-wrapper {
+    display: block;
+    min-width: 100%;
+    margin-top: auto;
+}
+
+:where(.desktop-view) .offers .offers-item.offers-fixed-height .offers-content {
+    flex: 0 1 auto;
+}
+
+:where(.desktop-view) .offers .offers-item.offers-fixed-height .button-wrapper {
+    margin-top: var(--offers-cta-gap);
+    display: none;
+    min-width: 192px;
+}
+
+:where(.desktop-view)
+    .offers
+    .offers-item.offers-fixed-height:hover
+    .button-wrapper {
     display: block;
 }
 
-.remove-padding{
-    padding-left:0;
-    padding-right:0;
+.remove-padding {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+:where(.desktop-view)
+    .offers
+    .offers-item.careers-cta-250width
+    .offers-content
+    .offers-buttons
+    a.button {
+    width: 250px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+:where(.desktop-view)
+    .offers
+    .offers-item.careers-cta-250width
+    .offers-content {
+    max-width: 100%;
+}
+
+/*
+ * desktop (1680px and up, also the 1920 / 2560 designs): the type follows the global tokens
+ * (DF-1 title, BT-3 CTA, H2 disclaimer); CTAs stay 56px tall with the larger text and the
+ * half cards use their full text width (Figma 1680 / 1920 frames)
+ */
+:where([data-viewport="desktop"]) .offers .offers-content a.button {
+    padding-block: 13px;
+}
+
+:where([data-viewport="desktop"])
+    .offers
+    .offers-short
+    .offers-content
+    .offers-buttons
+    a.button {
+    padding: 13px 26px;
+}
+
+:where([data-viewport="desktop"]) .offers .offers-short .offers-content h2 {
+    letter-spacing: var(--type-display-ls);
+}
+
+:where([data-viewport="desktop"]) .offers .offers-half .offers-content {
+    width: 100%;
+    max-width: none;
+}
+
+.offers > ul:has(> .offers-fixed-height) {
+    gap: 12px;
 }

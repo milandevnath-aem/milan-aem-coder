@@ -37,7 +37,8 @@
     font-size: var(--type-display-medium-df-1-font-size);
     line-height: var(--type-display-medium-df-1-line-height);
     letter-spacing: -0.8px;
-    color: #121212;
+    font-weight: 500;
+    color: var(--color-text-primary-default-base);
 }
 
 .columns.about-us.columns.columns-split > div > div:first-child h2,
@@ -46,9 +47,37 @@
     letter-spacing: -0.8px;
 }
 
+.columns.columns-split > div > div:first-child h2 strong,
+.columns.columns-split > div > div:first-child h3 strong {
+    color: var(--color-text-secondary-default-base);
+    font-weight: 500;
+    display: block;
+}
+
+.columns.black-link.columns-split > div > div:first-child h2 strong,
+.columns.black-link.columns-split > div > div:first-child h3 strong {
+    display: inline;
+    color: var(--color-text-primary-default-base);
+}
+
+.columns.black-link.columns-split p a:any-link {
+    color: var(--color-text-secondary-default-base);
+    display: inline;
+    text-decoration: none;
+    font-size: var(--type-body-b3-font-size);
+    line-height: var(--type-body-b3-line-height);
+    letter-spacing: var(--type-body-b3-letter-spacing);
+    font-weight: var(--type-body-b3-font-weight);
+}
+
+:where(.desktop-view) .columns.black-link.columns-split > div > div:first-child h2 strong,
+:where(.desktop-view) .columns.black-link.columns-split > div > div:first-child h3 strong {
+    display: block;
+}
+
 :where(.desktop-view) .columns.columns-split > div > div:first-child h2,
 :where(.desktop-view) .columns.columns-split > div > div:first-child h3 {
-    letter-spacing: -0.1px;
+    letter-spacing: -1px;
 }
 
 .feature-cards-container .columns.columns-split > div > div:first-child h2 {
@@ -91,22 +120,40 @@
     margin-top: 80px;
 }
 
+.columns.columns-split p:has(a:any-link){
+    margin: var(--spacing-4xl) 0 0;
+}
+
 .columns.columns-split a:any-link {
     color: var(--color-brand-gradient-kotak-blue-default-2);
     text-decoration: underline;
     display: flex;
     gap: var(--spacing-lg);
     align-items: center;
-    font-size: var(--type-button-bt-2-font-size);
-    line-height: var(--type-button-bt-2-line-height);
-    letter-spacing: var(--type-button-bt-2-letter-spacing);
-    font-weight: var(--type-button-bt-2-font-weight);
+    font-size: var(--type-link-button-l2-font-size);
+    line-height: var(--type-link-button-l2-line-height);
+    letter-spacing: var(--type-link-button-l2-letter-spacing);
+    font-weight: var(--type-link-button-l2-font-weight);
 }
 
 .columns.columns-split a:any-link .icon {
+    box-sizing: border-box;
+    display: flex;
+    flex: 0 0 40px;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 40px;
     padding: 12px;
     border-radius: var(--spacing-md);
-    border: 1px solid var(--color-stroke-2-default);
+    background: var(--color-background-2-default-base);
+    box-shadow: inset 0 0 0 1px var(--color-stroke-2-default);
+}
+
+.columns.columns-split a:any-link .icon img {
+    display: block;
+    width: 16px;
+    height: 16px;
 }
 
 /* about-us website link: 40px icon box (16px globe) + underlined URL, 32px below the text */
@@ -192,4 +239,217 @@
 :where(.desktop-view) .columns.columns-split li {
     font-size: var(--heading-font-size-m);
     line-height: 28px;
+}
+
+.columns.dropdown-cta > div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 32px;
+}
+
+.section.columns-container:has(.columns.dropdown-cta) .default-content-wrapper {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+/* the image fills the whole section and the heading, dropdown and button sit on top of it */
+.section.columns-container:has(.columns.dropdown-cta) {
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    margin-inline: var(--fb-margin);
+    padding: 44px 0 24px;
+    min-height: 611px;
+    border-radius: 52px;
+}
+
+.section.columns-container:has(.columns.dropdown-cta) .default-content-wrapper,
+.columns.dropdown-cta > div > div:not(.columns-img-col) {
+    position: relative;
+    z-index: 1;
+}
+
+.columns.dropdown-cta > div > .columns-img-col {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    margin: 0;
+}
+
+.columns.dropdown-cta > div > .columns-img-col picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.columns.dropdown-cta > div > .columns-img-col p {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
+/* mobile artwork by default, desktop artwork from the desktop view */
+.columns.dropdown-cta .columns-img-col p:has(img.desktop-img) {
+    display: none;
+}
+
+:where(.desktop-view) .columns.dropdown-cta .columns-img-col p:has(img.desktop-img) {
+    display: block;
+}
+
+:where(.desktop-view) .columns.dropdown-cta .columns-img-col p:has(img.mobile-img) {
+    display: none;
+}
+
+.columns.dropdown-cta > div > .columns-img-col img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+}
+
+.columns.dropdown-cta .columns-img-col img.mobile-img {
+    object-position: center bottom;
+}
+
+.section.columns-container:has(.columns.dropdown-cta) .default-content-wrapper :is(h1, h2, h3, h4, h5, h6) {
+    color: var(--color-button-secondary-default-text-base);
+    font-family: var(--body-font-family);
+    font-size: var(--type-display-medium-df-1-font-size);
+    font-weight: var(--type-display-medium-df-1-font-weight);
+    line-height: var(--type-display-medium-df-1-line-height);
+    letter-spacing: var(--type-display-medium-df-1-letter-spacing);
+}
+
+.section.columns-container:has(.columns.dropdown-cta) .default-content-wrapper p {
+    color: var(--color-button-secondary-default-text-base);
+    font-family: var(--body-font-family);
+    font-size: var(--type-body-b2-font-size);
+    font-style: normal;
+    font-weight: var(--type-body-b2-font-weight);
+    line-height: var(--type-body-b2-line-height);
+    letter-spacing: var(--type-body-b2-letter-spacing);
+    margin-bottom: 0;
+}
+
+/* dropdown-cta: the authored list is replaced by a dropdown (scripts/text-dropdown.js) */
+.columns.dropdown-cta > div > div > ul {
+    display: none;
+}
+
+.columns.dropdown-cta .columns-dropdown {
+    position: relative;
+    z-index: 2;
+    margin: 0 0 20px;
+}
+
+.columns.dropdown-cta .columns-dropdown .dropdown-label {
+    font-size: var(--type-body-b1-font-size);
+    line-height: var(--type-body-b1-line-height);
+    font-weight: var(--type-body-b1-font-weight);
+    letter-spacing: var(--type-body-b1-letter-spacing);
+}
+
+.columns.dropdown-cta .columns-dropdown .dropdown-panel{
+    max-height: 292px;
+}
+
+.columns.dropdown-cta .columns-dropdown .dropdown-option-label {
+    font-size: var(--type-body-b3-font-size);
+    letter-spacing: var(--type-body-b3-letter-spacing);
+    line-height: var(--type-body-b3-line-height);
+    font-weight: var(--type-body-b3-font-weight);
+}
+
+/* beats ".columns img" so the chevron and tick keep their size */
+.columns.dropdown-cta .dropdown img {
+    width: 20px;
+    height: 20px;
+}
+
+.columns.dropdown-cta p.button-wrapper {
+    margin: 0;
+}
+
+.columns.dropdown-cta p.button-wrapper a.button {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 14px var(--spacing-3xl);
+}
+
+:where(.desktop-view) .section.columns-container:has(.columns.dropdown-cta) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 553px;
+    padding: 48px 0 28px;
+    border-radius: 20px;
+    margin-inline: 0;
+}
+
+:where(.desktop-view) .section.columns-container:has(.columns.dropdown-cta) > div {
+    width: 100%;
+}
+
+:where(.desktop-view) .section.columns-container:has(.columns.dropdown-cta) .default-content-wrapper {
+    text-align: left;
+    margin-bottom: 40px;
+}
+
+:where(.desktop-view) .columns.dropdown-cta > div {
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+:where(.desktop-view) .columns.dropdown-cta .columns-dropdown,
+:where(.desktop-view) .columns.dropdown-cta p.button-wrapper {
+    max-width: 320px;
+}
+
+:where(.desktop-view) .columns.dropdown-cta p.button-wrapper:hover {
+    border-color: inherit;
+}
+
+:where(.desktop-view) .columns.dropdown-cta .columns-dropdown .dropdown-panel{
+    max-height: 257px;
+    max-width: 320px;
+}
+
+/*
+ * desktop (1680px and up, also the 1920 / 2560 designs): the type steps up one size to the DLS
+ * desktop values, as in the Figma 1680 / 1920 reference frames; the layout is unchanged
+ */
+:where([data-viewport='desktop']) .columns.columns-split > div > div:first-child h2,
+:where([data-viewport='desktop']) .columns.columns-split > div > div:first-child h3 {
+    letter-spacing: var(--type-display-medium-df-1-letter-spacing);
+}
+
+:where([data-viewport='desktop']) .columns.about-us.columns.columns-split > div > div:first-child h2,
+:where([data-viewport='desktop']) .columns.about-us.columns.columns-split > div > div:first-child h3 {
+    line-height: 44px;
+    letter-spacing: var(--type-display-medium-df-1-letter-spacing);
+}
+
+:where([data-viewport='desktop']) .columns.columns-split p,
+:where([data-viewport='desktop']) .columns.columns-split li {
+    font-size: var(--type-body-b3-font-size);
+    line-height: var(--type-body-b3-line-height);
+}
+
+:where([data-viewport='desktop']) .section.columns-container:has(.columns.dropdown-cta) .default-content-wrapper :is(h1, h2, h3, h4, h5, h6) {
+    font-size: var(--type-display-size);
+    line-height: var(--type-display-line);
+    letter-spacing: var(--type-display-ls);
+}
+
+:where([data-viewport='desktop']) .section.columns-container:has(.columns.dropdown-cta) .default-content-wrapper p {
+    font-size: var(--type-body-b2-font-size);
+    line-height: var(--type-body-b2-line-height);
+}
+
+:where([data-viewport='desktop']) .columns.dropdown-cta .columns-dropdown .dropdown-label {
+    font-size: var(--type-headline-h1-font-size);
+    line-height: var(--type-headline-h1-line-height);
 }
