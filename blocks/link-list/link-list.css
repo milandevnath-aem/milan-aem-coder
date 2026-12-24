@@ -134,8 +134,8 @@
 }
 
 .link-list.bg-grey .link-list-row {
-  padding: 20px 16px;
-  border-radius: 24px;
+  padding: var(--spacing-2xl) var(--spacing-xl);
+  border-radius: var(--radius-2xl);
   background-color: var(--surface-color);
 }
 
