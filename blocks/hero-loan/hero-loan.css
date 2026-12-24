@@ -714,12 +714,6 @@
   pointer-events: none;
 }
 
-:where(.desktop-view) .hero-loan.no-form .hero-loan-slide::after {
-  background:
-      linear-gradient(0deg, rgb(0 0 0 / 50%) 0%, transparent 35%),
-      linear-gradient(90deg, rgb(0 0 0 / 45%) 0%, rgb(0 0 0 / 20%) 35%, transparent 60%);
-}
-
 :where(.desktop-view) .hero-loan.product .hero-loan-content {
   z-index: 1;
 }
