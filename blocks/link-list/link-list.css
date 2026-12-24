@@ -145,7 +145,7 @@
 }
 
 .link-list.bg-grey .link-list-has-image .link-list-row {
-  padding: 8px 16px 8px 8px;
+  padding: var(--spacing-md) var(--spacing-xl) var(--spacing-md) var(--spacing-md);
 }
 
 :where(.desktop-view) .link-list.bg-grey .link-list-has-image .link-list-row {
