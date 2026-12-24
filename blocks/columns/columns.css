@@ -54,12 +54,6 @@
     display: block;
 }
 
-.columns.black-link.columns-split > div > div:first-child h2 strong,
-.columns.black-link.columns-split > div > div:first-child h3 strong {
-    display: inline;
-    color: var(--color-text-primary-default-base);
-}
-
 .columns.black-link.columns-split p a:any-link {
     color: var(--color-text-secondary-default-base);
     display: inline;
@@ -68,11 +62,6 @@
     line-height: var(--type-body-b3-line-height);
     letter-spacing: var(--type-body-b3-letter-spacing);
     font-weight: var(--type-body-b3-font-weight);
-}
-
-:where(.desktop-view) .columns.black-link.columns-split > div > div:first-child h2 strong,
-:where(.desktop-view) .columns.black-link.columns-split > div > div:first-child h3 strong {
-    display: block;
 }
 
 :where(.desktop-view) .columns.columns-split > div > div:first-child h2,
