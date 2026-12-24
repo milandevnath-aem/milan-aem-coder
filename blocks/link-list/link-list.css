@@ -296,3 +296,17 @@
 :where(.desktop-view) .link-list.doc-list .link-list-has-image .link-list-row {
   padding: var(--spacing-2xl) var(--spacing-3xl);
 }
+
+/* inline-padding variant (mobile only): padding moves from the wrapper to the content */
+:root:not(.desktop-view) main > .section > .link-list-wrapper:has(> .link-list.inline-padding) {
+  padding-inline: 0;
+}
+
+:root:not(.desktop-view) .link-list.inline-padding .link-list-side,
+:root:not(.desktop-view) .link-list.inline-padding .link-list-intro {
+  padding-inline: 24px;
+}
+
+:root:not(.desktop-view) .link-list.inline-padding .link-list-main > ul {
+  padding-inline: 8px;
+}

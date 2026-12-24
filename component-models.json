@@ -2051,6 +2051,10 @@
           {
             "name": "Buttons (Read all / Read less toggle)",
             "value": "buttons"
+          },
+          {
+            "name": "LSP link inline padding",
+            "value": "inline-padding"
           }
         ]
       },

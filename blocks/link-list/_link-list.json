@@ -47,7 +47,8 @@
             { "name": "Grey background (cards)", "value": "bg-grey" },
             { "name": "Document list (grey cards with document icon)", "value": "doc-list" },
             { "name": "No background (divider list)", "value": "" },
-            { "name": "Buttons (Read all / Read less toggle)", "value": "buttons" }
+            { "name": "Buttons (Read all / Read less toggle)", "value": "buttons" },
+            { "name": "LSP link inline padding", "value": "inline-padding" }
           ]
         },
         {
