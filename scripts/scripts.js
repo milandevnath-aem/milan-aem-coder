@@ -208,6 +208,9 @@ export function decorateMain(main) {
   decorateSectionBackgrounds(main);
   // Dynamic Media references become images before blocks and buttons are decorated
   decorateDynamicMedia(main);
+  // pages authored as "DNC Form" carry the class dnc-form
+  main.querySelectorAll('.dnc-form').forEach((el) => 
+    el.classList.replace('dnc-form', 'dncform'));
   decorateBlocks(main);
   decorateButtons(main);
   // anchor for search results that link to a page's documents section (#documents)

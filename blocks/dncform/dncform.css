@@ -1,0 +1,385 @@
+.dncform {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.dncform .dropdown {
+  --dropdown-value-size: 16px;
+  --dropdown-value-line: 24px;
+}
+
+/* fields are 64px (68px desktop) tall: the error state is an inset outline, not a border */
+.dncform .dropdown-field {
+  border: 0;
+}
+
+.dncform .dropdown.is-filled .dropdown-label {
+  font-size: var(--type-body-b1-font-size);
+  line-height: var(--type-body-b1-line-height);
+  font-weight: var(--type-body-b1-font-weight);
+  letter-spacing: var(--type-body-b1-letter-spacing);
+}
+
+.dncform .dropdown.is-invalid .dropdown-field {
+  box-shadow: inset 0 0 0 1px #ff3938;
+}
+
+.dncform .dncform-intro h1,
+.dncform .dncform-intro h2 {
+  margin: 0 0 8px;
+  color: var(--text-color);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 40px;
+  letter-spacing: -0.8px;
+}
+
+.dncform .dncform-intro p {
+  margin: 0;
+  color: var(--muted-color);
+  font-size: var(--body-font-size-s);
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.dncform .dncform-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.dncform .dncform-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* a field and its error message */
+.dncform .dncform-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* text inputs: the label sits in the field and moves up once there is a value */
+.dncform .dncform-input {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  border-radius: 16px;
+  padding: 10px 20px;
+  background-color: var(--light-color);
+  cursor: text;
+}
+
+.dncform .dncform-input:focus-within {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 1px;
+}
+
+.dncform .dncform-input.is-invalid {
+  background-color: #fff6f6;
+  box-shadow: inset 0 0 0 1px #ff3938;
+}
+
+.dncform .dncform-control {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column-reverse;
+  gap: 4px;
+  min-width: 0;
+}
+
+.dncform .dncform-input input {
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text-color);
+  font-size: var(--type-headline-h4-font-size);
+  font-weight: var(--type-headline-h4-font-weight);
+  line-height: var(--type-headline-h4-line-height);
+  letter-spacing: var(--type-headline-h4-letter-spacing);
+  outline: none;
+  box-shadow: none;
+}
+
+/* browser autofill: keep the field's own background */
+.dncform .dncform-input input:autofill {
+  background-clip: text;
+  -webkit-text-fill-color: var(--text-color);
+  transition: background-color 0s 600000s, color 0s 600000s;
+}
+
+.dncform .dncform-label {
+  color: var(--muted-color);
+  font-size: var(--type-body-b1-font-size);
+  font-weight: var(--type-body-b1-font-weight);
+  line-height: var(--type-body-b1-line-height);
+  letter-spacing: var(--type-body-b1-letter-spacing);
+  transition: font-size 0.15s;
+}
+
+.dncform .dncform-input input:placeholder-shown:not(:focus) + .dncform-label {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--type-body-b3-font-size);
+  font-weight: var(--type-body-b3-font-weight);
+  line-height: var(--type-body-b3-line-height);
+  letter-spacing: var(--type-body-b3-letter-spacing);
+  pointer-events: none;
+}
+
+/* mobile number: "+91", divider, number; the raised label sits above both */
+.dncform .dncform-tel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  gap: 4px 8px;
+}
+
+.dncform .dncform-tel .dncform-control {
+  display: contents;
+}
+
+.dncform .dncform-tel .dncform-label {
+  grid-area: 1 / 1 / 2 / 3;
+}
+
+.dncform .dncform-tel .dncform-prefix {
+  grid-area: 2 / 1;
+}
+
+.dncform .dncform-tel input {
+  grid-area: 2 / 2;
+  min-width: 0;
+}
+
+.dncform .dncform-tel:has(input:placeholder-shown:not(:focus)) {
+  row-gap: 0;
+}
+
+.dncform .dncform-tel input:placeholder-shown:not(:focus) + .dncform-label {
+  position: static;
+  grid-area: 2 / 2;
+  transform: none;
+}
+
+.dncform .dncform-prefix {
+  border-right: 1px solid #dedede;
+  padding-right: 8px;
+  color: var(--text-color);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+/* field errors: text under the field, not colour alone */
+.dncform .dncform-error {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: #ff3938;
+  font-size: var(--body-font-size-s);
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.dncform .dncform-error[hidden] {
+  display: none;
+}
+
+.dncform .dncform-error::before {
+  content: '';
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  background: url('../../icons/alert.svg') center / contain no-repeat;
+}
+
+/* captcha: small screens image and tools on one row, the code field below */
+.dncform .dncform-captcha {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px 8px;
+}
+
+.dncform .dncform-captcha-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64px;
+  border-radius: 12px;
+  background: #f2f2f2;
+  overflow: hidden;
+}
+
+.dncform .dncform-captcha-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.dncform .dncform-captcha.is-loading .dncform-captcha-image {
+  display: none;
+}
+
+.dncform .dncform-captcha .dncform-input {
+  grid-column: 1 / -1;
+}
+
+.dncform .dncform-captcha-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dncform .dncform-icon-button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  border: 0;
+  border-radius: 8px;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dncform .dncform-icon-button img {
+  width: 23.33px;
+  height: 23.33px;
+}
+
+/* notes box and submit */
+.dncform .dncform-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.dncform .dncform-notes {
+  border-radius: 16px;
+  padding: 16px;
+  background-color: #efefef;
+  color: #4d4d4d;
+  font-size: var(--body-font-size-xs);
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.24px;
+}
+
+.dncform .dncform-notes p {
+  margin: 0;
+}
+
+.dncform .dncform-notes ul,
+.dncform .dncform-notes ol {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.dncform .dncform-notes li + li {
+  margin-top: 8px;
+}
+
+.dncform .dncform-submit {
+  width: 100%;
+}
+
+.dncform button.button.primary.dncform-submit[aria-disabled='true'] {
+  border-color: #b2b2b2;
+  background-color: #b2b2b2;
+  color: var(--muted-color);
+}
+
+/* success view replaces the whole form */
+.dncform .dncform-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 320px;
+  text-align: center;
+}
+
+.dncform .dncform-success img {
+  width: 48px;
+  height: 48px;
+}
+
+.dncform .dncform-success h2 {
+  margin: 0;
+  color: var(--text-color);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 36px;
+}
+
+.dncform .dncform-success h2:focus {
+  outline: none;
+}
+
+.dncform .dncform-success p {
+  margin: 0;
+  color: var(--muted-color);
+  font-size: var(--body-font-size-m);
+  font-weight: 500;
+  line-height: 24px;
+}
+
+:where(.desktop-view) .dncform {
+  gap: 40px;
+}
+
+:where(.desktop-view) .dncform .dncform-form {
+  gap: 40px;
+}
+
+:where(.desktop-view) .dncform .dncform-intro h1,
+:where(.desktop-view) .dncform .dncform-intro h2 {
+  font-size: 40px;
+  line-height: 48px;
+  letter-spacing: -1px;
+}
+
+:where(.desktop-view) .dncform .dncform-intro p {
+  font-size: var(--body-font-size-m);
+  line-height: 24px;
+}
+
+:where(.desktop-view) .dncform :is(.dncform-input, .dropdown-field) {
+  min-height: 68px;
+}
+
+@media (width >= 600px) {
+  .dncform .dncform-captcha {
+    grid-template-columns: auto auto 1fr;
+  }
+
+  .dncform .dncform-captcha-frame {
+    width: 168px;
+    height: 68px;
+  }
+
+  .dncform .dncform-captcha-tools {
+    margin-right: 8px;
+  }
+
+  .dncform .dncform-captcha .dncform-input {
+    grid-column: auto;
+  }
+}
