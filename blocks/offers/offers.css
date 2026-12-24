@@ -219,6 +219,7 @@
     font-weight: 500;
     line-height: var(--type-b2-line);
     letter-spacing: 0;
+    color: var(--color-text-primary-inverse-base);
 }
 
 .offers
@@ -318,6 +319,7 @@
     line-height: var(--type-headline-h6-line-height);
     letter-spacing: var(--type-headline-h6-letter-spacing);
     font-weight: var(--type-headline-h6-font-weight);
+    color: var(--color-text-primary-inverse-base);
 }
 
 :where(.desktop-view) .offers .offers-item.offers-fixed-height {
