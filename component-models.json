@@ -753,7 +753,7 @@
             "value": "dropdown-cta"
           },
           {
-            "name": "Do not call (black link color and heading br in desktop)",
+            "name": "Black color link",
             "value": "black-link"
           }
         ]
@@ -2051,6 +2051,10 @@
           {
             "name": "Buttons (Read all / Read less toggle)",
             "value": "buttons"
+          },
+          {
+            "name": "LSP link inline padding",
+            "value": "inline-padding"
           }
         ]
       },

@@ -115,8 +115,9 @@
   border-top: 1px solid var(--surface-color);
 }
 
-.link-list .link-list-has-image{
-  max-width: 660px;
+:where(.desktop-view) .link-list .link-list-has-image{
+  width: 660px;
+  max-width: 100%;
 }
 
 .link-list .link-list-has-image .link-list-row {
@@ -139,7 +140,8 @@
 }
 
 :where(.desktop-view) .link-list.bg-grey .link-list-row {
-  max-width: 660px;
+  width: 660px;
+  max-width: 100%;
 }
 
 .link-list.bg-grey .link-list-has-image .link-list-row {
@@ -170,8 +172,9 @@
   gap: var(--spacing-md);
 }
 
-.link-list.doc-list .link-list-item{
-  max-width: 660px;
+:where(.desktop-view) .link-list.doc-list .link-list-item{
+  width: 660px;
+  max-width: 100%;
 }
 
 .link-list.doc-list .link-list-item + .link-list-item {
@@ -234,7 +237,6 @@
   display: block;
   box-sizing: border-box;
   width: 100%;
-  max-width: 660px;
   margin-top: var(--spacing-4xl);
   padding: 14px var(--spacing-lg);
   border: 1px solid var(--color-button-pills-stroke-default-stroke-base);
@@ -249,12 +251,16 @@
   cursor: pointer;
 }
 
+:where(.desktop-view) .link-list .link-list-toggle{
+  max-width: 660px;
+}
+
 .link-list .link-list-note{
   box-sizing: border-box;
   padding: var(--spacing-xl) 18px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background-color: var(--surface-color);
-  margin-top: 40px;
+  margin-top: var(--spacing-5xl);
 }
 
 :where(.desktop-view) .link-list .link-list-note {
@@ -295,4 +301,22 @@
 :where(.desktop-view) .link-list.doc-list .link-list-row,
 :where(.desktop-view) .link-list.doc-list .link-list-has-image .link-list-row {
   padding: var(--spacing-2xl) var(--spacing-3xl);
+}
+
+/* inline-padding variant (mobile only): padding moves from the wrapper to the content */
+:root:not(.desktop-view) main > .section > .link-list-wrapper:has(> .link-list.inline-padding) {
+  padding-inline: 0;
+}
+
+:root:not(.desktop-view) .link-list.inline-padding .link-list-side,
+:root:not(.desktop-view) .link-list.inline-padding .link-list-intro {
+  padding-inline: 24px;
+}
+
+:root:not(.desktop-view) .link-list.inline-padding .link-list-main > ul {
+  padding-inline: 8px;
+}
+
+:root:not(.desktop-view) .link-list .link-list-note{
+  margin-inline: var(--spacing-2xl);
 }

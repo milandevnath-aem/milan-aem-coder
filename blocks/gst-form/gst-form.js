@@ -111,7 +111,9 @@ export default async function decorate(block) {
 
   const rows = [...block.children];
   const config = rows.filter((row) => row.children.length <= 1);
-  const fieldRows = rows.filter((row) => row.children.length > 1);
+  // rows without any authored value (empty leftovers) are not fields
+  const fieldRows = rows.filter((row) => row.children.length > 1
+    && [...row.children].some((cell) => cell.textContent.trim()));
   const [textRow, typesRow, submitRow, contactRow] = config;
 
   const intro = document.createElement('div');
@@ -225,8 +227,8 @@ export default async function decorate(block) {
       || check.field.querySelector('.lead-form-input') || check.field;
     box.classList.toggle('is-invalid', invalid);
   };
-  // the button stays focusable while the form is incomplete; submitting lists what is missing
-  const refresh = () => submit.setAttribute('aria-disabled', !isValid());
+  // Submit stays disabled (grey, as in the design) until every visible field is valid
+  const refresh = () => { submit.disabled = !isValid(); };
 
   const showType = () => {
     const type = selectedType();

@@ -54,12 +54,6 @@
     display: block;
 }
 
-.columns.black-link.columns-split > div > div:first-child h2 strong,
-.columns.black-link.columns-split > div > div:first-child h3 strong {
-    display: inline;
-    color: var(--color-text-primary-default-base);
-}
-
 .columns.black-link.columns-split p a:any-link {
     color: var(--color-text-secondary-default-base);
     display: inline;
@@ -68,11 +62,6 @@
     line-height: var(--type-body-b3-line-height);
     letter-spacing: var(--type-body-b3-letter-spacing);
     font-weight: var(--type-body-b3-font-weight);
-}
-
-:where(.desktop-view) .columns.black-link.columns-split > div > div:first-child h2 strong,
-:where(.desktop-view) .columns.black-link.columns-split > div > div:first-child h3 strong {
-    display: block;
 }
 
 :where(.desktop-view) .columns.columns-split > div > div:first-child h2,
@@ -120,13 +109,18 @@
     margin-top: 80px;
 }
 
-.columns.columns-split p:has(a:any-link){
+.columns.columns-split p:has(a:any-link) {
     margin: var(--spacing-4xl) 0 0;
 }
 
 .columns.columns-split a:any-link {
     color: var(--color-brand-gradient-kotak-blue-default-2);
     text-decoration: underline;
+    text-decoration-style: solid;
+    text-decoration-skip-ink: auto;
+    text-decoration-thickness: auto;
+    text-underline-offset: auto;
+    text-underline-position: from-font;
     display: flex;
     gap: var(--spacing-lg);
     align-items: center;
@@ -248,8 +242,8 @@
 }
 
 .section.columns-container:has(.columns.dropdown-cta) .default-content-wrapper {
-  text-align: center;
-  margin-bottom: 32px;
+    text-align: center;
+    margin-bottom: 32px;
 }
 
 /* the image fills the whole section and the heading, dropdown and button sit on top of it */
@@ -257,7 +251,6 @@
     position: relative;
     overflow: hidden;
     box-sizing: border-box;
-    margin-inline: var(--fb-margin);
     padding: 44px 0 24px;
     min-height: 611px;
     border-radius: 52px;
@@ -293,11 +286,17 @@
     display: none;
 }
 
-:where(.desktop-view) .columns.dropdown-cta .columns-img-col p:has(img.desktop-img) {
+:where(.desktop-view)
+    .columns.dropdown-cta
+    .columns-img-col
+    p:has(img.desktop-img) {
     display: block;
 }
 
-:where(.desktop-view) .columns.dropdown-cta .columns-img-col p:has(img.mobile-img) {
+:where(.desktop-view)
+    .columns.dropdown-cta
+    .columns-img-col
+    p:has(img.mobile-img) {
     display: none;
 }
 
@@ -312,7 +311,9 @@
     object-position: center bottom;
 }
 
-.section.columns-container:has(.columns.dropdown-cta) .default-content-wrapper :is(h1, h2, h3, h4, h5, h6) {
+.section.columns-container:has(.columns.dropdown-cta)
+    .default-content-wrapper
+    :is(h1, h2, h3, h4, h5, h6) {
     color: var(--color-button-secondary-default-text-base);
     font-family: var(--body-font-family);
     font-size: var(--type-display-medium-df-1-font-size);
@@ -321,7 +322,9 @@
     letter-spacing: var(--type-display-medium-df-1-letter-spacing);
 }
 
-.section.columns-container:has(.columns.dropdown-cta) .default-content-wrapper p {
+.section.columns-container:has(.columns.dropdown-cta)
+    .default-content-wrapper
+    p {
     color: var(--color-button-secondary-default-text-base);
     font-family: var(--body-font-family);
     font-size: var(--type-body-b2-font-size);
@@ -350,7 +353,7 @@
     letter-spacing: var(--type-body-b1-letter-spacing);
 }
 
-.columns.dropdown-cta .columns-dropdown .dropdown-panel{
+.columns.dropdown-cta .columns-dropdown .dropdown-panel {
     max-height: 292px;
 }
 
@@ -382,20 +385,25 @@
 :where(.desktop-view) .section.columns-container:has(.columns.dropdown-cta) {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     min-height: 553px;
     padding: 48px 0 28px;
     border-radius: 20px;
     margin-inline: 0;
 }
 
-:where(.desktop-view) .section.columns-container:has(.columns.dropdown-cta) > div {
+:where(.desktop-view)
+    .section.columns-container:has(.columns.dropdown-cta)
+    > div {
     width: 100%;
+    margin: 0;
 }
 
-:where(.desktop-view) .section.columns-container:has(.columns.dropdown-cta) .default-content-wrapper {
+:where(.desktop-view)
+    .section.columns-container:has(.columns.dropdown-cta)
+    .default-content-wrapper {
     text-align: left;
-    margin-bottom: 40px;
+    margin: 0 0 40px;
 }
 
 :where(.desktop-view) .columns.dropdown-cta > div {
@@ -412,8 +420,8 @@
     border-color: inherit;
 }
 
-:where(.desktop-view) .columns.dropdown-cta .columns-dropdown .dropdown-panel{
-    max-height: 257px;
+:where(.desktop-view) .columns.dropdown-cta .columns-dropdown .dropdown-panel {
+    max-height: 249px;
     max-width: 320px;
 }
 
@@ -421,35 +429,60 @@
  * desktop (1680px and up, also the 1920 / 2560 designs): the type steps up one size to the DLS
  * desktop values, as in the Figma 1680 / 1920 reference frames; the layout is unchanged
  */
-:where([data-viewport='desktop']) .columns.columns-split > div > div:first-child h2,
-:where([data-viewport='desktop']) .columns.columns-split > div > div:first-child h3 {
+:where([data-viewport="desktop"])
+    .columns.columns-split
+    > div
+    > div:first-child
+    h2,
+:where([data-viewport="desktop"])
+    .columns.columns-split
+    > div
+    > div:first-child
+    h3 {
     letter-spacing: var(--type-display-medium-df-1-letter-spacing);
 }
 
-:where([data-viewport='desktop']) .columns.about-us.columns.columns-split > div > div:first-child h2,
-:where([data-viewport='desktop']) .columns.about-us.columns.columns-split > div > div:first-child h3 {
+:where([data-viewport="desktop"])
+    .columns.about-us.columns.columns-split
+    > div
+    > div:first-child
+    h2,
+:where([data-viewport="desktop"])
+    .columns.about-us.columns.columns-split
+    > div
+    > div:first-child
+    h3 {
     line-height: 44px;
     letter-spacing: var(--type-display-medium-df-1-letter-spacing);
 }
 
-:where([data-viewport='desktop']) .columns.columns-split p,
-:where([data-viewport='desktop']) .columns.columns-split li {
+:where([data-viewport="desktop"]) .columns.columns-split p,
+:where([data-viewport="desktop"]) .columns.columns-split li {
     font-size: var(--type-body-b3-font-size);
     line-height: var(--type-body-b3-line-height);
 }
 
-:where([data-viewport='desktop']) .section.columns-container:has(.columns.dropdown-cta) .default-content-wrapper :is(h1, h2, h3, h4, h5, h6) {
+:where([data-viewport="desktop"])
+    .section.columns-container:has(.columns.dropdown-cta)
+    .default-content-wrapper
+    :is(h1, h2, h3, h4, h5, h6) {
     font-size: var(--type-display-size);
     line-height: var(--type-display-line);
     letter-spacing: var(--type-display-ls);
 }
 
-:where([data-viewport='desktop']) .section.columns-container:has(.columns.dropdown-cta) .default-content-wrapper p {
+:where([data-viewport="desktop"])
+    .section.columns-container:has(.columns.dropdown-cta)
+    .default-content-wrapper
+    p {
     font-size: var(--type-body-b2-font-size);
     line-height: var(--type-body-b2-line-height);
 }
 
-:where([data-viewport='desktop']) .columns.dropdown-cta .columns-dropdown .dropdown-label {
+:where([data-viewport="desktop"])
+    .columns.dropdown-cta
+    .columns-dropdown
+    .dropdown-label {
     font-size: var(--type-headline-h1-font-size);
     line-height: var(--type-headline-h1-line-height);
 }
