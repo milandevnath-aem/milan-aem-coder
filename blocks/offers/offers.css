@@ -218,6 +218,10 @@
     color: var(--color-text-primary-inverse-base);
 }
 
+.offers .offers-item:has(.no-bg-color) .offers-content p:not(.button-wrapper) {
+    color: var(--color-text-primary-inverse-base);
+}
+
 .offers
     .offers-content
     > :is(h1, h2, h3, h4, h5, h6)
