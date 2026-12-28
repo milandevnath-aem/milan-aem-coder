@@ -46,6 +46,8 @@ const MOBILE_PATTERN = /^[6-9]\d{9}$/;
  * - http:          the server answered with an error status (see `status`, `code`)
  * - bad-response:  the answer is not the expected JSON
  * - rejected:      the service said no (status is not "success"), e.g. a wrong OTP
+ * - kmpl:          KMPL answered but did not create the lead (HTTP status not 2xx, Status not
+ *                  SUCCESS or errorFlag E); see `status`, `kmplCode` (its errorCode), `requestId`
  * - encryption:    the OTP could not be encrypted (no public key for this site, no Web Crypto,
  *                  bad OTP_PUBLIC_KEYS key)
  * (a lead that was not created is an `http` error with status 502 and code LEAD_FAILED)
@@ -152,6 +154,11 @@ async function post(endpoint, body, signal = new AbortController().signal) {
     if (timedOut) throw new LeadApiError('timeout', `${name}: no answer in ${REQUEST_TIMEOUT_MS}ms`);
     if (signal.aborted) throw new LeadApiError('cancelled', `${name}: cancelled`);
     const answer = record(json);
+    // otp-verify: a body without a `code` field is KMPL's own answer, forwarded as it came (any
+    // HTTP status); a body with one is an AEM envelope and is handled below
+    if (endpoint === 'otpVerify' && typeof answer.code !== 'string') {
+      return { kmpl: true, httpStatus: response.status, body: answer };
+    }
     // code and message are shown or looked up: only text is kept
     const code = text(answer.code).toUpperCase();
     const serverMessage = text(answer.message);
@@ -168,7 +175,7 @@ async function post(endpoint, body, signal = new AbortController().signal) {
         code, serverMessage,
       });
     }
-    // the lead API's answer (otp-verify) is passed on as it is; anything else must be an object
+    // anything else must be an object (CarLease and DealerFinance: { Result, message })
     return answer.data ?? {};
   } catch (error) {
     // anything unexpected still reaches the caller as a LeadApiError
@@ -282,18 +289,14 @@ export async function verifyCaptcha(captcha, signal) {
 }
 
 /**
- * The lead id in a lead API answer: LeadId (TWL, LAP) or the Lead record of the Salesforce
- * composite (NewCarFinance).
- * @param {Object|string} data `data` of a successful otp-verify
- * @returns {string} '' when the answer has none
+ * Whether KMPL created the lead: an HTTP 2xx status, Status SUCCESS and an errorFlag that is
+ * not E (an error even on a 2xx).
+ * @param {{ httpStatus: number, body: Object }} answer KMPL's forwarded answer
+ * @returns {boolean}
  */
-function leadIdOf(data) {
-  const answer = record(data);
-  // the lead is created by now: a reply in another shape only means no id, never an error
-  const parts = Array.isArray(answer.compositeResponse) ? answer.compositeResponse : [];
-  const lead = parts.find((part) => record(part).referenceId === 'referLead');
-  return text(answer.LeadId) || text(answer.LeadNumber) || text(record(record(lead).body).id);
-}
+const kmplCreated = ({ httpStatus, body }) => httpStatus >= 200 && httpStatus < 300
+  && text(body.Status).toUpperCase() === 'SUCCESS'
+  && text(body.errorFlag).toUpperCase() !== 'E';
 
 /**
  * Keeps a created lead for analytics: window[LEAD_RESULT_KEY] and a LEAD_CREATED_EVENT on
@@ -312,6 +315,20 @@ function keepCreatedLead(lead) {
     console.warn('lead-api: the created lead could not be kept for analytics', error);
   }
   return created;
+}
+
+/**
+ * The KMPL lead with the number that received the OTP as its `data.mobile` (AEM refuses the
+ * lead, 400 MOBILE_MISMATCH, when they differ). A lead without `data` (CarLease, DealerFinance)
+ * is returned as it is.
+ * @param {Object} [lead] see buildLead in lead-payload.js
+ * @param {string} mobile ten-digit mobile number
+ * @returns {Object}
+ */
+function withMobile(lead, mobile) {
+  if (!lead) return {};
+  const { data } = lead;
+  return data && typeof data === 'object' ? { ...lead, data: { ...data, mobile } } : lead;
 }
 
 /**
@@ -411,23 +428,34 @@ export function createLeadSession({
     if (!credentials) {
       throw new LeadApiError('invalid-input', 'no OTP was generated');
     }
-    const data = await post('otpVerify', {
+    const answer = await post('otpVerify', {
       transactionId: credentials.transactionId,
       token: credentials.token,
       // encrypted with the bank public key; AEM forwards it unchanged, the bank decrypts it
       otp: await encryptOtp(otp),
       category: product,
-      lead: lead || {},
+      lead: withMobile(lead, mobile),
     }, controller.signal);
-    // the server answers success only when the lead API created the lead (Result "Success",
-    // a Salesforce composite without errors, or a 2xx answer); otherwise 502 LEAD_FAILED.
-    // `data` is the lead API's answer as it is.
+    let leadId = '';
+    let data = record(answer);
+    if (answer.kmpl) {
+      // KMPL's own answer: a created lead only when the status, Status and errorFlag all say so.
+      // Anything else is an error; the credentials are kept, so a retry (same requestId, as the
+      // lead is built once per session) can verify again (a KMPL rejection may not need a new OTP)
+      if (!kmplCreated(answer)) {
+        const { body, httpStatus } = answer;
+        throw new LeadApiError('kmpl', `otp-verify: KMPL refused the lead (HTTP ${httpStatus} ${text(body.Status)} ${text(body.errorCode)} ${text(body.errorDesc)})`, {
+          status: httpStatus, kmplCode: text(body.errorCode), requestId: text(body.requestId),
+        });
+      }
+      data = record(answer.body.data);
+      // can be null: the success step still shows
+      leadId = text(data.referenceNumber);
+    }
     // this OTP is used up: its credentials are wiped, a second validate is refused here
     if (otpCredentials === credentials) otpCredentials = null;
-    const created = keepCreatedLead({
-      leadId: leadIdOf(data), category: product, loanCategory,
-    });
-    return { ...created, stage: text(record(data).Stage), data };
+    const created = keepCreatedLead({ leadId, category: product, loanCategory });
+    return { ...created, stage: text(data.leadStatus), data };
   });
 
   return {

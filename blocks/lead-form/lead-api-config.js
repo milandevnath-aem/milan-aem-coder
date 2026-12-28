@@ -33,10 +33,12 @@ export const ENDPOINTS = {
    */
   otpGenerate: '/content/kotakmahindraprime-aem/in/en.otp-generate.json',
   /**
-   * { transactionId, otp, token, category, lead } -> { data: lead API response }
-   * One endpoint for every product (LAP, NewCarFinance, TWL): `category` picks the lead API
-   * (see PRODUCT_BY_CATEGORY). The server adds the OTP-verified mobile and its own fields
-   * (LeadSource, EnquiryType, TWL defaults...).
+   * { transactionId, otp, token, category, lead } -> KMPL's own answer, or an AEM envelope.
+   * LAP, TWL and NewCarFinance: `lead` is the complete KMPL payload ({ requestId, source,
+   * productType, data }, see buildLead); AEM encrypts it, forwards it unchanged to KMPL and
+   * returns KMPL's HTTP status and decrypted body as they came back (no `code` field).
+   * A body with a `code` field is an AEM envelope: an error, or the success of CarLease and
+   * DealerFinance (no KMPL call for those).
    */
   otpVerify: '/content/kotakmahindraprime-aem/in/en.otp-verify.json',
 };
@@ -122,40 +124,39 @@ export const MAX_RESENDS = 3;
 export const MAX_WRONG_OTPS = 3;
 
 /**
+ * KMPL's source, productType, portfolio and consentCode of each form (LAP, TWL, NewCarFinance)
+ * are still to be confirmed with KMPL. Until they are set in PRODUCT_BY_CATEGORY they are
+ * empty: buildLead warns in the console and KMPL will refuse the lead.
+ */
+const KMPL_TO_CONFIRM = {
+  source: '', productType: '', portfolio: '', consentCode: '',
+};
+
+/**
  * Loan category (as shown in "Select loan category") -> its API and its fixed lead values,
  * all in one place:
  * - api: the API the backend calls (NewCarFinance, TWL, LAP), sent as the `category` of the
  *   OTP validation (not part of `lead`)
+ * - kmpl: LAP, TWL and NewCarFinance only: the fixed values of the KMPL lead (`source`,
+ *   `productType`, `data.portfolio`, `data.consentCode`), see KMPL_TO_CONFIRM
  * - lead: fixed values added to `lead` as they are, after the form fields (so no form field
- *   can override them). Any key works here, e.g. NewCarFinance's `Product` or TWL's `product`.
+ *   can override them); only for a category without `kmpl`.
  * Matching ignores case, spaces and punctuation ("Two-Wheeler Loans" = "two wheeler loan").
  * A category that is not listed has no api, so the server refuses its lead. To connect one,
  * add a line here (and its keys in LEAD_KEYS_BY_PRODUCT); no other change is needed.
  */
 export const PRODUCT_BY_CATEGORY = {
-  'New Car Finance': { api: 'NewCarFinance', lead: { Product: 'New Car' } },
-  'Used Car & Re-finance': { api: 'NewCarFinance', lead: { Product: 'Used Car' } },
-  'Top-Up Loan': { api: 'NewCarFinance', lead: { Product: 'PL/KPTR' } },
+  'New Car Finance': { api: 'NewCarFinance', kmpl: { ...KMPL_TO_CONFIRM } },
+  'Used Car & Re-finance': { api: 'NewCarFinance', kmpl: { ...KMPL_TO_CONFIRM } },
+  'Top-Up Loan': { api: 'NewCarFinance', kmpl: { ...KMPL_TO_CONFIRM } },
+  // TWO_WHEELER and TW: the two-wheeler values of KMPL's sample request
   'Two-Wheeler Loan': {
     api: 'TWL',
-    lead: {
-      product: 'NEW TW',
-      loanType: 'Individual',
-      subSource: 'KMPL_WEB_LEADS',
-      leadSource: 'KMPL_WEB_LEADS',
-      stage: 'New',
-      portfolio: 'TW',
-      middleName: '',
-      salutation: 'MR',
-      status: 'New',
-    },
+    kmpl: { ...KMPL_TO_CONFIRM, productType: 'TWO_WHEELER', portfolio: 'TW' },
   },
-  // LAP: the form has no middle name, so it is sent empty
-  'Loan Against Property': {
-    api: 'LAP',
-    lead: { MiddleName: '', LeadSource: 'Website', EnquiryType: '000' },
-  },
-  // no fixed values: the form's "Select loan category" is sent as LoanCategory
+  'Loan Against Property': { api: 'LAP', kmpl: { ...KMPL_TO_CONFIRM } },
+  // no KMPL call for these two: their lead is the form's fields, as before
+  // (the form's "Select loan category" is sent as LoanCategory)
   'Car Lease': { api: 'CarLease' },
   'Dealer Finance': { api: 'DealerFinance' },
 };
@@ -194,23 +195,6 @@ export const CITY_SHEET_COLUMNS = {
  * the OTP. A product that is not listed sends every form field.
  */
 export const LEAD_KEYS_BY_PRODUCT = {
-  // required: FirstName, LastName, Location and Product (from PRODUCT_BY_CATEGORY)
-  NewCarFinance: {
-    FirstName: 'FirstName', LastName: 'LastName', Location: 'Location', Pincode: 'Pincode', Email: 'Email',
-  },
-  // required: firstName, lastName, businessLocation; the fixed values are in PRODUCT_BY_CATEGORY
-  TWL: {
-    FirstName: 'firstName',
-    LastName: 'lastName',
-    Location: 'businessLocation',
-    Email: 'email',
-    Mobile: 'mobileNumber',
-    Pincode: 'pinCodeCurrent',
-  },
-  // LeadSource, EnquiryType and MiddleName come from PRODUCT_BY_CATEGORY
-  LAP: {
-    FirstName: 'FirstName', LastName: 'LastName', Email: 'Email', Location: 'Location', Mobile: 'Phone',
-  },
   // AccountName is the form's "Account name" (a company)
   CarLease: {
     LoanCategory: 'LoanCategory',
@@ -237,6 +221,19 @@ export const LEAD_KEYS_BY_PRODUCT = {
     Location: 'Location',
     Pincode: 'Pincode',
   },
+};
+
+/**
+ * The `lead.data` of the KMPL lead (LAP, TWL, NewCarFinance): form value -> KMPL key. portfolio
+ * and consentCode come from PRODUCT_BY_CATEGORY (`kmpl`); mobile is the OTP's number, set by
+ * createLeadSession. A blank form field is left out.
+ */
+export const KMPL_DATA_KEYS = {
+  FirstName: 'firstName',
+  LastName: 'lastName',
+  Email: 'email',
+  Location: 'city',
+  Pincode: 'pincode',
 };
 
 /**

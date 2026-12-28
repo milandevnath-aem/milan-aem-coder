@@ -8,7 +8,7 @@
   keys (LEAD_KEYS_BY_PRODUCT in lead-api-config.js, see api.md).
 */
 import {
-  EXCLUDED_FIELDS, LEAD_FIELD_KEYS, LEAD_KEYS_BY_PRODUCT, PRODUCT_BY_CATEGORY,
+  EXCLUDED_FIELDS, KMPL_DATA_KEYS, LEAD_FIELD_KEYS, LEAD_KEYS_BY_PRODUCT, PRODUCT_BY_CATEGORY,
 } from './lead-api-config.js';
 
 /** "Two-Wheeler Loans", "two wheeler loan" -> "twowheelerloan" */
@@ -84,6 +84,44 @@ function readForm(form) {
 }
 
 /**
+ * A request id that is new for every submission (KMPL echoes it back, AEM logs it). The format
+ * is to be confirmed with KMPL.
+ * @returns {string} e.g. "REQ-1766917200000-1f3a9c2e"
+ */
+export function createRequestId() {
+  const random = typeof crypto?.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : Math.random().toString(16).slice(2).padEnd(8, '0');
+  return `REQ-${Date.now()}-${random.slice(0, 8)}`;
+}
+
+/**
+ * The complete KMPL lead (LAP, TWL, NewCarFinance), sent as it is by AEM. `data.mobile` is
+ * added by createLeadSession, which knows the number that receives the OTP.
+ * @param {Object<string, string>} all the form's values, see readForm
+ * @param {{ source: string, productType: string, portfolio: string, consentCode: string }} kmpl
+ *   the category's fixed values (PRODUCT_BY_CATEGORY)
+ * @returns {{ requestId: string, source: string, productType: string, data: Object }}
+ */
+function buildKmplLead(all, kmpl) {
+  const { source, productType, ...fixed } = kmpl;
+  const data = { ...fixed };
+  Object.entries(KMPL_DATA_KEYS).forEach(([from, to]) => {
+    // a blank field is left out
+    if (all[from]) data[to] = all[from];
+  });
+  const missing = Object.entries({ source, productType, ...fixed })
+    .filter(([, value]) => !value).map(([key]) => key);
+  if (missing.length) {
+    // eslint-disable-next-line no-console
+    console.warn(`lead-form: KMPL values still to be confirmed (PRODUCT_BY_CATEGORY): ${missing.join(', ')}`);
+  }
+  return {
+    requestId: createRequestId(), source, productType, data,
+  };
+}
+
+/**
  * The lead of a filled-in form.
  * Name fields are recognised by their autocomplete value, set from the label in lead-form.js:
  * "First name" = given-name, "Last name" = family-name, "Your name" = name. An "Account name"
@@ -92,15 +130,15 @@ function readForm(form) {
  * @param {HTMLFormElement} form
  * @param {string} category the picked loan category: its `api` picks the field keys (and is
  *   sent next to the lead as its `category`, see lead-api.js), its `lead` values are added
- * @returns {Object<string, string>} e.g. New Car Finance: { FirstName, LastName, Location,
- *   Pincode, Email, Product: "New Car" }; TWL: { firstName, lastName, businessLocation,
- *   email, mobileNumber, pinCodeCurrent, product: "NEW TW", loanType... };
- *   LAP: { FirstName, LastName, Email, Location, Phone, MiddleName, LeadSource, EnquiryType }
+ * @returns {Object} LAP, TWL, NewCarFinance: the KMPL lead { requestId, source, productType,
+ *   data: { portfolio, firstName, lastName, email, city, pincode, consentCode } }; Car Lease and
+ *   Dealer Finance: the form's fields under LEAD_KEYS_BY_PRODUCT
  */
 export function buildLead(form, category) {
   const all = readForm(form);
   // the category's fixed values last, so no form field can override them
-  const { api, lead: fixed = {} } = categoryFields(category);
+  const { api, lead: fixed = {}, kmpl } = categoryFields(category);
+  if (kmpl) return buildKmplLead(all, kmpl);
   const keys = LEAD_KEYS_BY_PRODUCT[api];
   if (!keys) return { ...all, ...fixed };
   const lead = {};
