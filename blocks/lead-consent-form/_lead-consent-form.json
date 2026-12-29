@@ -125,16 +125,10 @@
         },
         {
           "component": "richtext",
-          "name": "acknowledgement",
+          "name": "btnDescriptionText",
           "value": "",
-          "label": "Acknowledgement text",
-          "valueType": "string"
-        },
-        {
-          "component": "richtext",
-          "name": "withdrawal",
-          "value": "",
-          "label": "Withdrawal text",
+          "label": "Text above the button",
+          "description": "Acknowledgement and withdrawal text; one paragraph each.",
           "valueType": "string"
         },
         {
