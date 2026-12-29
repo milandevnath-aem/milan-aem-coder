@@ -2,9 +2,9 @@ import { moveInstrumentation } from '../../scripts/scripts.js';
 
 // order of the block's single-cell rows (see _lead-consent-form.json)
 const FIELDS = [
-  'title', 'noticeTitle', 'noticeSubtitle', 'showLabel', 'hideLabel',
+  'title', 'noticeHeading', 'noticeSubtitle', 'showLabel', 'hideLabel',
   'sharingLegend', 'marketingLegend', 'products',
-  'btnDescriptionText', 'buttonLabel', 'buttonLink',
+  'closing', 'buttonLabel', 'buttonLink',
 ];
 
 let uid = 0;
@@ -94,8 +94,8 @@ export default function decorate(block) {
   notice.className = 'lead-consent-form-notice';
   const noticeTitle = document.createElement('p');
   noticeTitle.className = 'lead-consent-form-notice-title';
-  noticeTitle.textContent = text('noticeTitle');
-  place('noticeTitle', noticeTitle);
+  noticeTitle.textContent = text('noticeHeading');
+  place('noticeHeading', noticeTitle);
   const noticeSubtitle = document.createElement('p');
   noticeSubtitle.className = 'lead-consent-form-notice-subtitle';
   noticeSubtitle.textContent = text('noticeSubtitle');
@@ -191,11 +191,11 @@ export default function decorate(block) {
   // closing text and button
   const actions = document.createElement('div');
   actions.className = 'lead-consent-form-actions';
-  const closingCell = rowOf('btnDescriptionText')?.firstElementChild;
+  const closingCell = rowOf('closing')?.firstElementChild;
   if (closingCell?.textContent.trim()) {
     const closing = document.createElement('div');
     closing.className = 'lead-consent-form-text';
-    place('btnDescriptionText', closing);
+    place('closing', closing);
     while (closingCell.firstChild) closing.append(closingCell.firstChild);
     actions.append(closing);
   }

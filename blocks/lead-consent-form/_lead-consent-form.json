@@ -61,7 +61,7 @@
         {
           "component": "text",
           "valueType": "string",
-          "name": "noticeTitle",
+          "name": "noticeHeading",
           "label": "Notice title",
           "value": ""
         },
@@ -112,7 +112,7 @@
         },
         {
           "component": "richtext",
-          "name": "btnDescriptionText",
+          "name": "closing",
           "value": "",
           "label": "Text above the button",
           "description": "Acknowledgement and withdrawal text; one paragraph each.",
