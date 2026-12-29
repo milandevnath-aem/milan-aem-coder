@@ -255,8 +255,10 @@
 }
 
 .lead-consent-form .lead-consent-form-apply {
+  box-sizing: border-box;
   width: 100%;
   margin: 8px 0 0;
+  text-align: center;
 }
 
 @media (width >= 900px) {

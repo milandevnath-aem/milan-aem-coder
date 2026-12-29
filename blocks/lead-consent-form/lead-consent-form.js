@@ -4,7 +4,7 @@ import { moveInstrumentation } from '../../scripts/scripts.js';
 const FIELDS = [
   'title', 'noticeTitle', 'noticeSubtitle', 'showLabel', 'hideLabel',
   'sharingLegend', 'marketingLegend', 'products',
-  'btnDescriptionText', 'buttonLabel',
+  'btnDescriptionText', 'buttonLabel', 'buttonLink',
 ];
 
 let uid = 0;
@@ -199,8 +199,11 @@ export default function decorate(block) {
     while (closingCell.firstChild) closing.append(closingCell.firstChild);
     actions.append(closing);
   }
-  const apply = document.createElement('button');
-  apply.type = 'button';
+  // a link makes the button an anchor, so it opens the page or modal like any other link
+  const href = rowOf('buttonLink')?.querySelector('a')?.getAttribute('href');
+  const apply = document.createElement(href ? 'a' : 'button');
+  if (href) apply.href = href;
+  else apply.type = 'button';
   apply.className = 'button primary lead-consent-form-apply';
   apply.textContent = text('buttonLabel');
   place('buttonLabel', apply);

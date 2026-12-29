@@ -27,8 +27,8 @@ module.exports = {
       // lead form: heading, disclaimer, note, button label, category forms
       'lead-form': 5,
       // lead consent form: heading, notice (heading, subtitle, 2 links), 2 group titles,
-      // products, closing text, button label
-      'lead-consent-form': 10,
+      // products, closing text, button label, button link
+      'lead-consent-form': 11,
       // CIC campaign: variant, heading, disclaimer, note, button label, captcha label
       'cic-campaign': 6,
       // CIC campaign fields: label, type, options, required, half width

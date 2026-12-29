@@ -1972,6 +1972,12 @@
         "name": "buttonLabel",
         "label": "Button label",
         "value": ""
+      },
+      {
+        "component": "aem-content",
+        "name": "buttonLink",
+        "label": "Button link",
+        "description": "Page or modal the button opens. Leave empty to only send the choices."
       }
     ]
   },
