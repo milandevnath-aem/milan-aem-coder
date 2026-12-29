@@ -124,9 +124,9 @@ export const MAX_RESENDS = 3;
 export const MAX_WRONG_OTPS = 3;
 
 /**
- * KMPL's source, productType, portfolio and consentCode of each form (LAP, TWL, NewCarFinance)
- * are still to be confirmed with KMPL. Until they are set in PRODUCT_BY_CATEGORY they are
- * empty: buildLead warns in the console and KMPL will refuse the lead.
+ * KMPL's `source` and `consentCode` are still to be confirmed (productType and portfolio are
+ * set per category below). Until they are set in PRODUCT_BY_CATEGORY they are empty: buildLead
+ * warns in the console and KMPL will refuse the lead. An empty portfolio (LAP) is left out.
  */
 const KMPL_TO_CONFIRM = {
   source: '', productType: '', portfolio: '', consentCode: '',
@@ -146,15 +146,28 @@ const KMPL_TO_CONFIRM = {
  * add a line here (and its keys in LEAD_KEYS_BY_PRODUCT); no other change is needed.
  */
 export const PRODUCT_BY_CATEGORY = {
-  'New Car Finance': { api: 'NewCarFinance', kmpl: { ...KMPL_TO_CONFIRM } },
-  'Used Car & Re-finance': { api: 'NewCarFinance', kmpl: { ...KMPL_TO_CONFIRM } },
-  'Top-Up Loan': { api: 'NewCarFinance', kmpl: { ...KMPL_TO_CONFIRM } },
-  // TWO_WHEELER and TW: the two-wheeler values of KMPL's sample request
+  // productType and portfolio: KMPL's table. The PV campaign portfolio ("PV" instead of "CF"
+  // for NCF_CAR_FINANCE and OCF_CAR_FINANCE) is not wired yet: how a campaign is told is open
+  'New Car Finance': {
+    api: 'NewCarFinance', kmpl: { ...KMPL_TO_CONFIRM, productType: 'NCF_CAR_FINANCE', portfolio: 'CF' },
+  },
+  'Used Car & Re-finance': {
+    api: 'NewCarFinance', kmpl: { ...KMPL_TO_CONFIRM, productType: 'OCF_CAR_FINANCE', portfolio: 'CF' },
+  },
+  'Top-Up Loan': {
+    api: 'NewCarFinance', kmpl: { ...KMPL_TO_CONFIRM, productType: 'CAR_TOP_UP_LOAN', portfolio: 'CF' },
+  },
   'Two-Wheeler Loan': {
     api: 'TWL',
     kmpl: { ...KMPL_TO_CONFIRM, productType: 'TWO_WHEELER', portfolio: 'TW' },
   },
-  'Loan Against Property': { api: 'LAP', kmpl: { ...KMPL_TO_CONFIRM } },
+  // "Top-Up Loan" above is the car top-up; the two-wheeler one is its own category
+  'Two-Wheeler Top-Up Loan': {
+    api: 'TWL',
+    kmpl: { ...KMPL_TO_CONFIRM, productType: 'TWO_WHEELER_TOP_UP', portfolio: 'TW' },
+  },
+  // LAP has no portfolio in KMPL's table: it is left out of the lead
+  'Loan Against Property': { api: 'LAP', kmpl: { ...KMPL_TO_CONFIRM, productType: 'LAP' } },
   // no KMPL call for these two: their lead is the form's fields, as before
   // (the form's "Select loan category" is sent as LoanCategory)
   'Car Lease': { api: 'CarLease' },
@@ -235,6 +248,14 @@ export const KMPL_DATA_KEYS = {
   Location: 'city',
   Pincode: 'pincode',
 };
+
+/**
+ * The PII fields of `lead.data` (KMPL lead) that are Base64 encoded (UTF-8, standard Base64)
+ * before they are sent; the rest of the lead stays plain and the BE AES-encrypts the lead.
+ * Base64 only hides the text, it is not encryption: the BE decodes these (it needs `mobile`
+ * for its MOBILE_MISMATCH check) and the encryption is the BE's.
+ */
+export const PII_FIELDS = ['firstName', 'lastName', 'mobile', 'email', 'city', 'pincode'];
 
 /**
  * Form field name -> key in `lead`. The field name is the label in lower case with dashes

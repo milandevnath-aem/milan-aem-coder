@@ -8,7 +8,8 @@
   keys (LEAD_KEYS_BY_PRODUCT in lead-api-config.js, see api.md).
 */
 import {
-  EXCLUDED_FIELDS, KMPL_DATA_KEYS, LEAD_FIELD_KEYS, LEAD_KEYS_BY_PRODUCT, PRODUCT_BY_CATEGORY,
+  EXCLUDED_FIELDS, KMPL_DATA_KEYS, LEAD_FIELD_KEYS, LEAD_KEYS_BY_PRODUCT, PII_FIELDS,
+  PRODUCT_BY_CATEGORY,
 } from './lead-api-config.js';
 
 /** "Two-Wheeler Loans", "two wheeler loan" -> "twowheelerloan" */
@@ -83,6 +84,26 @@ function readForm(form) {
   return { ...fields, ...names, Name: [names.FirstName, names.LastName].filter(Boolean).join(' ') };
 }
 
+/** text -> standard Base64 of its UTF-8 bytes (names can have non-ASCII letters) */
+const encodeText = (value) => btoa(String.fromCharCode(...new TextEncoder().encode(String(value))));
+
+/**
+ * The KMPL lead with the PII fields of `data` (PII_FIELDS) Base64 encoded, e.g. mobile
+ * "7283893639" -> "NzI4Mzg5MzYzOQ==". Other fields are untouched. A lead without `data`
+ * (CarLease, DealerFinance) is returned as it is.
+ * @param {Object} lead see buildLead; `data.mobile` must already be set
+ * @returns {Object} a new lead, the given one is not changed
+ */
+export function encodeLeadPii(lead) {
+  const { data } = lead || {};
+  if (!data || typeof data !== 'object') return lead;
+  const encoded = { ...data };
+  PII_FIELDS.forEach((key) => {
+    if (typeof encoded[key] === 'string' && encoded[key]) encoded[key] = encodeText(encoded[key]);
+  });
+  return { ...lead, data: encoded };
+}
+
 /**
  * A request id that is new for every submission (KMPL echoes it back, AEM logs it). The format
  * is to be confirmed with KMPL.
@@ -105,12 +126,13 @@ export function createRequestId() {
  */
 function buildKmplLead(all, kmpl) {
   const { source, productType, ...fixed } = kmpl;
-  const data = { ...fixed };
+  // an empty value is left out: LAP has no portfolio (an unset consentCode is warned about below)
+  const data = Object.fromEntries(Object.entries(fixed).filter(([, value]) => value));
   Object.entries(KMPL_DATA_KEYS).forEach(([from, to]) => {
     // a blank field is left out
     if (all[from]) data[to] = all[from];
   });
-  const missing = Object.entries({ source, productType, ...fixed })
+  const missing = Object.entries({ source, productType, consentCode: fixed.consentCode })
     .filter(([, value]) => !value).map(([key]) => key);
   if (missing.length) {
     // eslint-disable-next-line no-console

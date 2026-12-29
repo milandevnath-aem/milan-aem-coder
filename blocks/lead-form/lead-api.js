@@ -30,6 +30,7 @@ import {
   OTP_KEY_HOSTS, OTP_LENGTH, OTP_PUBLIC_KEYS, REQUEST_HEADERS, REQUEST_TIMEOUT_MS,
   SERVER_MESSAGE_CODES,
 } from './lead-api-config.js';
+import { encodeLeadPii } from './lead-payload.js';
 
 export {
   CAPTCHA_LENGTH, OTP_LENGTH, OTP_VALID_MS, RESEND_SECONDS,
@@ -434,7 +435,8 @@ export function createLeadSession({
       // encrypted with the bank public key; AEM forwards it unchanged, the bank decrypts it
       otp: await encryptOtp(otp),
       category: product,
-      lead: withMobile(lead, mobile),
+      // the mobile is set first, then the PII fields are Base64 encoded (the BE decodes them)
+      lead: encodeLeadPii(withMobile(lead, mobile)),
     }, controller.signal);
     let leadId = '';
     let data = record(answer);

@@ -4,6 +4,9 @@ This document describes the lead form ("Start Your Loan Journey Today") from the
 is created in Salesforce: which files do what, which requests are sent, what each request contains, and how errors are
 handled.
 
+> **Note:** LAP, TWL and NewCarFinance now send the complete KMPL lead and get KMPL's own answer back. Sections
+> 4.4 and 5 are updated for that; the full detail is in `KMPL-LEAD-FLOW.md`.
+
 Backend side (OSGi configs, API profiles, secrets): see `OSGI-CONFIGURATION.md` and `ENVIRONMENT-VARIABLES.md` in the
 AEM backend repository.
 
@@ -193,17 +196,18 @@ error does not count.
     "token": "...",
     "otp": "a1gzX2FRLTk...Zz0",
     "category": "NewCarFinance",
-    "lead": { "FirstName": "...", "LastName": "...", "Email": "...", "Pincode": "...", "Location": "...", "Product": "New Car Finance" }
+    "lead": { "requestId": "REQ-...", "source": "...", "productType": "NCF_CAR_FINANCE", "data": { "portfolio": "CF", "firstName": "<Base64>", "...": "..." } }
   }
   ```
 - `otp` is the OTP encrypted with the bank's RSA public key (RSA-OAEP SHA-256), Base64 encoded twice as the bank
   expects: ciphertext -> standard Base64 text -> URL-safe Base64 (no padding) of that text. 459 characters, only
   `A-Z a-z 0-9 - _`. AEM forwards it unchanged; the bank decodes URL-safe, then standard Base64, then decrypts.
   Details in `lead-api-config.js` (`OTP_PUBLIC_KEYS`).
-- The backend verifies the OTP, picks the lead API from `category`, adds the **verified mobile** and its own fields, and
-  calls Salesforce. It answers `success` only when the lead was really created; otherwise HTTP 502 `LEAD_FAILED`.
-- Response `data` is the lead API's own answer. The lead id is read from `LeadId` / `LeadNumber` (LAP, TWL) or the
-  `referLead` part of the Salesforce composite response (NewCarFinance).
+- The backend verifies the OTP, checks `lead.data.mobile` against the OTP number, AES-encrypts the lead and sends it
+  to KMPL (LAP, TWL, NewCarFinance), then returns KMPL's own HTTP status and body. CarLease and DealerFinance get the
+  AEM success envelope. See `KMPL-LEAD-FLOW.md`.
+- The lead is created only when the HTTP status is 2xx, `Status` is `SUCCESS` and `errorFlag` is not `E`; the lead id
+  is `data.referenceNumber` (can be null).
 - After success the `transactionId` and `token` are wiped, so the same OTP is never sent twice, and Validate stays
   disabled.
 
@@ -222,79 +226,47 @@ error does not count.
 
 ### 5.1 Loan category -> product (`PRODUCT_BY_CATEGORY`)
 
-| Loan category in the form | `category` sent | Extra `lead` field |
-|---|---|---|
-| New Car Finance | `NewCarFinance` | `Product: "New Car Finance"` |
-| Used Car & Re-finance | `NewCarFinance` | `Product: "Used Car"` |
-| Top-Up Loan | `NewCarFinance` | `Product: "PL/KPTR"` |
-| Two-Wheeler Loan | `TWL` | - |
-| Loan Against Property | `LAP` | - |
-| Car Lease | `CarLease` | - |
-| Dealer Finance | `DealerFinance` | - |
+| Loan category in the form | `category` sent | KMPL `productType` | `portfolio` |
+|---|---|---|---|
+| New Car Finance | `NewCarFinance` | `NCF_CAR_FINANCE` | `CF` |
+| Used Car & Re-finance | `NewCarFinance` | `OCF_CAR_FINANCE` | `CF` |
+| Top-Up Loan (car) | `NewCarFinance` | `CAR_TOP_UP_LOAN` | `CF` |
+| Two-Wheeler Loan | `TWL` | `TWO_WHEELER` | `TW` |
+| Two-Wheeler Top-Up Loan | `TWL` | `TWO_WHEELER_TOP_UP` | `TW` |
+| Loan Against Property | `LAP` | `LAP` | none |
+| Car Lease | `CarLease` | no KMPL call | - |
+| Dealer Finance | `DealerFinance` | no KMPL call | - |
+
+The PV campaign portfolio (`PV` instead of `CF` for New Car Finance and Used Car & Re-finance) is not wired yet.
 
 Matching ignores case, spaces and punctuation ("Two-Wheeler Loans" = "two wheeler loan").
 
-### 5.2 Form field -> lead key (`LEAD_KEYS_BY_PRODUCT`)
+### 5.2 The KMPL lead (LAP, TWL, NewCarFinance)
 
-The form is first read into common names (`FirstName`, `LastName`, `Email`, `Location` from City, `Pincode` from
-Zip / Postal code). Then only the keys the product's API takes are kept, renamed for that API. Blank fields are left
-out.
+For these three the browser builds the complete KMPL lead (`buildLead` in `lead-payload.js`):
 
-| Form value | LAP | NewCarFinance | TWL |
-|---|---|---|---|
-| First name | `FirstName` | `FirstName` | `firstName` |
-| Last name | `LastName` | `LastName` | `lastName` |
-| Email | `Email` | `Email` | `email` |
-| City | `Location` | `Location` | `businessLocation` |
-| Zip / Postal code | - | `Pincode` | - |
-| Product (from 5.1) | - | `Product` | - |
-
-**Name fields:** a form with "First name" + "Last name" sends them as they are; a form with one "Your name" field is
-split at the first space ("Asha Rao Kulkarni" -> `FirstName: "Asha"`, `LastName: "Rao Kulkarni"`).
-
-**Never sent in `lead`:** the mobile number (the backend adds the OTP-verified one), the captcha.
-
-### 5.3 Example `otp-verify` bodies
-
-**Loan Against Property**
 ```json
 {
-  "transactionId": "TXN...", "token": "...", "otp": "123456",
-  "category": "LAP",
-  "lead": { "FirstName": "Test", "LastName": "User", "Email": "test@example.com", "Location": "Mumbai" }
-}
-```
-
-**New Car Finance**
-```json
-{
-  "transactionId": "TXN...", "token": "...", "otp": "123456",
-  "category": "NewCarFinance",
-  "lead": {
-    "FirstName": "Test", "LastName": "User", "Location": "Mumbai", "Pincode": "400067",
-    "Email": "test@example.com", "Product": "New Car Finance"
+  "requestId": "REQ-<timestamp>-<8 chars>",
+  "source": "<KMPL source>",
+  "productType": "TWO_WHEELER",
+  "data": {
+    "portfolio": "TW", "consentCode": "<KMPL consentCode>",
+    "firstName": "...", "lastName": "...", "mobile": "...", "email": "...", "city": "...", "pincode": "..."
   }
 }
 ```
 
-**Two-Wheeler Loan**
-```json
-{
-  "transactionId": "TXN...", "token": "...", "otp": "123456",
-  "category": "TWL",
-  "lead": { "firstName": "Test", "lastName": "User", "businessLocation": "Mumbai", "email": "test@example.com" }
-}
-```
+- Form value -> KMPL key: `KMPL_DATA_KEYS` (`Location` -> `city`, `Pincode` -> `pincode`...). Blank fields and an
+  empty portfolio (LAP) are left out.
+- `mobile` is the number that received the OTP (set by `createLeadSession`); a different one is refused by the backend
+  (`MOBILE_MISMATCH`).
+- Before sending, the PII fields (`PII_FIELDS`: firstName, lastName, mobile, email, city, pincode) are Base64 encoded
+  (UTF-8, standard Base64). The backend decodes them, AES-encrypts the lead and sends it to KMPL.
+- `source` and `consentCode` are still to be confirmed with KMPL: they are empty and a console warning says so.
+- CarLease and DealerFinance send the form's fields as before (`LEAD_KEYS_BY_PRODUCT`); the backend makes no KMPL call.
 
-### 5.4 What the backend adds (not sent by the browser)
-
-| Category | Added by the backend |
-|---|---|
-| `LAP` | `Phone` = verified mobile (number), `LeadSource`, `EnquiryType` |
-| `TWL` | `mobileNumber` = verified mobile, `product`, `loanType`, `subSource`, `leadSource`, `portfolio`, `stage`, `status`, `salutation`, `middleName` defaults |
-| `NewCarFinance` | Whole Salesforce composite request built from the `newcarfinance` template; `{{mobile}}` = verified mobile |
-
-A different mobile in the form than the verified one is refused by the backend (`MOBILE_MISMATCH`).
+Full flow, response handling and error codes: `KMPL-LEAD-FLOW.md`.
 
 ### 5.5 Categories without an API
 
