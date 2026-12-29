@@ -32,6 +32,7 @@
       "team",
       "branch-locator",
       "lead-form",
+      "lead-consent-form",
       "cic-campaign",
       "gst-form",
       "grievance"
@@ -116,6 +117,12 @@
     "id": "hero-loan",
     "components": [
       "hero-loan-slide"
+    ]
+  },
+  {
+    "id": "lead-consent-form",
+    "components": [
+      "lead-consent-notice"
     ]
   },
   {
