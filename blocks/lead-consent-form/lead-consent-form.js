@@ -156,19 +156,20 @@ export default function decorate(block) {
 
   const products = document.createElement('div');
   products.className = 'lead-consent-form-products is-disabled';
-  text('products').split(',').map((name) => name.trim()).filter(Boolean).forEach((name) => {
-    const choice = document.createElement('label');
-    choice.className = 'lead-consent-form-choice lead-consent-form-check';
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.name = `${id}-product`;
-    input.value = name;
-    input.disabled = true;
-    const label = document.createElement('span');
-    label.textContent = name;
-    choice.append(input, label);
-    products.append(choice);
-  });
+  text('products').split(',').map((name) => name.trim()).filter(Boolean)
+    .forEach((name) => {
+      const choice = document.createElement('label');
+      choice.className = 'lead-consent-form-choice lead-consent-form-check';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.name = `${id}-product`;
+      input.value = name;
+      input.disabled = true;
+      const label = document.createElement('span');
+      label.textContent = name;
+      choice.append(input, label);
+      products.append(choice);
+    });
   place('products', products);
   marketing.append(products);
   groups.append(sharing, marketing);
