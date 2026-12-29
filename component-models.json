@@ -1897,6 +1897,147 @@
     ]
   },
   {
+    "id": "lead-consent-form",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "title",
+        "label": "Heading",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "noticeHeading",
+        "label": "Notice title",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "noticeSubtitle",
+        "label": "Notice subtitle",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "showLabel",
+        "label": "Notice link (closed)",
+        "description": "Opens the notice points, e.g. Read full notice.",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "hideLabel",
+        "label": "Notice link (open)",
+        "description": "Closes the notice points, e.g. Read less.",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "sharingLegend",
+        "label": "Optional consent: title",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "marketingLegend",
+        "label": "Marketing consent: title",
+        "value": ""
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "products",
+        "label": "Products",
+        "description": "Comma separated. Their checkboxes can be ticked only after a marketing option that enables the products is selected.",
+        "value": ""
+      },
+      {
+        "component": "richtext",
+        "name": "closing",
+        "value": "",
+        "label": "Text above the button",
+        "description": "Acknowledgement and withdrawal text; one paragraph each.",
+        "valueType": "string"
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "buttonLabel",
+        "label": "Button label",
+        "value": ""
+      },
+      {
+        "component": "aem-content",
+        "name": "buttonLink",
+        "label": "Button link",
+        "description": "Page or modal the button opens. Leave empty to only send the choices."
+      }
+    ]
+  },
+  {
+    "id": "lead-consent-notice",
+    "fields": [
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "title",
+        "label": "Title",
+        "value": ""
+      },
+      {
+        "component": "richtext",
+        "name": "text",
+        "value": "",
+        "label": "Text",
+        "valueType": "string"
+      }
+    ]
+  },
+  {
+    "id": "lead-consent-option",
+    "fields": [
+      {
+        "component": "select",
+        "name": "group",
+        "label": "Group",
+        "valueType": "string",
+        "value": "sharing",
+        "options": [
+          {
+            "name": "Optional consent",
+            "value": "sharing"
+          },
+          {
+            "name": "Marketing consent",
+            "value": "marketing"
+          }
+        ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "text",
+        "label": "Option text",
+        "value": ""
+      },
+      {
+        "component": "boolean",
+        "valueType": "boolean",
+        "name": "enablesProducts",
+        "label": "Enables product checkboxes",
+        "description": "Marketing group only: selecting this option enables the product checkboxes.",
+        "value": false
+      }
+    ]
+  },
+  {
     "id": "lead-form",
     "fields": [
       {
