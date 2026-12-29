@@ -48,6 +48,8 @@ module.exports = {
       'link-list': 6,
       // product tab: label, image, products, mobile image, transition videos to the 3 other tabs
       'product-tab': 7,
+      // service link: link, image, tile style, icon, text below title
+      'service-link': 5,
     }],
   },
 };

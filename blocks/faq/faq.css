@@ -132,10 +132,10 @@
 .faq .faq-item summary {
     position: relative;
     padding: 20px 40px 12px 0;
-    font-size: var(--body-font-size-s);
-    font-weight: 600;
-    line-height: 20px;
-    letter-spacing: 0;
+    font-size: var(--type-body-b3-font-size);
+    font-weight: var(--type-body-b3-font-weight);
+    line-height: var(--type-body-b3-line-height);
+    letter-spacing: var(--type-body-b3-letter-spacing);
     list-style: none;
     cursor: pointer;
 }
@@ -190,10 +190,10 @@
     overflow: hidden;
     padding: 0 40px 20px 0;
     color: var(--muted-color);
-    font-size: var(--body-font-size-s);
+    font-size: var(--type-body-b3-font-size);
     font-weight: 600;
-    line-height: 20px;
-    letter-spacing: 0;
+    line-height: var(--type-body-b3-line-height);
+    letter-spacing: var(--type-body-b3-letter-spacing);
 }
 
 .faq .faq-answer p {
@@ -404,10 +404,10 @@
 .faq.grouped-table .faq-group-list li {
     padding: 18px var(--spacing-2xl);
     color: var(--color-text-primary-default-base);
-    font-size: var(--type-body-b2-font-size);
-    font-weight: var(--type-body-b2-font-weight);
-    line-height: var(--type-body-b2-line-height);
-    letter-spacing: var(--type-body-b2-letter-spacing);
+    font-size: var(--type-body-b1-font-size);
+    font-weight: var(--type-body-b1-font-weight);
+    line-height: var(--type-body-b1-line-height);
+    letter-spacing: var(--type-body-b1-letter-spacing);
     overflow-wrap: anywhere;
 }
 

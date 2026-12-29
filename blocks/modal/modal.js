@@ -67,6 +67,12 @@ export async function createModal(contentNodes, { className = '', label = '' } =
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) animateClose(dialog);
   });
+  // Homepage:Whatsapp card cancel cta link to "#" (e.g. a Cancel button) dismisses the dialog
+  dialog.addEventListener('click', (e) => {
+    if (!e.target.closest?.('a[href="#"]')) return;
+    e.preventDefault();
+    animateClose(dialog);
+  });
   // Esc / light dismiss: play the close animation first (if the browser lets us)
   dialog.addEventListener('cancel', (e) => {
     e.preventDefault();
