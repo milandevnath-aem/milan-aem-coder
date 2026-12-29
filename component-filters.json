@@ -122,7 +122,8 @@
   {
     "id": "lead-consent-form",
     "components": [
-      "lead-consent-notice"
+      "lead-consent-notice",
+      "lead-consent-option"
     ]
   },
   {

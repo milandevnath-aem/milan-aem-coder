@@ -528,6 +528,21 @@
           }
         },
         {
+          "title": "Consent Option",
+          "id": "lead-consent-option",
+          "plugins": {
+            "xwalk": {
+              "page": {
+                "resourceType": "core/franklin/components/block/v1/block/item",
+                "template": {
+                  "name": "Consent Option",
+                  "model": "lead-consent-option"
+                }
+              }
+            }
+          }
+        },
+        {
           "title": "Lead Form",
           "id": "lead-form",
           "plugins": {

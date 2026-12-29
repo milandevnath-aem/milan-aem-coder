@@ -1946,20 +1946,6 @@
       {
         "component": "text",
         "valueType": "string",
-        "name": "sharingDecline",
-        "label": "Optional consent: first option (no consent)",
-        "value": ""
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "sharingAccept",
-        "label": "Optional consent: second option (consent)",
-        "value": ""
-      },
-      {
-        "component": "text",
-        "valueType": "string",
         "name": "marketingLegend",
         "label": "Marketing consent: title",
         "value": ""
@@ -1967,23 +1953,9 @@
       {
         "component": "text",
         "valueType": "string",
-        "name": "marketingDecline",
-        "label": "Marketing consent: first option (no consent)",
-        "value": ""
-      },
-      {
-        "component": "text",
-        "valueType": "string",
-        "name": "marketingAccept",
-        "label": "Marketing consent: second option (consent)",
-        "value": ""
-      },
-      {
-        "component": "text",
-        "valueType": "string",
         "name": "products",
         "label": "Products",
-        "description": "Comma separated. Their checkboxes can be ticked only after the second marketing option is selected.",
+        "description": "Comma separated. Their checkboxes can be ticked only after a marketing option that enables the products is selected.",
         "value": ""
       },
       {
@@ -2019,6 +1991,43 @@
         "value": "",
         "label": "Text",
         "valueType": "string"
+      }
+    ]
+  },
+  {
+    "id": "lead-consent-option",
+    "fields": [
+      {
+        "component": "select",
+        "name": "group",
+        "label": "Group",
+        "valueType": "string",
+        "value": "sharing",
+        "options": [
+          {
+            "name": "Optional consent",
+            "value": "sharing"
+          },
+          {
+            "name": "Marketing consent",
+            "value": "marketing"
+          }
+        ]
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "text",
+        "label": "Option text",
+        "value": ""
+      },
+      {
+        "component": "boolean",
+        "valueType": "boolean",
+        "name": "enablesProducts",
+        "label": "Enables product checkboxes",
+        "description": "Marketing group only: selecting this option enables the product checkboxes.",
+        "value": false
       }
     ]
   },
