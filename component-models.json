@@ -2714,7 +2714,7 @@
         "name": "successMessage",
         "value": "",
         "label": "Thank you popup heading and text",
-        "description": "Shown after a request is sent (not for the Login popup subjects). Optional: write {referenceId} where the request's reference number goes.",
+        "description": "Shown after a request is sent (not for the Login popup subjects). Optional: write {caseNumber} where the case number goes.",
         "valueType": "string"
       },
       {
@@ -2735,6 +2735,21 @@
         "valueType": "string",
         "name": "errorMessage",
         "label": "Message when the request cannot be sent",
+        "value": ""
+      },
+      {
+        "component": "reference",
+        "valueType": "string",
+        "name": "loginImage",
+        "label": "Login popup icon",
+        "description": "Optional icon above the Login popup heading. Leave empty for no icon.",
+        "multi": false
+      },
+      {
+        "component": "text",
+        "valueType": "string",
+        "name": "loginImageAlt",
+        "label": "Login popup icon alt text",
         "value": ""
       }
     ]
@@ -2773,8 +2788,12 @@
             "value": "textarea"
           },
           {
-            "name": "Loan account number (with Verify)",
+            "name": "Loan account number - digits only (with Verify)",
             "value": "loan"
+          },
+          {
+            "name": "Loan account number - letters and numbers (with Verify)",
+            "value": "loan-alphanumeric"
           },
           {
             "name": "Party ID (read-only, filled by Verify)",
@@ -2815,7 +2834,7 @@
         "valueType": "string",
         "name": "options",
         "label": "Options",
-        "description": "Dropdowns: comma separated (sheet dropdowns use these only when the sheet cannot be read). Number / letters and numbers / text: the maximum length. Text area: the character limit (default 150). Loan account number: the Verify button label (default Verify).",
+        "description": "Dropdowns: comma separated (sheet dropdowns use these only when the sheet cannot be read). Number / letters and numbers / text: the maximum length. Text area: the character limit (default and maximum 200). Loan account number: its length, e.g. 12-15 (Verify is enabled within it; default 12-15).",
         "value": ""
       },
       {
@@ -2838,7 +2857,7 @@
         "valueType": "string",
         "name": "requiredMessage",
         "label": "Message when empty",
-        "description": "Optional, e.g. \"Please enter Party ID to proceed!\". A default message is shown when empty.",
+        "description": "Optional, e.g. \"Please enter apac number\". The client's message is shown when empty.",
         "value": ""
       },
       {
@@ -2846,7 +2865,7 @@
         "valueType": "string",
         "name": "invalidMessage",
         "label": "Message when invalid",
-        "description": "Optional, e.g. \"Loan account number is invalid\" (also shown when Verify fails). A default message is shown when empty.",
+        "description": "Optional, e.g. \"Enter valid APAC number\" (also shown when Verify fails). The client's message is shown when empty.",
         "value": ""
       }
     ]

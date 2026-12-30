@@ -33,8 +33,8 @@ module.exports = {
       // GST form fields: label, type, options, required, shown for
       'gst-form-field': 5,
       // service request: heading, button label, sheet, login subjects, login text, login link,
-      // success text, error message
-      'service-request': 10,
+      // success text, error message, login icon
+      'service-request': 11,
       // service request fields: label, type, options, required, half width, empty / invalid message
       'service-request-field': 7,
       // hero: heading, options, submit link, link text, category forms

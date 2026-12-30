@@ -18,7 +18,7 @@ import {
   submitServiceRequest, verifyLoanAccount, verifyServiceCaptcha,
 } from './service-request-api.js';
 import {
-  DESCRIPTION_MAX, LOAN_ACCOUNT_CHARACTER, LOAN_ACCOUNT_MAX, MESSAGES,
+  DESCRIPTION_MAX, LOAN_ACCOUNT_LENGTH, MESSAGES,
 } from './service-request-api-config.js';
 
 /*
@@ -47,38 +47,75 @@ const asOptions = (names) => names.map((name) => ({ value: name, label: name }))
 /** Dropdown types: authored options, or one of the sheet's lists */
 const DROPDOWN_KINDS = ['select', 'search', 'product', 'subject', 'subtype', 'city'];
 
-/** Value of each sheet / special field type in the request (see submitPayload) */
+/** Value of each sheet / special field type in the request (see submitJson) */
 const ROLE_KEYS = {
   product: 'product', subject: 'subject', subtype: 'subType', city: 'city', loan: 'loanAccount', party: 'partyId',
 };
 
-/** The kind fieldMessages knows for each field type */
-const MESSAGE_KIND = {
-  product: 'select', subject: 'select', subtype: 'select', city: 'search', loan: 'alphanumeric', textarea: 'text', party: 'text',
+/** Loan account field types: digits only (default) or letters and numbers; both have Verify */
+const LOAN_KINDS = ['loan', 'loan-alphanumeric'];
+
+/**
+ * The client's messages (validation sheet) for each field type: [empty, invalid]. Other
+ * types get the shared defaults (fieldMessages); an authored message always wins.
+ */
+const SHEET_MESSAGES = {
+  party: [MESSAGES.partyEmpty, MESSAGES.partyEmpty],
+  product: [MESSAGES.productEmpty, MESSAGES.productEmpty],
+  loan: [MESSAGES.loanEmpty, MESSAGES.loanInvalid],
+  subject: [MESSAGES.subjectEmpty, MESSAGES.subjectEmpty],
+  subtype: [MESSAGES.subTypeEmpty, MESSAGES.subTypeEmpty],
+  city: [MESSAGES.cityEmpty, MESSAGES.cityEmpty],
+  textarea: [MESSAGES.messageEmpty, MESSAGES.messageTooLong],
+  captcha: [MESSAGES.captchaEmpty, MESSAGES.captchaInvalid],
 };
 
 /**
+ * The loan account length: an authored "12-15" (or "12") in the field's Options, else
+ * LOAN_ACCOUNT_LENGTH.
+ * @param {string} optionsText
+ * @returns {{ min: number, max: number }}
+ */
+function loanLength(optionsText) {
+  const [, min, max] = String(optionsText).match(/^\s*(\d+)\s*(?:-\s*(\d+))?\s*$/) || [];
+  if (!min) return LOAN_ACCOUNT_LENGTH;
+  const low = parseInt(min, 10);
+  const high = parseInt(max || min, 10);
+  return { min: Math.min(low, high), max: Math.max(low, high) };
+}
+
+/**
  * Loan account number with an inline Verify button; a check mark replaces the button once
- * the number is verified.
+ * the number is verified. Verify is enabled once the number has the authored length.
  * @param {string} label
  * @param {boolean} required
- * @param {string} verifyLabel button text
+ * @param {string} optionsText the length ("12-15"); empty for LOAN_ACCOUNT_LENGTH
+ * @param {boolean} alphanumeric letters and numbers instead of digits only
  */
-function loanField(label, required, verifyLabel) {
+function loanField(label, required, optionsText, alphanumeric) {
   const field = document.createElement('div');
   field.className = 'lead-form-input service-request-loan';
   // the label holds the input only: the button text must not join the field's name
   const name = textField(label, 'text', required);
   name.className = 'service-request-loan-label';
   const input = name.querySelector('input');
-  Object.assign(input, { autocomplete: 'off', spellcheck: false });
-  // letters, digits, / and - (the API's rule)
-  allowOnly(input, LOAN_ACCOUNT_CHARACTER, LOAN_ACCOUNT_MAX, rejected(input));
+  const { min, max } = loanLength(optionsText);
+  Object.assign(input, {
+    autocomplete: 'off', spellcheck: false, minLength: min, maxLength: max,
+  });
+  if (alphanumeric) {
+    upperAlphanumeric(input, max, rejected(input));
+  } else {
+    input.inputMode = 'numeric';
+    digitsOnly(input, max, rejected(input));
+  }
+  // a number of the right length can be verified
+  field.inRange = () => input.value.length >= min && input.value.length <= max;
 
   const verify = document.createElement('button');
   verify.type = 'button';
   verify.className = 'service-request-verify';
-  verify.textContent = verifyLabel || 'Verify';
+  verify.textContent = MESSAGES.verifyLabel;
   verify.disabled = true;
 
   const done = document.createElement('span');
@@ -126,9 +163,15 @@ function buildField(label, kind, optionsText, required) {
   if (kind === 'textarea') {
     // an authored limit, never more than the API accepts
     const max = Math.min(parseInt(optionsText, 10) || DESCRIPTION_MAX, DESCRIPTION_MAX);
-    return { field: textareaField(label, required, max) };
+    const field = textareaField(label, required, max);
+    const textarea = field.querySelector('textarea');
+    // any text, up to max: a longer paste is refused with the "too long" message
+    allowOnly(textarea, /[\s\S]/u, max, rejected(textarea));
+    return { field };
   }
-  if (kind === 'loan') return { field: loanField(label, required, optionsText) };
+  if (LOAN_KINDS.includes(kind)) {
+    return { field: loanField(label, required, optionsText, kind === 'loan-alphanumeric') };
+  }
   if (kind === 'party') {
     // filled by the loan account check (Verify), never typed: disabled (greyed, not
     // focusable), like the Sub-Type before a subject is picked
@@ -199,7 +242,7 @@ export default async function decorate(block) {
   const fieldRows = rows.filter((row) => row.children.length > 1);
   const [
     textRow, submitRow, sheetRow, subjectsRow, loginRow, loginLinkRow,
-    successImageRow, successRow, successLinkRow, errorRow,
+    successImageRow, successRow, successLinkRow, errorRow, loginImageRow,
   ] = config;
   const textOf = (row) => row?.textContent.trim() || '';
   const sheetPath = sheetRow?.querySelector('a')?.getAttribute('href') || textOf(sheetRow);
@@ -230,9 +273,11 @@ export default async function decorate(block) {
   // the first field of each sheet / special type
   const roles = {};
   const addField = ({
-    row, label, kind, optionsText = '', required = true, half = false, emptyText = '', invalidText = '',
+    row, label, kind: fieldKind, optionsText = '', required = true, half = false, emptyText = '', invalidText = '',
   }) => {
-    const { field, dropdown } = buildField(label, kind, optionsText, required);
+    const { field, dropdown } = buildField(label, fieldKind, optionsText, required);
+    // both loan account types are the form's loan account field
+    const kind = LOAN_KINDS.includes(fieldKind) ? 'loan' : fieldKind;
     const item = document.createElement('div');
     item.className = 'lead-form-item';
     if (half) item.classList.add('is-half');
@@ -242,10 +287,11 @@ export default async function decorate(block) {
     const control = field.querySelector('.dropdown-field')
       || field.querySelector('input:not([type="hidden"]), textarea');
     if (control) {
-      const defaults = fieldMessages(label, MESSAGE_KIND[kind] || kind);
+      const [sheetEmpty, sheetInvalid] = SHEET_MESSAGES[kind] || [];
+      const defaults = fieldMessages(label, kind);
       const messages = {
-        empty: emptyText || defaults.empty,
-        invalid: invalidText || (kind === 'loan' ? MESSAGES.loanInvalid : defaults.invalid),
+        empty: emptyText || sheetEmpty || defaults.empty,
+        invalid: invalidText || sheetInvalid || defaults.invalid,
       };
       const error = fieldError(control, messages.empty);
       const check = {
@@ -253,7 +299,8 @@ export default async function decorate(block) {
       };
       check.invalidAuthored = Boolean(invalidText);
       if (kind === 'captcha') check.valid = () => field.isValid();
-      else if (kind === 'party') check.valid = () => true; // filled by Verify
+      // filled by Verify: valid once the loan account number is verified (set below)
+      else if (kind === 'party') check.valid = () => true;
       else if (dropdown) check.valid = () => !required || Boolean(dropdown.value);
       else check.valid = () => control.checkValidity();
       check.isEmpty = dropdown ? () => !dropdown.value : () => !control.value.trim();
@@ -324,14 +371,18 @@ export default async function decorate(block) {
   let verifyRequest = null;
   // the verified account's Party ID: sent with the request (the Party ID field only shows it)
   let partyId = '';
+  const partyCheck = roles.party;
   if (loanCheck) {
     loanCheck.valid = () => (loanCheck.isEmpty() ? !loanCheck.required : verified);
+    // the Party ID comes from Verify only: it is missing until the number is verified
+    if (partyCheck) partyCheck.valid = () => !partyCheck.required || verified;
   }
 
   const messageOf = (check) => {
     if (check.isEmpty()) return check.messages.empty;
-    if (check === loanCheck && check.control.checkValidity() && !verified) {
-      return MESSAGES.verifyNeeded;
+    if (check === loanCheck && !verified) {
+      // a number of the right length still has to be verified
+      return loan.inRange() ? MESSAGES.verifyNeeded : check.messages.invalid;
     }
     return check.messages.invalid;
   };
@@ -354,11 +405,13 @@ export default async function decorate(block) {
     loan.verify.hidden = state;
     loan.done.hidden = !state;
     if (partyInput) partyInput.value = partyId;
+    if (state && partyCheck) setState(partyCheck, false);
   };
   const resetVerification = () => {
     verifyRequest?.abort();
     verifyRequest = null;
     setLoading(loan.verify, false);
+    loan.input.readOnly = false;
     setVerified(false);
   };
 
@@ -366,7 +419,8 @@ export default async function decorate(block) {
     const { input, verify } = loan;
     input.addEventListener('input', () => {
       if (verified || verifyRequest) resetVerification();
-      verify.disabled = !input.value.trim() || !input.checkValidity();
+      // enabled once the number has the field's length (LOAN_ACCOUNT_LENGTH or authored)
+      verify.disabled = !loan.inRange();
     });
     // the check is for one product: another product asks for a new check
     roles.product?.dropdown.addEventListener('change', () => {
@@ -374,7 +428,7 @@ export default async function decorate(block) {
       refresh();
     });
     verify.addEventListener('click', async () => {
-      if (!input.value.trim() || verifyRequest) return;
+      if (!loan.inRange() || verifyRequest) return;
       // the account is checked for a product: pick it first
       const productCheck = roles.product;
       if (productCheck && !productCheck.dropdown.value) {
@@ -386,6 +440,8 @@ export default async function decorate(block) {
       const { signal } = verifyRequest;
       setState(loanCheck, false);
       setLoading(verify, true, 'Verifying the loan account number');
+      // the number being checked cannot change while it is checked
+      input.readOnly = true;
       try {
         const result = await verifyLoanAccount({
           loanAccount: input.value.trim(),
@@ -393,18 +449,20 @@ export default async function decorate(block) {
         }, signal);
         if (signal.aborted) return;
         verifyRequest = null;
+        input.readOnly = false;
         setLoading(verify, false);
         setVerified(true, result.partyId);
         announce('Loan account number verified');
       } catch (error) {
         if (signal.aborted) return;
         verifyRequest = null;
+        input.readOnly = false;
         setLoading(verify, false);
-        // an account that is not found shows the authored message when there is one, any
-        // other failure the API's own message (BAD_REQUEST, PARTY_LOOKUP_FAILED...)
-        const message = error?.code === 'PARTY_NOT_FOUND' && loanCheck.invalidAuthored
+        // NB014 refused the number (or gave no party_id): the field's invalid message ("Enter
+        // valid APAC number"); AEM, network or key failures: a "try again" message
+        const message = error?.code === 'LOAN_INVALID'
           ? loanCheck.messages.invalid
-          : requestErrorMessage(error, loanCheck.messages.invalid);
+          : requestErrorMessage(error, MESSAGES.PARTY_LOOKUP_FAILED);
         if (message) {
           setState(loanCheck, true, message);
           input.focus();
@@ -454,7 +512,7 @@ export default async function decorate(block) {
     const check = checks.find((c) => c.control === e.target);
     if (!check || !e.target.value) return;
     // a loan account number is checked with Verify, not on leaving the field
-    if (check === loanCheck && check.control.checkValidity()) return;
+    if (check === loanCheck && loan.inRange()) return;
     setState(check, !check.valid());
   });
   form.addEventListener('input', (e) => {
@@ -487,6 +545,14 @@ export default async function decorate(block) {
   if (loginRow) moveInstrumentation(loginRow, login);
   login.className = 'service-request-login';
   login.hidden = false;
+  // authored icon above the heading (none by default)
+  const loginPicture = loginImageRow?.querySelector('picture');
+  if (loginPicture) {
+    moveInstrumentation(loginImageRow, loginPicture);
+    loginPicture.classList.add('service-request-login-image');
+    loginPicture.querySelector('img')?.removeAttribute('loading');
+    login.prepend(loginPicture);
+  }
   const loginLink = loginLinkRow?.querySelector('a');
   if (loginLink?.getAttribute('href')) {
     const button = document.createElement('a');
@@ -528,14 +594,17 @@ export default async function decorate(block) {
   }
   success.append(successStatus);
 
-  // the request's reference number, where the author wrote {referenceId}
+  // the case number, where the author wrote {caseNumber} (or {referenceId}, the older name)
   const referenceSlots = [];
+  const REFERENCE = /\{(caseNumber|referenceId)\}/g;
   const walker = document.createTreeWalker(successStatus, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
-    if (walker.currentNode.nodeValue.includes('{referenceId}')) referenceSlots.push(walker.currentNode);
+    if (/\{(caseNumber|referenceId)\}/.test(walker.currentNode.nodeValue)) {
+      referenceSlots.push({ node: walker.currentNode, template: walker.currentNode.nodeValue });
+    }
   }
-  const showReference = (id) => referenceSlots.forEach((node) => {
-    node.nodeValue = node.nodeValue.split('{referenceId}').join(id);
+  const showReference = (id) => referenceSlots.forEach(({ node, template }) => {
+    node.nodeValue = template.replace(REFERENCE, id);
   });
 
   const dialog = () => block.closest('dialog');
@@ -620,7 +689,9 @@ export default async function decorate(block) {
     if (!isValid()) {
       const invalid = checks.filter((check) => !check.valid());
       checks.forEach((check) => setState(check, invalid.includes(check)));
-      invalid[0]?.control.focus();
+      // the Party ID cannot take focus (filled by Verify): its loan account number does
+      const first = invalid[0] === partyCheck && loanCheck ? loanCheck : invalid[0];
+      first?.control.focus();
       return;
     }
     const values = valuesOf();
@@ -645,26 +716,27 @@ export default async function decorate(block) {
         openLogin();
         return;
       }
-      const { referenceId } = await submitServiceRequest(values, captcha?.input.value || '');
+      const { caseNumber } = await submitServiceRequest(values, captcha?.input.value || '');
       track();
-      showReference(referenceId);
+      showReference(caseNumber);
       showStep(success);
     } catch (error) {
       if (error?.step === 'captcha') {
         // wrong, missing or expired captcha: each is single-use, a new one (input cleared)
         captcha?.load();
-        const message = captchaErrorMessage(error, 'captcha');
+        // the client's messages: blank (or the pass is gone: a new captcha to enter) and wrong
+        let message = captchaErrorMessage(error, 'captcha');
+        if (error?.code === 'CAPTCHA_REQUIRED') message = captchaCheck?.messages.empty || message;
+        else if (error?.code === 'INVALID_CAPTCHA' || error?.kind === 'rejected'
+          || (error?.kind === 'http' && error.status < 500)) {
+          message = captchaCheck?.messages.invalid || message;
+        }
         if (captchaCheck) {
           if (message) setState(captchaCheck, true, message);
           captchaCheck.control.focus();
         } else if (message) {
           showSubmitError(message);
         }
-      } else if (error?.code === 'PARTY_MISMATCH' && loanCheck) {
-        // the Party ID no longer matches the account: verify again (the captcha pass stays)
-        resetVerification();
-        setState(loanCheck, true, requestErrorMessage(error, MESSAGES.PARTY_MISMATCH));
-        loanCheck.control.focus();
       } else {
         // the captcha pass is still valid: Submit again works without a new captcha
         const message = requestErrorMessage(error, submitErrorText);

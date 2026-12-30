@@ -200,6 +200,15 @@ dialog.service-request-login-modal .service-request-step-text p {
   line-height: 20px;
 }
 
+/* authored icon above the heading */
+dialog.service-request-login-modal .service-request-login-image img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 64px;
+}
+
 dialog.service-request-login-modal .service-request-login-button {
   width: 100%;
   margin: 0;
