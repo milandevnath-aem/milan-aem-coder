@@ -32,6 +32,7 @@
       "team",
       "branch-locator",
       "lead-form",
+      "dncform",
       "cic-campaign",
       "gst-form",
       "grievance"
@@ -74,6 +75,12 @@
       "image",
       "button",
       "title"
+    ]
+  },
+  {
+    "id": "dncform",
+    "components": [
+      "dncform-field"
     ]
   },
   {
