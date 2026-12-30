@@ -355,7 +355,7 @@
 }
 
 :where(.desktop-view) .faq.grouped-content .faq-group-list li {
-    padding: var(--spacing-3xl) var(--spacing-2xl);
+    padding: 18px var(--spacing-2xl);
 }
 
 :where(.desktop-view) .faq.grouped-content .faq-answer {
