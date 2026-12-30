@@ -17,7 +17,7 @@
 .link-list .link-list-side h1,
 .link-list .link-list-side h2,
 .link-list .link-list-side h3 {
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   font-size: var(--type-display-medium-df-1-font-size);
   line-height: var(--type-display-medium-df-1-line-height);
   color: var(--color-text-primary-default-base);
@@ -33,7 +33,7 @@
 .link-list .link-list-intro h1,
 .link-list .link-list-intro h2,
 .link-list .link-list-intro h3 {
-  margin: 0 0 8px;
+  margin: 0 0 16px;
   font-size:var(--type-headline-h5-font-size);
   line-height:var(--type-headline-h5-line-height);
   font-weight: var(--type-headline-h5-font-weight);
@@ -49,6 +49,10 @@
 }
 
 :where(.desktop-view) .link-list .link-list-intro p{
+  margin: 0 0 20px;
+}
+
+:where(.desktop-view) .link-list .link-list-side :is(h1,h2,h3,h4,h5,h6) {
   margin: 0 0 20px;
 }
 
