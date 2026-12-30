@@ -62,7 +62,7 @@ export default function decorate(block) {
     const body = document.createElement('div');
     body.className = 'article-cards-body';
     if (categoryCell?.textContent.trim()) {
-      const category = document.createElement('p');
+      const category = document.createElement('h4');
       category.className = 'article-cards-category';
       category.textContent = categoryCell.textContent.trim();
       moveInstrumentation(categoryCell, category);

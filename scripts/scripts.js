@@ -119,6 +119,28 @@ function autolinkModals(doc) {
 }
 
 /**
+ * Opens links authored with a "?target=blank" query (e.g. DAM PDFs) in a new tab.
+ * The marker is stripped from the opened URL. Links already handled by another
+ * click handler (defaultPrevented), modified clicks and explicit targets are left alone.
+ * @param {Document} doc The document
+ */
+function autolinkNewTab(doc) {
+  doc.addEventListener('click', (e) => {
+    const link = e.target.closest?.('a[href]');
+    if (!link || e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (link.target && link.target !== '_self') return;
+    try {
+      const url = new URL(link.href, window.location.href);
+      if (url.searchParams.get('target') !== 'blank') return;
+      url.searchParams.delete('target');
+      e.preventDefault();
+      window.open(url.href, '_blank', 'noopener,noreferrer');
+    } catch { /* invalid URL: let the browser handle it */ }
+  });
+}
+
+/**
  * Decorates formatted links to style them as buttons.
  * @param {HTMLElement} main The main container element
  */
@@ -172,6 +194,23 @@ function readSectionColor(section) {
 }
 
 /**
+ * The backend renders media references in section properties as absolute URLs on the
+ * configured production host. Media is served by every EDS host, so load it from the
+ * current one (UAT, aem.page, localhost) instead.
+ * @param {string} src image URL
+ * @returns {string} same-origin URL for EDS media, the URL unchanged otherwise
+ */
+function toLocalMedia(src) {
+  if (!src) return src;
+  try {
+    const url = new URL(src, window.location.href);
+    return url.pathname.startsWith('/media_') ? `${url.pathname}${url.search}` : src;
+  } catch (e) {
+    return src;
+  }
+}
+
+/**
  * Sections with a background color (section property "backgroundColor") and/or
  * background images ("background" and "backgroundMobile"): the color fills the section,
  * a decorative picture covers it behind its content.
@@ -185,8 +224,9 @@ function decorateSectionBackgrounds(main) {
       section.classList.add('has-bg-color');
     }
 
-    const { background } = section.dataset;
-    const mobile = section.dataset.backgroundmobile || section.dataset.backgroundMobile;
+    const background = toLocalMedia(section.dataset.background);
+    const { backgroundmobile, backgroundMobile } = section.dataset;
+    const mobile = toLocalMedia(backgroundmobile || backgroundMobile);
     if (!background && !mobile) return;
     const picture = createResponsivePicture(background, mobile);
     picture.classList.add('section-background');
@@ -272,9 +312,19 @@ async function loadEager(doc) {
     skip.textContent = 'Skip to main content';
     doc.body.prepend(skip);
   }
+  // the GTM noscript tag is added to <body> by delayed.js
   if (main) {
     decorateMain(main);
     document.body.classList.add('appear');
+    // the LCP candidate (the image waitForFirstImage waits for) is fetched now, with high
+    // the LCP candidate (the image waitForFirstImage waits for) is fetched now, with high
+    // priority, in parallel with its section’s block CSS / JS instead of after them
+    const lcpImage = main.querySelector('.section img');
+    if (lcpImage) {
+      // priority first: switching to eager starts the request
+      lcpImage.fetchPriority = 'high';
+      lcpImage.loading = 'eager';
+    }
     await loadSection(main.querySelector('.section'), waitForFirstImage);
   }
 
@@ -330,6 +380,7 @@ function improveAccessibility(doc) {
  */
 async function loadLazy(doc) {
   autolinkModals(doc);
+  autolinkNewTab(doc);
   const headerLoaded = loadHeader(doc.querySelector('header'));
 
   const main = doc.querySelector('main');

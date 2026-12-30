@@ -15,6 +15,19 @@ export const EMAIL_MAX = 35;
 export const isPersonName = (label) => /name|manufacturer/i.test(label)
   && !/\b(account|company|business|organi[sz]ation)\b/i.test(label);
 
+/**
+ * A company account ("Account name", "Company name"): letters and spaces like a dealership
+ * (see nameRules), but not a person's name, so it is sent as a field of its own.
+ */
+export const isCompanyName = (label) => /name/i.test(label)
+  && /\b(account|company|business|organi[sz]ation)\b/i.test(label);
+
+/** longest accepted amount, in digits ("Funding amount required") */
+export const AMOUNT_MAX = 12;
+
+/** An amount field ("Funding amount required", "Loan amount"): digits only. */
+export const isAmount = (label) => /\bamount\b/i.test(label);
+
 /** one part of a name ("First name", "Last name", "Surname"), not the full name */
 export const isNamePart = (label) => /\b(first|given|middle|last|sur|family)\s*name/i.test(label);
 
@@ -82,6 +95,12 @@ export function fieldMessages(label, kind) {
       invalid: /amount/i.test(label) ? 'Please enter valid amount to proceed!' : 'Please enter digits only to proceed!',
     };
   }
+  if (kind === 'number-only') {
+    return {
+      empty: `Please enter ${name} to proceed!`,
+      invalid: 'Enter numbers only',
+    };
+  }
   if (kind === 'alphanumeric') {
     return {
       empty: `Please enter ${name} to proceed!`,
@@ -95,10 +114,14 @@ export function fieldMessages(label, kind) {
 }
 
 /**
- * The message of a wrong value. The client wants one text per field, so it is the field's own
- * invalid message (a full name still needs a first and a last name: a one-word name is invalid).
+ * The message of a wrong value: the field's own invalid message. Special characters cannot be
+ * typed in a name, so a full name that is still invalid is a one-word name: it asks for the
+ * full name (first and last name).
  */
 export function valueErrorMessage(label, kind, value, fallback) {
+  if (['text', 'text-half'].includes(kind) && isFullName(label)) {
+    return 'Please enter full name to proceed!';
+  }
   return fallback;
 }
 
@@ -129,10 +152,12 @@ export function rejectedErrorMessage(label, kind, characters) {
  *   the form's own input listeners (so they do not clear the message it shows). A key
  *   pressed once the field is full (a fast typist, a key held down) is refused silently:
  *   the value is complete and stays valid.
+ * @param {Function} [active] the rule applies only while this returns true (default: always)
  */
-export function allowOnly(input, allowed, max, onReject) {
+export function allowOnly(input, allowed, max, onReject, active = () => true) {
   const keep = (text) => [...text].filter((c) => allowed.test(c)).join('');
   input.addEventListener('beforeinput', (e) => {
+    if (!active()) return;
     // phone keyboards that compose send the whole word: it is cleaned on input below
     if (!e.data || !e.inputType.startsWith('insert') || e.inputType === 'insertCompositionText') return;
     const room = max - (input.value.length - (input.selectionEnd - input.selectionStart));
@@ -150,6 +175,7 @@ export function allowOnly(input, allowed, max, onReject) {
   });
   // runs before the form's own input listener, so validation sees the cleaned value
   input.addEventListener('input', () => {
+    if (!active()) return;
     const refused = [...input.value].filter((c) => !allowed.test(c)).join('');
     const allowedOnly = keep(input.value) === input.value;
     const clean = keep(input.value).slice(0, max);
@@ -164,8 +190,41 @@ export function allowOnly(input, allowed, max, onReject) {
   });
 }
 
+/**
+ * Tidies the whitespace typed, pasted or autofilled into a field: none at the start, and
+ * (names) a single space between words; an email address takes no whitespace at all.
+ * @param {HTMLInputElement} input
+ * @param {boolean} [all] strip every whitespace character (an email address)
+ * @param {Function} [active] the rule applies only while this returns true (default: always)
+ */
+export function tidySpaces(input, all = false, active = () => true) {
+  const tidy = (text) => (all ? text.replace(/\s+/g, '') : text.replace(/^\s+/, '').replace(/\s{2,}/g, ' '));
+  input.addEventListener('input', () => {
+    if (!active()) return;
+    const clean = tidy(input.value);
+    if (clean === input.value) return;
+    const caret = input.selectionStart ?? input.value.length;
+    const pos = tidy(input.value.slice(0, caret)).length;
+    input.value = clean;
+    input.setSelectionRange(pos, pos);
+  });
+}
+
 /** digits only, up to `max` */
 export const digitsOnly = (input, max, onReject) => allowOnly(input, /\d/, max, onReject);
+
+/**
+ * An amount: digits only, up to AMOUNT_MAX, more than zero and no leading zero (the pattern
+ * flags "0" or "0500" as invalid).
+ * @param {HTMLInputElement} input a text input
+ * @param {Function} [onReject] see allowOnly
+ */
+export function amountRules(input, onReject) {
+  Object.assign(input, {
+    type: 'text', inputMode: 'numeric', autocomplete: 'off', pattern: `[1-9][0-9]{0,${AMOUNT_MAX - 1}}`,
+  });
+  digitsOnly(input, AMOUNT_MAX, onReject);
+}
 
 /**
  * A name, up to NAME_MAX: letters only for a first or last name; letters and spaces for
@@ -181,12 +240,13 @@ export function nameRules(input, label, onReject) {
     input.pattern = `[A-Za-z]{1,${NAME_MAX}}`;
     allowOnly(input, /[A-Za-z]/, NAME_MAX, onReject);
   } else if (isFullName(label)) {
-    input.pattern = `(?=.{1,${NAME_MAX}}$) *[A-Za-z]+( +[A-Za-z]+)+ *`;
+    input.pattern = `(?=.{1,${NAME_MAX}}$)[A-Za-z]+( [A-Za-z]+)+ ?`;
     allowOnly(input, /[A-Za-z ]/, NAME_MAX, onReject);
   } else {
-    input.pattern = `(?=.{1,${NAME_MAX}}$) *[A-Za-z][A-Za-z ]*`;
+    input.pattern = `(?=.{1,${NAME_MAX}}$)[A-Za-z]+( [A-Za-z]+)* ?`;
     allowOnly(input, /[A-Za-z ]/, NAME_MAX, onReject);
   }
+  tidySpaces(input);
 }
 
 /**
@@ -196,12 +256,16 @@ export function nameRules(input, label, onReject) {
  * @param {HTMLInputElement} input
  */
 export function emailRules(input) {
+  // type "text": the browser's email field hides leading spaces from the value, so they
+  // could not be removed; the pattern still checks the address
   Object.assign(input, {
-    type: 'email',
+    type: 'text',
+    inputMode: 'email',
     autocomplete: 'email',
     maxLength: EMAIL_MAX,
     pattern: `(?=.{1,${EMAIL_MAX}}$)[A-Za-z0-9._%+\\-]+@[A-Za-z0-9\\-]+(\\.[A-Za-z0-9\\-]+)*\\.([cC][oO][mM]|[iI][nN])`,
   });
+  tidySpaces(input, true);
 }
 
 /**

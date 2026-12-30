@@ -1,5 +1,5 @@
-:where(.desktop-view) .hero-loan-container{
-  padding-bottom: var(--spacing-3xl);
+.hero-loan-container{
+  padding-bottom: var(--spacing-xl);
 }
 
 .hero-loan {
@@ -85,11 +85,13 @@
   letter-spacing: -0.8px;
 }
 
-.hero-loan .hero-loan-content p {
+.hero-loan .hero-loan-content > :is(h1, h2) + :is(h2, h3, h4, h5, h6, p):not(.button-wrapper) {
   margin: 8px 0 0;
+  color: var(--hero-loan-text);
   font-size: var(--body-font-size-s);
   font-weight: 500;
   line-height: 20px;
+  letter-spacing: 0;
 }
 
 .hero-loan .hero-loan-content .button-wrapper {
@@ -142,7 +144,6 @@
   padding: 0;
   background: none;
   cursor: pointer;
-  transition: width 0.3s;
 }
 
 .hero-loan .hero-loan-dots .hero-loan-dot::before {
@@ -176,6 +177,10 @@
   display: none;
 }
 
+:where(.desktop-view) .hero-loan-container{
+  padding-bottom: var(--spacing-3xl);
+}
+
 :where(.desktop-view) .hero-loan {
   --hero-loan-radius: 44px;
   --hero-loan-min-height: 553px;
@@ -199,7 +204,7 @@
   letter-spacing: -1px;
 }
 
-:where(.desktop-view) .hero-loan .hero-loan-content p {
+:where(.desktop-view) .hero-loan .hero-loan-content > :is(h1, h2) + :is(h2, h3, h4, h5, h6, p):not(.button-wrapper) {
   margin-top: 20px;
   font-size: var(--body-font-size-m);
   line-height: 24px;
@@ -337,9 +342,9 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--dark-color);
+  color: var(--color-text-primary-default-base);
   font-size: inherit;
-  font-weight: inherit;
+  font-weight: 600;
   line-height: inherit;
   outline: 2px solid transparent;
   box-shadow: none;
@@ -353,8 +358,9 @@
 /* browser autofill: no tinted box inside the field (the field keeps its own background) */
 .hero-loan .hero-loan-input input:autofill {
   background-clip: text;
-  -webkit-text-fill-color: var(--dark-color);
+  -webkit-text-fill-color: var(--text-color);
   transition: background-color 0s 600000s, color 0s 600000s;
+  font-weight: 600;
 }
 
 .hero-loan .hero-loan-prefix {
@@ -479,9 +485,8 @@
   list-style: none;
 }
 
-/* more than 4 items: show 4 and scroll the rest */
-.hero-loan .hero-loan-more-menu:has(li:nth-child(5)) {
-  max-height: 144px;
+.hero-loan .hero-loan-more-menu:has(li:nth-child(4)) {
+  max-height: 110px;
 }
 
 .hero-loan .hero-loan-more-menu[hidden] {
@@ -626,6 +631,7 @@
 /* product form card (Figma): 546px wide, 68px fields, 24px above the button */
 :where(.desktop-view) .hero-loan.product .hero-loan-form {
   width: max(546px, 46%);
+  height: fit-content;
 }
 
 :where(.desktop-view) .hero-loan.product .hero-loan-form .dropdown-field {
@@ -653,6 +659,7 @@
 
 :where(.desktop-view) .hero-loan.no-form .hero-loan-content {
   position: static;
+  max-width: calc(524px + 2 * var(--fb-inset));
 }
 
 :where(.desktop-view) .hero-loan.no-form .hero-loan-content > :not(.hero-loan-stats) {
@@ -681,6 +688,16 @@
   line-height: 28px;
 }
 
+.hero-loan.plain,
+.hero-loan.no-form {
+  border-radius: 52px;
+}
+
+:where(.desktop-view) .hero-loan.plain,
+:where(.desktop-view) .hero-loan.no-form {
+  border-radius: var(--radius-2xl);
+}
+
 /* plain hero (About us): stat values are Body/B2 */
 :where(.desktop-view) .hero-loan.plain .hero-loan-stats strong {
   font-size: var(--body-font-size-m);
@@ -693,14 +710,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgb(0 0 0 / 45%) 0%, rgb(0 0 0 / 20%) 35%, transparent 60%);
   pointer-events: none;
-}
-
-:where(.desktop-view) .hero-loan.no-form .hero-loan-slide::after {
-  background:
-      linear-gradient(0deg, rgb(0 0 0 / 50%) 0%, transparent 35%),
-      linear-gradient(90deg, rgb(0 0 0 / 45%) 0%, rgb(0 0 0 / 20%) 35%, transparent 60%);
 }
 
 :where(.desktop-view) .hero-loan.product .hero-loan-content {
@@ -748,7 +758,7 @@
   letter-spacing: var(--type-display-ls);
 }
 
-:where([data-viewport='desktop']) .hero-loan .hero-loan-content p,
+:where([data-viewport='desktop']) .hero-loan .hero-loan-content > :is(h1, h2) + :is(h2, h3, h4, h5, h6, p):not(.button-wrapper),
 :where([data-viewport='desktop']) .hero-loan.product .hero-loan-content p:not(.button-wrapper) {
   font-size: var(--type-body-b2-font-size);
   line-height: var(--type-body-b2-line-height);

@@ -17,6 +17,9 @@ const A11Y_SETTINGS = [
 ];
 const SEARCH_LIMIT = 9;
 const SEARCH_INDEX = '/query-index.json';
+// component (#id - Label) suggestions are parsed from the SEO description; disabled
+// until that data moves to an authorable location (flip to true to re-enable)
+const SEARCH_COMPONENTS_ENABLED = false;
 const SEARCH_SKIP = /^\/$|^\/(nav|footer|fragments|modals|drafts)(\/|$)/;
 const SEARCH_STOP_WORDS = new Set(['a', 'an', 'and', 'for', 'in', 'of', 'on', 'the', 'to', 'with']);
 
@@ -126,15 +129,23 @@ function buildDesktopMenu(menus) {
   ul.className = 'nav-menu';
   let closeTimer;
 
+  const syncLock = () => {
+    document.body.classList.toggle('nav-menu-open', !!ul.querySelector('.nav-menu-toggle[aria-expanded="true"]'));
+  };
+  const setExpanded = (toggle, expanded) => {
+    toggle.setAttribute('aria-expanded', expanded);
+    syncLock();
+  };
   const closeAll = (except) => {
     ul.querySelectorAll('.nav-menu-toggle[aria-expanded="true"]').forEach((toggle) => {
       if (toggle !== except) toggle.setAttribute('aria-expanded', 'false');
     });
+    syncLock();
   };
   const open = (toggle) => {
     clearTimeout(closeTimer);
     closeAll(toggle);
-    toggle.setAttribute('aria-expanded', 'true');
+    setExpanded(toggle, true);
   };
 
   menus.forEach((menu) => {
@@ -174,7 +185,7 @@ function buildDesktopMenu(menus) {
     if (menu.groups.length) li.classList.add('nav-mega');
 
     toggle.addEventListener('click', () => {
-      if (toggle.getAttribute('aria-expanded') === 'true') toggle.setAttribute('aria-expanded', 'false');
+      if (toggle.getAttribute('aria-expanded') === 'true') setExpanded(toggle, false);
       else open(toggle);
     });
     li.addEventListener('pointerenter', (e) => {
@@ -182,7 +193,7 @@ function buildDesktopMenu(menus) {
     });
     li.addEventListener('pointerleave', (e) => {
       if (e.pointerType !== 'mouse') return;
-      closeTimer = setTimeout(() => toggle.setAttribute('aria-expanded', 'false'), 150);
+      closeTimer = setTimeout(() => setExpanded(toggle, false), 150);
     });
     li.append(toggle, panel);
     ul.append(li);
@@ -563,7 +574,6 @@ async function loadSearchIndex() {
 
   const { data = [] } = await resp.json();
 
-  // use the below data hardcoded array to simulate the search index
   const entries = [];
   const paths = new Set();
 
@@ -581,13 +591,14 @@ async function loadSearchIndex() {
     const components = [];
     const componentPattern = /#([a-z0-9_-]+)\s*-\s*([^_]+?)(?=\s*__|$)/gi;
 
-    [...description.matchAll(componentPattern)].forEach((component) => {
-      components.push({
-        id: component[1],
-        title: component[2].trim(),
-        href: `${path}#${component[2].trim().toLowerCase().replace(/\s+/g, '')}`,
+    [...(SEARCH_COMPONENTS_ENABLED ? description.matchAll(componentPattern) : [])]
+      .forEach((component) => {
+        components.push({
+          id: component[1],
+          title: component[2].trim(),
+          href: `${path}#${component[2].trim().toLowerCase().replace(/\s+/g, '')}`,
+        });
       });
-    });
 
     const cleanDescription = description.split(/#|__/)[0].trim();
 
@@ -1092,7 +1103,7 @@ export default async function decorate(block) {
       searchLink.setAttribute('aria-expanded', isOpen);
       searchLink.setAttribute('aria-label', isOpen ? 'Close search' : 'Search');
     }
-    document.body.classList.toggle('nav-search-open', isOpen && !isDesktop.matches);
+    document.body.classList.toggle('nav-search-open', isOpen);
     if (isOpen) {
       loginMenu?.close();
       desktopMenu?.closeAll();
@@ -1151,6 +1162,7 @@ export default async function decorate(block) {
   isDesktop.addEventListener('change', () => {
     loginMenu?.close();
     loginSheet?.close();
+    desktopMenu?.closeAll();
     setMenu(false);
     setSearch(false);
   });

@@ -32,6 +32,7 @@
       "team",
       "branch-locator",
       "lead-form",
+      "cic-campaign",
       "gst-form",
       "service-request",
       "grievance"
@@ -53,6 +54,12 @@
     "id": "cards",
     "components": [
       "card"
+    ]
+  },
+  {
+    "id": "cic-campaign",
+    "components": [
+      "cic-campaign-field"
     ]
   },
   {

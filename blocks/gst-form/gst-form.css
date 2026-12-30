@@ -3,7 +3,13 @@
 
 /* small screens: intro, switch, fields, Submit, Contact Us */
 .gst-form.lead-form {
-  gap: 20px;
+  gap: var(--spacing-4xl);
+}
+
+.gst-form.lead-form .lead-form-form.gst-form-form {
+  max-width: 660px;
+  width: 100%;
+  gap: var(--spacing-4xl);
 }
 
 /* beats lead-form's desktop intro rule, which has the same specificity */
@@ -23,7 +29,7 @@
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  gap: 4px;
+  gap: var(--spacing-lg);
   border-radius: 12px;
   padding: 4px;
   background-color: var(--light-color);
@@ -37,7 +43,7 @@
   justify-content: center;
   min-height: 40px;
   border-radius: 8px;
-  padding: 8px 12px;
+  padding: var(--spacing-lg) var(--spacing-4xl);
   color: var(--muted-color);
   font-size: var(--type-body-b2-font-size);
   letter-spacing: var(--type-body-b2-letter-spacing);
@@ -103,11 +109,11 @@
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   align-items: start;
-  gap: 40px;
+  gap: var(--spacing-8xl);
 }
 
 :where(.desktop-view) .gst-form .gst-form-form {
-  gap: 16px;
+  gap: var(--spacing-xl);
 }
 
 :where(.desktop-view) .gst-form .gst-form-type {
@@ -116,7 +122,6 @@
 
 :where(.desktop-view) .gst-form .gst-form-actions {
   flex-direction: row-reverse;
-  gap: 8px;
 }
 
 :where(.desktop-view) .gst-form .gst-form-actions .button {

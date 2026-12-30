@@ -97,6 +97,27 @@ export function createPicture(
   return picture;
 }
 
+/**
+ * Adds an art-directed source for small screens to a picture: the mobile image is used below
+ * the desktop view, the picture's own sources and image stay in place for desktop.
+ * @param {HTMLPictureElement} picture picture built from the desktop image
+ * @param {HTMLImageElement} mobileImg authored mobile image
+ * @param {string} [width] rendition width of the mobile image
+ * @returns {HTMLSourceElement|null} the added source (to move editor instrumentation to)
+ */
+export function addMobileSource(picture, mobileImg, width = '900') {
+  if (!picture || !mobileImg?.src) return null;
+  const webp = createPicture(mobileImg.src, '', false, [{ width }])
+    .querySelector('source[type="image/webp"]');
+  if (!webp) return null;
+  const source = document.createElement('source');
+  source.media = MEDIA.mobile;
+  source.type = 'image/webp';
+  source.srcset = webp.srcset;
+  picture.prepend(source);
+  return source;
+}
+
 function copyEditorAttributes(from, to) {
   [...from.attributes]
     .filter(({ name }) => name.startsWith('data-aue-') || name.startsWith('data-richtext-'))
@@ -157,4 +178,51 @@ export function decorateDynamicMedia(main) {
     copyEditorAttributes(img, picture.querySelector('img'));
     (img.closest('picture') || img).replaceWith(picture);
   });
+}
+
+/**
+ * Starts downloading a lazy image now, even while it is hidden (display: none). Used to fetch
+ * the images of other tabs before they are selected.
+ * @param {HTMLImageElement|null|undefined} img
+ */
+export function preloadImage(img) {
+  if (img && img.loading !== 'eager') img.loading = 'eager';
+}
+
+/**
+ * Resolves once an image is downloaded and decoded, so showing it cannot flash an empty box.
+ * It also starts the download if the image is still lazy. It gives up after `timeout` ms, so a
+ * slow or broken image never blocks the UI.
+ * @param {HTMLImageElement|null|undefined} img
+ * @param {number} [timeout]
+ * @returns {Promise<void>}
+ */
+export function whenImageReady(img, timeout = 3000) {
+  if (!img) return Promise.resolve();
+  preloadImage(img);
+  if (img.complete && img.naturalWidth) return Promise.resolve();
+  const ready = img.decode().catch(() => {});
+  return Promise.race([ready, new Promise((resolve) => { setTimeout(resolve, timeout); })]);
+}
+
+/**
+ * Preloads images once the page has loaded and the browser is idle, as soon as `target` is
+ * near the screen. Skipped when the visitor asked to save data.
+ * @param {Element} target element whose images are needed soon
+ * @param {() => Array<HTMLImageElement|null|undefined>} getImages images to preload
+ */
+export function preloadWhenIdle(target, getImages) {
+  if (navigator.connection?.saveData) return;
+  const run = () => getImages().forEach(preloadImage);
+  const idle = () => {
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 2000 });
+    else setTimeout(run, 200);
+  };
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    if (document.readyState === 'complete') idle();
+    else window.addEventListener('load', idle, { once: true });
+  }, { rootMargin: '600px 0px' });
+  observer.observe(target);
 }

@@ -26,6 +26,10 @@ module.exports = {
       'lead-form-field': 5,
       // lead form: heading, disclaimer, note, button label, category forms
       'lead-form': 5,
+      // CIC campaign: variant, heading, disclaimer, note, button label, captcha label
+      'cic-campaign': 6,
+      // CIC campaign fields: label, type, options, required, half width
+      'cic-campaign-field': 5,
       // GST form fields: label, type, options, required, shown for
       'gst-form-field': 5,
       // service request: heading, button label, sheet, login subjects, login text, login link,
@@ -35,12 +39,22 @@ module.exports = {
       'service-request-field': 7,
       // hero: heading, options, submit link, link text, category forms
       'hero-loan': 5,
-      // EMI calculator loan type: title, amount, rate, tenure, image
-      'emi-loan-type': 5,
+      // EMI calculator loan type: title, amount, rate, tenure, image, form link
+      'emi-loan-type': 6,
+      // feature card: image, text, card type, number, mobile image
+      'feature-card': 5,
+      // offer: image, text, disclaimer, style, mobile image
+      offer: 5,
       // feature banner item: image, mobile image, text, style, tablet image
       'feature-banner-item': 5,
+      // requirement: tab, icon, title, text, hover icon
+      requirement: 5,
       // link list: classes, side, intro, note, read all label, read less label
       'link-list': 6,
+      // product tab: label, image, products, mobile image, transition videos to the 3 other tabs
+      'product-tab': 7,
+      // service link: link, image, tile style, icon, text below title
+      'service-link': 5,
     }],
   },
 };

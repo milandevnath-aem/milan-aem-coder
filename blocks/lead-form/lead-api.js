@@ -26,8 +26,9 @@
   sent, and an OTP that created a lead is not sent twice.
 */
 import {
-  ENDPOINTS, LEAD_CREATED_EVENT, LEAD_RESULT_KEY, MESSAGES, OTP_GENERATE_FIXED, OTP_LENGTH,
-  REQUEST_HEADERS, REQUEST_TIMEOUT_MS, SERVER_MESSAGE_CODES,
+  ENDPOINTS, LEAD_CREATED_EVENT, LEAD_RESULT_KEY, MESSAGES, OTP_GENERATE_FIXED,
+  OTP_KEY_HOSTS, OTP_LENGTH, OTP_PUBLIC_KEYS, REQUEST_HEADERS, REQUEST_TIMEOUT_MS,
+  SERVER_MESSAGE_CODES,
 } from './lead-api-config.js';
 
 export {
@@ -45,6 +46,8 @@ const MOBILE_PATTERN = /^[6-9]\d{9}$/;
  * - http:          the server answered with an error status (see `status`, `code`)
  * - bad-response:  the answer is not the expected JSON
  * - rejected:      the service said no (status is not "success"), e.g. a wrong OTP
+ * - encryption:    the OTP could not be encrypted (no public key for this site, no Web Crypto,
+ *                  bad OTP_PUBLIC_KEYS key)
  * (a lead that was not created is an `http` error with status 502 and code LEAD_FAILED)
  * `code` is the API error code (INVALID_CAPTCHA, CAPTCHA_REQUIRED, INVALID_OTP, BAD_REQUEST...)
  * and `serverMessage` its message. `step` ('captcha' or 'otp') says which call of
@@ -181,6 +184,57 @@ export async function post(endpoint, body, signal = new AbortController().signal
   }
 }
 
+/** Base64 -> bytes */
+const fromBase64 = (value) => Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
+
+/** bytes -> standard Base64 (RFC 4648 §4: "+", "/", "=" padding), as Java's Base64.getEncoder() */
+const toBase64 = (bytes) => btoa(String.fromCharCode(...bytes));
+
+/**
+ * bytes -> URL-safe Base64 without padding (RFC 4648 §5), as Java's
+ * Base64.getUrlEncoder().withoutPadding(): only A-Z a-z 0-9 - _
+ */
+const toBase64Url = (bytes) => toBase64(bytes)
+  .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+/** the bank public key of this site's environment (OTP_KEY_HOSTS), '' when none is set */
+function otpPublicKey() {
+  const host = window.location.hostname;
+  const env = Object.keys(OTP_KEY_HOSTS).find((e) => OTP_KEY_HOSTS[e].includes(host));
+  return String((env && OTP_PUBLIC_KEYS[env]) || '').replace(/\s+/g, '');
+}
+
+// imported once, on the first OTP verification
+let otpKey = null;
+
+/**
+ * The OTP encrypted for otp-verify (see lead-api-config.js): RSA-OAEP SHA-256 with the bank
+ * public key of the environment, the ciphertext in standard Base64, and that Base64 text
+ * (its UTF-8 bytes) in URL-safe Base64 without padding, i.e. encoded twice, as the bank does:
+ * Base64.getUrlEncoder().withoutPadding().encodeToString(base64Ciphertext.getBytes(UTF_8)).
+ * The OTP is never logged, in plain text or encrypted.
+ * @param {string} otp e.g. "214589" (already checked: OTP_LENGTH digits)
+ * @returns {Promise<string>} only A-Z a-z 0-9 - _, no "=" (459 characters, 2048-bit key)
+ * @throws {LeadApiError} kind 'encryption' when this site has no public key (OTP_KEY_HOSTS),
+ *   Web Crypto is unavailable (http, old browser) or the key cannot be imported; nothing is sent
+ */
+async function encryptOtp(otp) {
+  const publicKey = otpPublicKey();
+  if (!publicKey) {
+    throw new LeadApiError('encryption', `otp-verify: no OTP public key for ${window.location.hostname} (OTP_KEY_HOSTS)`);
+  }
+  try {
+    otpKey ||= crypto.subtle.importKey('spki', fromBase64(publicKey), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']);
+    const sealed = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, await otpKey, new TextEncoder().encode(otp));
+    // ciphertext -> standard Base64 text -> URL-safe Base64 of that text's UTF-8 bytes
+    return toBase64Url(new TextEncoder().encode(toBase64(new Uint8Array(sealed))));
+  } catch (error) {
+    // a failed import is retried on the next attempt
+    otpKey = null;
+    throw new LeadApiError('encryption', `otp-verify: the OTP could not be encrypted (${error.message})`);
+  }
+}
+
 /**
  * Runs `task` once at a time: calls while it is pending get the same promise
  * (double clicks never send two requests).
@@ -271,8 +325,8 @@ function keepCreatedLead(lead) {
  * @param {string} [options.name] full name, sent with the first OTP request (not on resend:
  *   the backend reads it from the token)
  * @param {string} [options.email] sent with the first OTP request, like the name
- * @param {string} options.product backend product (LAP, TWL, NewCarFinance), '' when the
- *   category has no API yet (sent as is: the server refuses the lead)
+ * @param {string} options.product backend product (LAP, TWL, NewCarFinance, CarLease,
+ *   DealerFinance), '' when the category has no API (sent as is: the server refuses the lead)
  * @param {Object<string, string>} options.lead see buildLead in lead-payload.js
  * @param {string} [options.loanCategory] the loan category picked in the form, e.g.
  *   "Used Car & Re-finance", kept with the created lead for analytics
@@ -364,7 +418,8 @@ export function createLeadSession({
     const data = await post('otpVerify', {
       transactionId: credentials.transactionId,
       token: credentials.token,
-      otp,
+      // encrypted with the bank public key; AEM forwards it unchanged, the bank decrypts it
+      otp: await encryptOtp(otp),
       category: product,
       lead: lead || {},
     }, controller.signal);
@@ -408,21 +463,19 @@ export function errorMessage(error, action) {
   }
   if (action === 'captcha-load') return MESSAGES.captchaLoadFailed;
   if (action === 'resend' && code === 'CAPTCHA_REQUIRED') return MESSAGES.resendNeedsCaptcha;
+  // a refused OTP whose message mentions expiry ("Invalid or expired OTP.") is shown as
+  // expired, before the server's own text; the OTP step does not count it as a wrong OTP
+  if (action === 'verify' && /expire/i.test(serverMessage)) return MESSAGES.OTP_EXPIRED;
   // the backend's messages for these are written for visitors ("Incorrect OTP. 2 attempts
   // left."): the backend counts the attempts, so its text is shown as it is
   if (serverMessage && SERVER_MESSAGE_CODES.includes(code)) return serverMessage;
   // the visitor's input was refused (4xx or status "error"), not a server failure
   const refused = kind === 'rejected' || (kind === 'http' && status < 500);
-  // a refused OTP shows the API's own message (e.g. "Invalid or expired OTP.")
+  // a refused OTP shows the API's own message (expiry messages are handled above)
   if (action === 'verify' && refused && serverMessage) return serverMessage;
-  // an expired OTP: said so by the server, or refused after OTP_VALID_MS (error.expired,
-  // set by the OTP step) when the server does not tell expired from wrong
-  // "Invalid or expired OTP." names both, so it says nothing: only a message that is
-  // about expiry alone counts
-  const messageSaysExpired = /expire/i.test(serverMessage)
-    && !/invalid|incorrect|wrong/i.test(serverMessage);
-  const expired = /EXPIRED/i.test(code) || messageSaysExpired
-    || (refused && error.expired === true);
+  // an expired OTP: said so by the code, or refused after OTP_VALID_MS (error.expired, set
+  // by the OTP step) when the server does not tell expired from wrong
+  const expired = /EXPIRED/i.test(code) || (refused && error.expired === true);
   if (action === 'verify' && expired) return MESSAGES.OTP_EXPIRED;
   // API codes are upper case keys of MESSAGES; the others are this file's own texts
   if (/^[A-Z_]+$/.test(code) && Object.prototype.hasOwnProperty.call(MESSAGES, code)) return MESSAGES[code];

@@ -11,3 +11,8 @@ helix-importer-ui
 # Ensure these files are tracked
 !CLAUDE.md
 !AGENTS.md
+
+# private keys must never be committed (OTP encryption key pairs)
+*.pem
+*.key
+*private*

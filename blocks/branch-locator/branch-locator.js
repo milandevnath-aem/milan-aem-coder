@@ -279,9 +279,9 @@ export default function decorate(block) {
     city.details.forEach((detail) => {
       const row = document.createElement('div');
       row.className = 'branch-locator-row';
-      row.innerHTML = '<span class="branch-locator-icon" aria-hidden="true"></span><dt></dt><dd></dd>';
+      row.innerHTML = '<span class="branch-locator-icon" aria-hidden="true"></span><h4></h4><dd></dd>';
       row.firstElementChild.classList.add(`icon-${detail.icon}`);
-      row.querySelector('dt').textContent = detail.label;
+      row.querySelector('h4').textContent = detail.label;
       row.querySelector('dd').append(detailMarkup(detail));
       card.append(row);
     });

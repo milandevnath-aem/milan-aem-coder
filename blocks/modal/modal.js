@@ -67,6 +67,12 @@ export async function createModal(contentNodes, { className = '', label = '' } =
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) animateClose(dialog);
   });
+  // Homepage:Whatsapp card cancel cta link to "#" (e.g. a Cancel button) dismisses the dialog
+  dialog.addEventListener('click', (e) => {
+    if (!e.target.closest?.('a[href="#"]')) return;
+    e.preventDefault();
+    animateClose(dialog);
+  });
   // Esc / light dismiss: play the close animation first (if the browser lets us)
   dialog.addEventListener('cancel', (e) => {
     e.preventDefault();
@@ -87,6 +93,17 @@ export async function createModal(contentNodes, { className = '', label = '' } =
     const top = nav ? Math.max(0, Math.round(nav.getBoundingClientRect().bottom)) : 0;
     dialog.style.setProperty('--modal-top', `${top}px`);
   };
+  // iOS Safari ignores overflow:hidden on the page: a drag that scrolls nothing inside the
+  // modal (e.g. the short OTP step) would scroll the page behind it
+  const isIos = CSS.supports('-webkit-touch-callout: none');
+  const blockPageScroll = (e) => {
+    let el = e.target instanceof Element ? e.target : null;
+    while (el && el !== dialog) {
+      if (el.scrollHeight > el.clientHeight && /(auto|scroll)/.test(getComputedStyle(el).overflowY)) return;
+      el = el.parentElement;
+    }
+    e.preventDefault();
+  };
   return {
     dialog,
     showModal: () => {
@@ -103,8 +120,10 @@ export async function createModal(contentNodes, { className = '', label = '' } =
       window.addEventListener('resize', updateTop);
       vv?.addEventListener('resize', updateTop);
       vv?.addEventListener('scroll', updateTop);
+      if (isIos) document.addEventListener('touchmove', blockPageScroll, { passive: false });
       dialog.addEventListener('close', () => {
         clearTimeout(settle);
+        document.removeEventListener('touchmove', blockPageScroll);
         window.removeEventListener('resize', updateTop);
         vv?.removeEventListener('resize', updateTop);
         vv?.removeEventListener('scroll', updateTop);

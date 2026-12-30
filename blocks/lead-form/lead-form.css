@@ -458,7 +458,7 @@
 
 .lead-form button.button.primary:is(.lead-form-submit:disabled, .lead-form-validate[aria-disabled='true']) {
   border-color: #b2b2b2;
-  background-color: #b2b2b2;
+  background-color: var(--color-button-pills-default-bg-disabled);
   color: var(--muted-color);
 }
 
@@ -603,6 +603,11 @@
   letter-spacing: 0;
 }
 
+/* no resend left (MESSAGES.resendExhausted): the error red of the OTP boxes */
+.lead-form .lead-form-otp-title p.is-error {
+  color: #ff3938;
+}
+
 .lead-form .lead-form-otp-number {
   white-space: nowrap;
 }
@@ -647,6 +652,15 @@
 
 .lead-form .lead-form-otp-boxes.is-invalid .lead-form-otp-digit {
   border-color: #ff3938;
+}
+
+/* switched off (no resend left, or too many wrong OTPs): greyed, nothing can be typed */
+.lead-form .lead-form-otp-boxes.is-disabled .lead-form-otp-digit {
+  border-color: #dedede;
+  background-color: #f2f2f2;
+  color: var(--muted-color);
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .lead-form .lead-form-otp-error {
@@ -833,6 +847,10 @@
   min-height: 68px;
 }
 
+:where(.desktop-view) .gst-form.lead-form :is(.lead-form-input, .dropdown-field) {
+  max-height: 68px;
+}
+
 :where(.desktop-view) .lead-form .lead-form-row {
   grid-template-columns: 1fr 1fr;
 }
@@ -851,7 +869,7 @@
 }
 
 :where(.desktop-view) .lead-form .lead-form-captcha-frame {
-  width: 168px;
+  width: 170px;
   height: 68px;
 }
 

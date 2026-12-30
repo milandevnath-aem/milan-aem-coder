@@ -97,14 +97,19 @@ export default function decorate(block) {
   const list = document.createElement('div');
   list.className = 'faq-list';
   rows.filter((row) => row !== headingRow).forEach((row, i) => {
-    const [questionCell, answerCell] = row.children;
+    const [questionCell, ...restCells] = row.children;
+    const [answerCell] = restCells;
     const details = document.createElement('details');
     details.className = 'faq-item';
     moveInstrumentation(row, details);
     if (i === 0 && block.classList.contains('open-state')) details.open = true;
 
     const summary = document.createElement('summary');
-    summary.textContent = questionCell?.textContent.trim() || '';
+    const questionText = questionCell?.textContent.trim() || '';
+    const heading = document.createElement('h3');
+    heading.className = 'faq-question';
+    heading.textContent = questionText;
+    summary.append(heading);
     moveInstrumentation(questionCell, summary);
     const answer = document.createElement('div');
     answer.className = 'faq-answer';

@@ -78,6 +78,13 @@
   font-weight:500;
 }
 
+.link-list:not(.bg-grey) .link-list-title {
+  font-size: var(--type-body-b3-font-size);
+  line-height: var(--type-body-b3-line-height);
+  font-weight: var(--type-body-b3-font-weight);
+  letter-spacing: var(--type-body-b3-letter-spacing);
+}
+
 .link-list .link-list-icon {
   flex: 0 0 auto;
   width: 20px;
@@ -108,8 +115,9 @@
   border-top: 1px solid var(--surface-color);
 }
 
-.link-list .link-list-has-image{
-  max-width: 660px;
+:where(.desktop-view) .link-list .link-list-has-image{
+  width: 660px;
+  max-width: 100%;
 }
 
 .link-list .link-list-has-image .link-list-row {
@@ -126,13 +134,18 @@
 }
 
 .link-list.bg-grey .link-list-row {
-  padding: 20px 16px;
-  border-radius: 24px;
+  padding: var(--spacing-2xl) var(--spacing-xl);
+  border-radius: var(--radius-2xl);
   background-color: var(--surface-color);
 }
 
+:where(.desktop-view) .link-list.bg-grey .link-list-row {
+  width: 660px;
+  max-width: 100%;
+}
+
 .link-list.bg-grey .link-list-has-image .link-list-row {
-  padding: 8px 16px 8px 8px;
+  padding: var(--spacing-md) var(--spacing-xl) var(--spacing-md) var(--spacing-md);
 }
 
 :where(.desktop-view) .link-list.bg-grey .link-list-has-image .link-list-row {
@@ -148,18 +161,20 @@
   color: var(--text-color);
 }
 
-.link-list.doc-list .link-list-side p {
-  font-size: var(--type-body-b2-font-size);
-  line-height: var(--type-body-b2-line-height);
-  font-weight: var(--type-body-b2-font-weight);
+.link-list.doc-list .link-list-side p{
+  font-size: var(--type-body-b3-font-size);
+  line-height: var(--type-body-b3-line-height);
+  letter-spacing: var(--type-body-b3-letter-spacing);
+  font-weight: var(--type-body-b3-font-weight);
 }
 
 .link-list.doc-list .link-list-main > ul {
   gap: var(--spacing-md);
 }
 
-.link-list.doc-list .link-list-item{
-  max-width: 660px;
+:where(.desktop-view) .link-list.doc-list .link-list-item{
+  width: 660px;
+  max-width: 100%;
 }
 
 .link-list.doc-list .link-list-item + .link-list-item {
@@ -181,7 +196,14 @@
   background-color: var(--color-background-2-default-hover);
 }
 
-.link-list.doc-list .link-list-media,
+.link-list.doc-list .link-list-media {
+  display: flex;
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+}
+
 .link-list.doc-list .link-list-media img {
   flex: 0 0 auto;
   width: 20px;
@@ -207,10 +229,6 @@
   background-color: var(--color-background-2-default-hover);
 }
 
-.link-list.doc-list a.link-list-row:hover .link-list-title {
-  text-decoration: underline;
-}
-
 .link-list .link-list-collapsed .link-list-item:nth-child(n + 6) {
   display: none;
 }
@@ -219,7 +237,6 @@
   display: block;
   box-sizing: border-box;
   width: 100%;
-  max-width: 660px;
   margin-top: var(--spacing-4xl);
   padding: 14px var(--spacing-lg);
   border: 1px solid var(--color-button-pills-stroke-default-stroke-base);
@@ -234,17 +251,21 @@
   cursor: pointer;
 }
 
+:where(.desktop-view) .link-list .link-list-toggle{
+  max-width: 660px;
+}
+
 .link-list .link-list-note{
-  display: none;
+  box-sizing: border-box;
+  padding: var(--spacing-xl) 18px;
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-color);
+  margin-top: var(--spacing-5xl);
 }
 
 :where(.desktop-view) .link-list .link-list-note {
-  display:block;
-  max-width: 660px;
-  margin-top: 40px;
-  padding: var(--spacing-xl) 18px;
-  border-radius: 12px;
-  background-color: var(--surface-color);
+  width: 660px;
+  max-width: 100%;
 }
 
 .link-list .link-list-note p {
@@ -258,7 +279,10 @@
 /* the main column always sits in column 2, so a list without a side stays aligned */
 :where(.desktop-view) .link-list {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-columns:
+    minmax(0, min(442px, (100% - var(--link-list-gap)) * 0.4))
+    minmax(0, min(660px, (100% - var(--link-list-gap)) * 0.6));
+  justify-content: space-between;
   column-gap: var(--link-list-gap);
   align-items: start;
 }
@@ -277,4 +301,22 @@
 :where(.desktop-view) .link-list.doc-list .link-list-row,
 :where(.desktop-view) .link-list.doc-list .link-list-has-image .link-list-row {
   padding: var(--spacing-2xl) var(--spacing-3xl);
+}
+
+/* inline-padding variant (mobile only): padding moves from the wrapper to the content */
+:root:not(.desktop-view) main > .section > .link-list-wrapper:has(> .link-list.inline-padding) {
+  padding-inline: 0;
+}
+
+:root:not(.desktop-view) .link-list.inline-padding .link-list-side,
+:root:not(.desktop-view) .link-list.inline-padding .link-list-intro {
+  padding-inline: 24px;
+}
+
+:root:not(.desktop-view) .link-list.inline-padding .link-list-main > ul {
+  padding-inline: 8px;
+}
+
+:root:not(.desktop-view) .link-list .link-list-note{
+  margin-inline: var(--spacing-2xl);
 }

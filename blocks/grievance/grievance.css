@@ -361,17 +361,19 @@
 
 :where(.desktop-view) .grievance {
     flex-direction: row;
-    gap: var(--spacing-7xl);
+    gap: 80px;
+    justify-content: space-between;
     align-items: flex-start;
 }
 
+/* same 442px / 660px split as .columns-split so the right column lines up across blocks */
 :where(.desktop-view) .grievance > .grievance-intro {
-    flex: 4 1 0;
+    flex: 0 1 442px;
     min-width: 0;
 }
 
 :where(.desktop-view) .grievance > .grievance-list {
-    flex: 6 1 0;
+    flex: 0 1 660px;
     min-width: 0;
 }
 
