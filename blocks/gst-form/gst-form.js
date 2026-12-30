@@ -76,6 +76,8 @@ function buildField(label, kind, optionsText, required) {
   else if (kind === 'gstin') gstinRules(input, rejected(input));
   else if (kind === 'number') {
     input.inputMode = 'numeric';
+    // account and reference numbers: no browser history of earlier values
+    input.autocomplete = 'off';
     digitsOnly(input, max || 20, rejected(input));
   } else if (kind === 'alphanumeric') upperAlphanumeric(input, max || 20, rejected(input));
   else if (native === 'text' && addressAutocomplete(label)) {

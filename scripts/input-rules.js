@@ -261,7 +261,8 @@ export function emailRules(input) {
   Object.assign(input, {
     type: 'text',
     inputMode: 'email',
-    autocomplete: 'email',
+    // no browser history of earlier addresses on shared devices (security review AVIT0104813)
+    autocomplete: 'off',
     maxLength: EMAIL_MAX,
     pattern: `(?=.{1,${EMAIL_MAX}}$)[A-Za-z0-9._%+\\-]+@[A-Za-z0-9\\-]+(\\.[A-Za-z0-9\\-]+)*\\.([cC][oO][mM]|[iI][nN])`,
   });
@@ -275,7 +276,8 @@ export function emailRules(input) {
  */
 export function mobileRules(input, onReject) {
   Object.assign(input, {
-    type: 'tel', inputMode: 'numeric', pattern: '[6-9][0-9]{9}', autocomplete: 'tel-national',
+    // no browser history of earlier numbers on shared devices (security review AVIT0104813)
+    type: 'tel', inputMode: 'numeric', pattern: '[6-9][0-9]{9}', autocomplete: 'off',
   });
   digitsOnly(input, 10, onReject);
 }
