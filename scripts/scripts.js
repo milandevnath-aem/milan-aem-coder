@@ -249,8 +249,7 @@ export function decorateMain(main) {
   // Dynamic Media references become images before blocks and buttons are decorated
   decorateDynamicMedia(main);
   // pages authored as "DNC Form" carry the class dnc-form
-  main.querySelectorAll('.dnc-form').forEach((el) => 
-    el.classList.replace('dnc-form', 'dncform'));
+  main.querySelectorAll('.dnc-form').forEach((el) => el.classList.replace('dnc-form', 'dncform'));
   decorateBlocks(main);
   decorateButtons(main);
   if (main.querySelector('.columns.dropdown-cta')) {

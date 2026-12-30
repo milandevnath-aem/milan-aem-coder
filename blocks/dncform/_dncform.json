@@ -63,11 +63,39 @@
           "value": ""
         },
         {
+          "component": "richtext",
+          "name": "successMessage",
+          "value": "",
+          "label": "Thank you popup heading and text",
+          "description": "Shown after a successful submit. Leave empty for \"Thank You!\" and \"Your request has been submitted successfully.\"",
+          "valueType": "string"
+        },
+        {
+          "component": "reference",
+          "valueType": "string",
+          "name": "successImage",
+          "label": "Thank you popup icon",
+          "description": "Leave empty for the green check icon",
+          "multi": false
+        },
+        {
           "component": "text",
           "valueType": "string",
-          "name": "successMessage",
-          "label": "Success message",
-          "description": "Shown in place of the form after a successful submit.",
+          "name": "successImageAlt",
+          "label": "Thank you popup icon alt text",
+          "value": ""
+        },
+        {
+          "component": "aem-content",
+          "name": "successLink",
+          "label": "Thank you popup button link",
+          "description": "Optional. A page link, or # to close the popup. No link = no button."
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "successLinkText",
+          "label": "Thank you popup button label",
           "value": ""
         }
       ]
@@ -94,6 +122,7 @@
             { "name": "Mobile number (+91)", "value": "tel" },
             { "name": "Landline number", "value": "landline" },
             { "name": "Email", "value": "email" },
+            { "name": "Agreement / APAC number (with Verify)", "value": "apac" },
             { "name": "Captcha", "value": "captcha" }
           ]
         },
@@ -102,7 +131,7 @@
           "valueType": "string",
           "name": "options",
           "label": "Options",
-          "description": "Dropdown only: comma separated, e.g. Mr, Mrs, Ms, Dr.",
+          "description": "Dropdown: comma separated, e.g. Mr., Mrs., Ms., Dr. Agreement / APAC number or landline: the length, e.g. 1-15.",
           "value": ""
         },
         {

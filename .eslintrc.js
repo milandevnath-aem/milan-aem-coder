@@ -30,6 +30,8 @@ module.exports = {
       'cic-campaign': 6,
       // CIC campaign fields: label, type, options, required, half width
       'cic-campaign-field': 5,
+      // DNC form: heading, notes, button label, thank you text, icon, button
+      dncform: 6,
       // GST form fields: label, type, options, required, shown for
       'gst-form-field': 5,
       // hero: heading, options, submit link, link text, category forms
