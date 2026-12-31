@@ -189,7 +189,7 @@
     .offers-content
     .offers-buttons
     .button-wrapper {
-    flex: 1 1 0;
+    /* flex: 1 1 0; */
     min-width: 0;
 }
 
